@@ -175,6 +175,11 @@ the relay's court to the west, blue in the site's yard to the east.
 
 ## Code
 
+- Its maps (`revolt/revolt-maps.ts`) come in a lazy chunk, as the caves' do: `revolt/registry.ts` is the entries'
+  tie to it, `load.ts` what the page (`client/play/late.ts`) and the same-browser host (`local/index.ts`) await,
+  `ready.ts` what the server calls as it starts. Without it a page says that the map did not load and a host
+  makes no room, never Highline in its place; a host's pick of the city waits for it, and is dropped if it
+  fails. The menus tell it from `revolt/card.ts`, which the maps spread: write its words there.
 - Rules: `src/shared/uprising/` (`data.ts` the numbers, `match.ts` the lives and what each rebel
   knows). A rebel sees `SIGHT` metres, hears shots, sprints, hard landings and blows on a relay,
   and looks for the player `MEMORY_TICKS` on his own quarter's ground (`GROUND_R`). No alarm is

@@ -2,6 +2,7 @@
 // the uprising's city to the last brush, without its rules (WorldDef.revolt): no relay, no lives, no leader; the
 // hall stands open and the masts are scenery. Its racks, its pick-ups and where one comes in (docs/UPRISING.md).
 import type { Spawn, TeamDef, WorldDef } from '../world';
+import { ARENA_CARD } from './card';
 import { RELAYS, ROAD_LOW, SITE } from './data';
 import type { Vec3 } from './data';
 import { REVOLT } from './level';
@@ -91,13 +92,10 @@ const blue: TeamDef = {
   rocket: [29.6, 5.8, -22.6],
 };
 
-const lore =
-  'The transmitters called, and nobody came to put the fires out. Shops, shutters and roofs belong to whoever is still standing, and the masts blink over it all.';
-
 const city: WorldDef = {
   ...REVOLT,
-  tag: 'A looted city by night',
-  lore,
+  tag: ARENA_CARD.tag,
+  lore: ARENA_CARD.lore,
   teams: [red, blue],
   perches: PERCHES,
   masts: RELAYS.map(({ box, mast }) => ({

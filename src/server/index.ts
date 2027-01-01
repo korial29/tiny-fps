@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import type { Server } from 'node:http';
 import { WebSocketServer } from 'ws';
 import { Room } from '../shared/room';
+import { readyRevolt } from '../shared/revolt/ready';
 import { readyCaves } from '../shared/room/caves/ready';
 import type { Conn, Rules } from '../shared/types';
 import { cleanTitle, listing, roomList } from './list';
@@ -11,6 +12,7 @@ import { tacticsRoom } from './tactics';
 import type { Match } from '../shared/tactics/match';
 
 readyCaves();
+readyRevolt();
 
 /** Seconds between the stats lines in the log. */
 const LOG_EVERY = 60;

@@ -65,9 +65,14 @@ describe('the map step', () => {
       expect(cardDef(mode, 'revolt').name).toBe(mapName('revolt'));
     }
     expect(askedMode(undefined, 'revolt')).toBe('deathmatch');
-    expect(cardDef('survival', 'revolt')).toBe(REVOLT_ARENA);
-    expect(cardDef('deathmatch', 'revolt')).toBe(REVOLT_ARENA);
-    expect(cardDef('ctf', 'revolt')).toBe(REVOLT_CTF);
+    // The card's words are the map's own, which the menus do without (revolt/card.ts).
+    for (const [mode, { name, tag, lore }] of [
+      ['survival', REVOLT_ARENA],
+      ['deathmatch', REVOLT_ARENA],
+      ['ctf', REVOLT_CTF],
+    ] as const) {
+      expect(cardDef(mode, 'revolt')).toMatchObject({ name, tag, lore });
+    }
   });
 
   it('has a card for every map of the menus', () => {

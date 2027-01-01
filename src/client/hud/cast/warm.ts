@@ -3,8 +3,8 @@
 // build is kept where every renderer finds it (memoized, render/shots.ts pictureSteps()), so the
 // screen's own steps find them made and cost nothing.
 import { ROLE, buildOf } from '../../../shared/kit';
-import { MAPS, mapOf } from '../../../shared/maps';
-import { SOME_MODES } from '../../../shared/mode';
+import { MAPS } from '../../../shared/maps';
+import { cardOf } from '../../../shared/revolt/card';
 import { build } from '../../../shared/world';
 import type { World, WorldDef } from '../../../shared/world';
 import { offered } from '../../survival/look';
@@ -45,13 +45,13 @@ let warmed = false;
 
 /**
  * Builds, a slice a task, what the character screen's first picture on the map `map` (a key of
- * MAPS or of SOME_MODES) needs: the classes', weapons' and pixel mode's chunks, the studio's look (Highline's
+ * MAPS, or the insurgent city's) needs: the classes', weapons' and pixel mode's chunks, the studio's look (Highline's
  * surfaces), then the saved class's picture builds (pictureSteps()). Once a visit; the title page
  * calls it once its menu is painted. Only the class the screen opens on: the others after its
  * first picture, as there.
  */
 export const warmLobby = (map = 'highline') => {
-  const def = Object.hasOwn(SOME_MODES, map) ? mapOf(map) : MAPS[map];
+  const def = cardOf(map) ?? MAPS[map];
   if (warmed || !def) {
     return;
   }

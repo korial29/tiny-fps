@@ -4,8 +4,9 @@
 import { DEATHMATCH_TIME, FRAG_LIMIT } from '../src/shared/deathmatch';
 import { MAP_LIST, modeOn } from '../src/client/catalog';
 import { mapOf } from '../src/shared/maps';
-import { MODES as MODE_KEYS, SOME_MODES, defaultModeOn, modeOf, playsOn } from '../src/shared/mode';
+import { MODES as MODE_KEYS, defaultModeOn, modeOf, playsOn } from '../src/shared/mode';
 import type { GameMode } from '../src/shared/mode';
+import { cardOf } from '../src/shared/revolt/card';
 import { tacticsOn } from '../src/shared/tactics/maps';
 import { paint } from './art';
 import { ART_H, ART_W, CTF, DEATHMATCH, LANDING, SURVIVAL, TACTICS } from './mode-art';
@@ -219,6 +220,6 @@ export const offersMap = (mode: string, map: string): boolean =>
       ? tacticsOn(map)
       : playsOn(modeOf(mode), map);
 
-/** The world `map`'s card tells once `mode` is picked: the landing is its own level, the beachhead; every other mode tells the map itself. */
+/** The world `map`'s card tells once `mode` is picked: the landing is its own level, the beachhead; every other mode tells the map itself, the insurgent city by its card: its map comes in a chunk, for the match alone. */
 export const cardDef = (mode: string, map: string) =>
-  mapOf(map, mode == 'assault' || Object.hasOwn(SOME_MODES, map) ? modeOf(mode) : undefined);
+  cardOf(map, modeOf(mode)) ?? mapOf(map, mode == 'assault' ? modeOf(mode) : undefined);

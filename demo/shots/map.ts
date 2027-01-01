@@ -23,6 +23,13 @@ if (mapKey === 'caves') {
   )[0];
   await (await load?.())?.loadCaves();
 }
+/** So do the insurgent city's (shared/revolt/load.ts, 2027-01-01), where the tree has them apart. */
+if (mapKey === 'revolt') {
+  const load = Object.values(
+    import.meta.glob<{ loadRevolt: () => Promise<void> }>('../../src/shared/revolt/load.ts'),
+  )[0];
+  await (await load?.())?.loadRevolt();
+}
 /** The tactics' open maps (gen/open/, 2026-12-22), where the tree has them; a ref from before draws the map's own. */
 const [openMaps] = Object.values(
   import.meta.glob<{ opener: () => ((key: string, seed: number) => typeof MAPS.x) | undefined }>(

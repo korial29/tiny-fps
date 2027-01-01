@@ -191,14 +191,8 @@ const SHARED = {
   ],
   // The night fort's scenery: the same two.
   'client/fort/fort.ts': ['shared/world.ts', 'client/render/level.ts'],
-  // The insurgent city's: the same two, and its numbers, which its brushes in the entry's map list read.
-  // And the textures' list, for the cords of the market's bulbs.
-  'client/revolt/revolt.ts': [
-    'shared/types.ts',
-    'shared/world.ts',
-    'client/render/level.ts',
-    'shared/revolt/cars.ts',
-  ],
+  // The insurgent city's: the same two, and the textures' list, for the cords of the market's bulbs.
+  'client/revolt/revolt.ts': ['shared/types.ts', 'shared/world.ts', 'client/render/level.ts'],
   // The caves' scenery: the same two, and the players' types' constants.
   'client/caves/caves.ts': ['shared/world.ts', 'shared/types.ts', 'client/render/level.ts'],
   // The marks of shots: the task slicer (drive()) their index is built with, which the entry's own

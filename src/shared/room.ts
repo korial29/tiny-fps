@@ -18,6 +18,7 @@ import { ASSAULT_TIME, ONLY_TIME } from './assault/data';
 import { land, waits } from './room/assault';
 import { swing } from './doors';
 import { mapKey, mapOf } from './maps';
+import { revoltMaps } from './revolt/registry';
 import { modeOf } from './mode';
 import { navOf } from './nav';
 import { fade } from './ninja/clouds';
@@ -67,7 +68,7 @@ import { isInfiltration } from './infiltration';
 import { INFILTRATION_DOWNS, INFILTRATION_TIME } from './infiltration/data';
 import { douse, sense } from './room/infiltration';
 import { isUprising } from './uprising';
-import { UPRISING_DOWNS, UPRISING_TIME } from './uprising/data';
+import { REVOLT_MAP, UPRISING_DOWNS, UPRISING_TIME } from './uprising/data';
 import { watch } from './room/uprising';
 export { chosen } from './room/shared';
 
@@ -277,6 +278,10 @@ export class Room {
   /** The definition of the map `key` as this room's rules play it. */
   drawn(key: string): WorldDef {
     const { mode, seed, boss } = this.rules;
+    if (key === REVOLT_MAP && !revoltMaps()) {
+      // Never Highline in its place.
+      throw new Error('the insurgent city is played once its maps are loaded: loadRevolt()');
+    }
     return mapOf(key, modeOf(mode), seed, bossOf(boss));
   }
 

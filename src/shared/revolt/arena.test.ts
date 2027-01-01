@@ -9,7 +9,7 @@ import { TICK_HZ } from '../constants/core';
 import { havensOf } from '../deathmatch/havens';
 import { KITS, ROLE } from '../kit';
 import { RACKS, missingRacks } from '../mapcheck/racks';
-import { ARENAS, MAPS, mapOf } from '../maps';
+import { MAPS, mapOf } from '../maps';
 import { navOf, path } from '../nav';
 import { canStand, floorAt } from '../physics/collision';
 import { Room } from '../room';
@@ -52,7 +52,6 @@ describe('the insurgent city as an arena', () => {
     expect(mapOf('revolt', 'deathmatch')).toBe(ARENA);
     expect(mapOf('revolt', 'survival')).toBe(ARENA);
     expect(mapOf('revolt', 'assassination')).toBe(REVOLT);
-    expect(ARENAS.revolt).toBe(REVOLT);
     expect(MAPS).not.toHaveProperty('revolt');
     expect(missingRacks(REVOLT)).not.toEqual([]);
   });

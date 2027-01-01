@@ -43,6 +43,8 @@ import { rolesOf } from '../src/shared/kit';
 import { VEHICLE } from '../src/shared/constants/core';
 import { BOSSES, BOSS_KINDS } from '../src/shared/boss/kinds';
 import { CAVES_MAP } from '../src/shared/caves/data';
+import { loadRevolt } from '../src/shared/revolt/load';
+import { REVOLT_MAP } from '../src/shared/uprising/data';
 import { loadCavesHost } from '../src/shared/room/caves/load';
 import { ARENAS, MAPS, mapKey, mapOf } from '../src/shared/maps';
 import { loadGenerators } from '../src/shared/gen/load';
@@ -435,6 +437,9 @@ const begin = async () => {
   } else {
     if (map === CAVES_MAP) {
       await loadCavesHost();
+    }
+    if (map === REVOLT_MAP) {
+      await loadRevolt();
     }
     // The map's variant in this mode (Landfall in 'assault' is the BEACHHEAD), as the room and the client build it.
     def = mapOf(map, mode, undefined, boss);

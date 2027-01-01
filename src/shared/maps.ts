@@ -14,10 +14,9 @@ import type { GameMode } from './mode';
 import { MOON, MOON_SURVIVAL } from './moon';
 import { PALACE_KEY } from './palace/data';
 import { PALACE } from './palace/level';
-import { REVOLT_ARENA } from './revolt/arena';
-import { REVOLT_CTF } from './revolt/ctf';
-import { REVOLT, REVOLT_KEY } from './revolt/level';
+import { revoltMaps } from './revolt/registry';
 import { SERAPH } from './seraph';
+import { REVOLT_MAP } from './uprising/data';
 import type { WorldDef } from './world';
 import { YARD } from './yard/level';
 
@@ -32,14 +31,14 @@ export const MAPS: Record<string, WorldDef> = {
  * The arenas: maps a game mode plays of its own, out of the maps' rotation and the menus (MAPS):
  * the Dictator's palace, the boss mode's (boss/data.ts BOSS_MAP; the user, 2026-12-19: a new
  * throne room for his fight); the night fort, the infiltration's (docs/INFILTRATION.md, the user,
- * 2026-12-28); the insurgent city, the uprisings' (docs/UPRISING.md, the user, 2027-01-01). mapOf() and mapKey() know them; the map picks (room/receive.ts) do not. The caves, the
- * conquest's first level (docs/CAVES.md, the user, 2026-12-28), are one too, apart: their map comes in a
- * lazy chunk (caves/registry.ts).
+ * 2026-12-28). mapOf() and mapKey() know them; the map picks (room/receive.ts) do not. Two more are
+ * apart, their maps in a lazy chunk: the caves, the conquest's first level (docs/CAVES.md, the user,
+ * 2026-12-28; caves/registry.ts), and the insurgent city, the uprisings' (docs/UPRISING.md, the user,
+ * 2027-01-01; revolt/registry.ts), which the map picks know in the modes it is offered in (mode.ts SOME_MODES).
  */
 export const ARENAS: Record<string, WorldDef> = {
   [PALACE_KEY]: PALACE,
   [FORT_KEY]: FORT,
-  [REVOLT_KEY]: REVOLT,
 };
 
 /**
@@ -47,13 +46,10 @@ export const ARENAS: Record<string, WorldDef> = {
  * orbital station (the user, 2026-12-11, MOON_SURVIVAL). Landfall in the landing ('assault') is its
  * own asymmetric map, the beachhead (the user, 2026-12-19, docs/ASSAULT.md): barges, a beach under
  * fire, a hill with two bunkers and a command post; the symmetric Landfall stays for the others.
- * The insurgent city in deathmatch and survival, the modes it is offered in (mode.ts SOME_MODES; the user,
- * 2027-01-01), is the uprising's without its rules, with racks (revolt/arena.ts).
+ * The insurgent city's variants come with it (revolt/revolt-maps.ts).
  */
 const VARIANTS: Partial<Record<GameMode, Record<string, WorldDef>>> = {
-  ctf: { [REVOLT_KEY]: REVOLT_CTF },
-  deathmatch: { [REVOLT_KEY]: REVOLT_ARENA },
-  survival: { tranquility: MOON_SURVIVAL, [REVOLT_KEY]: REVOLT_ARENA },
+  survival: { tranquility: MOON_SURVIVAL },
   assault: { landfall: BEACHHEAD },
 };
 
@@ -78,8 +74,9 @@ let warned = false;
  * map drawn from the seed instead, the same for every caller (the conquest's lesser territories,
  * the user, 2026-12-16). In mode 'boss', `boss` is who is fought: his own variant first (DENS). The room and the client both build their world from it, each once its
  * library has loaded the generators' chunk (gen/registry.ts loadGenerators()). Before that, a
- * seed plays the hand-made map, with a warning: host and client fall back alike. The caves too are
- * there once their chunk is in (caves/registry.ts): neither a page nor a host starts them without it.
+ * seed plays the hand-made map, with a warning: host and client fall back alike. The caves and the
+ * insurgent city too are there once their chunk is in (caves/registry.ts, revolt/registry.ts): neither a page nor
+ * a host starts them without it.
  */
 export const mapOf = (key?: string, mode?: GameMode, seed?: number, boss?: BossKind): WorldDef => {
   const gen = generator();
@@ -100,6 +97,13 @@ export const mapOf = (key?: string, mode?: GameMode, seed?: number, boss?: BossK
     }
     console.warn('mapOf(): the caves without their chunk: Highline is played');
   }
+  if (key === REVOLT_MAP) {
+    const city = revoltMaps();
+    if (city) {
+      return city(mode);
+    }
+    console.warn('mapOf(): the insurgent city without its chunk: Highline is played');
+  }
   const den = mode === 'boss' && boss ? DENS[boss] : undefined;
   if (den && key !== undefined && Object.hasOwn(den, key)) {
     return den[key];
@@ -116,6 +120,10 @@ export const mapOf = (key?: string, mode?: GameMode, seed?: number, boss?: BossK
 
 /** The key of a known map (an arena's too), else 'highline'. */
 export const mapKey = (key?: string): string =>
-  key !== undefined && (Object.hasOwn(MAPS, key) || Object.hasOwn(ARENAS, key) || key === CAVES_MAP)
+  key !== undefined &&
+  (Object.hasOwn(MAPS, key) ||
+    Object.hasOwn(ARENAS, key) ||
+    key === CAVES_MAP ||
+    key === REVOLT_MAP)
     ? key
     : 'highline';

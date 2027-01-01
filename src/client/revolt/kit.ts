@@ -8,6 +8,7 @@ import type { Vec3 } from '../mesh';
 import { chance } from '../fort/stuff';
 import { lightOf } from '../shape/textured';
 import type { Ink } from '../yard/kit';
+import type { Sign } from './wet/signs';
 
 export type Rgb = readonly [number, number, number];
 export type To = (p: Vec3) => Vec3;
@@ -38,10 +39,13 @@ export interface Site {
   of: (tex: number, t: keyof typeof TINT, light?: number, to?: To) => Ink;
   /** What is built for afar: the same pieces at the same places, the small ones left out and the round ones in few sides. */
   coarse?: boolean;
+  /** The lit neon signs, kept as they are built (wet/signs.ts). */
+  signs?: Sign[];
 }
-export const siteOf = (out: number[], pal: Vec3[], coarse = false): Site => ({
+export const siteOf = (out: number[], pal: Vec3[], signs?: Sign[], coarse = false): Site => ({
   out,
   coarse,
+  signs,
   of: (tex, t, light = 1, to) => ({
     out,
     tex,

@@ -4,8 +4,9 @@ import type { Vec3 } from '../../mesh';
 import { roundBox, swept, tube } from '../../shape/rounded';
 import { rod } from '../../yard/kit';
 import type { Ink } from '../../yard/kit';
-import { CHROME, LACQUER, LIGHT, paint, scale } from '../kit';
+import { CHROME, LACQUER, paint, scale } from '../kit';
 import type { Rgb, Site, To } from '../kit';
+import { lightUp } from '../wet/signs';
 import { TRADES } from './data';
 import type { Bay, Trade } from './data';
 
@@ -211,10 +212,13 @@ export const neon = (
   y: number,
   r: number,
   o: number,
-  lit: boolean,
+  /** Its tubes' layer when it is lit (wet/signs.ts), else undefined. */
+  layer?: number,
 ) => {
   const rgb = TRADES[trade].neon;
-  const k = f(lit ? paint(s.out, rgb, LIGHT) : paint(s.out, [0.24, 0.24, 0.25], LACQUER));
+  const k = f(
+    layer === undefined ? paint(s.out, [0.24, 0.24, 0.25], LACQUER) : paint(s.out, rgb, layer),
+  );
   for (const stroke of STROKES[trade]) {
     tube(
       k,
@@ -236,10 +240,13 @@ export const icon = (
   seed: number,
 ) => {
   const lit = !!b.sign;
-  neon(s, f, b.trade, x, y, 0.23, o + 0.03, lit);
   const w = (b.b - b.a) / 2 - 0.3;
+  const layer = lit
+    ? lightUp(s.signs, [x, y, o + 0.1], TRADES[b.trade].neon, w / 2, f(paint(s.out, [0, 0, 0])).to)
+    : undefined;
+  neon(s, f, b.trade, x, y, 0.23, o + 0.03, layer);
   const rgb: Rgb = lit ? scale(TRADES[b.trade].neon, 0.8) : [0.2, 0.2, 0.21];
-  const k = f(paint(s.out, rgb, lit ? LIGHT : LACQUER));
+  const k = f(paint(s.out, rgb, layer ?? LACQUER));
   const dead = f(paint(s.out, [0.14, 0.14, 0.15], LACQUER));
   for (const e of [-1, 1]) {
     for (const [i, h] of [-0.13, 0, 0.13].entries()) {
@@ -297,7 +304,10 @@ export const blade = (
     ],
     true,
   );
-  const glow = paint(s.out, lit ? TRADES[trade].neon : [0.2, 0.2, 0.2], lit ? LIGHT : LACQUER);
+  const layer = lit
+    ? lightUp(s.signs, [at, y, out + wide / 2], TRADES[trade].neon, 0.5 * big, to)
+    : LACQUER;
+  const glow = paint(s.out, lit ? TRADES[trade].neon : [0.2, 0.2, 0.2], layer);
   for (const e of [-1, 1]) {
     tube(
       { ...glow, to: turn },

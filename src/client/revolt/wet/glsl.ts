@@ -1,0 +1,172 @@
+// The insurgent city's wet night in the scene's fragment shader (render/shader/frag.ts), under REVOLT, so that
+// no other map compiles a line of it: asphalt, damp, puddles and neon. Everything is told from where a pixel
+// is, not from its vertices: what faces up at the roads' height is road, and paint, soot and patches on it wear
+// with it. Nothing is rendered twice: a puddle follows one ray a pixel through a list of boxes and lights.
+import { PUDDLES } from '../street/data';
+import { PODIUM as FOOT, STOREY, WARM, COOL } from '../towers/data';
+import { INDEX } from '../../highline/surface/ids';
+import { PLATES } from '../../render/textures';
+import { ROADS, ROAD_LOW } from '../../../shared/revolt/data';
+import { DAMP, SHEEN, SIGN_STEP, SKIDS, STREAK, TAR, TEMPER, THROWN, TRACKS, WATER } from './data';
+import { gainOf } from './seen';
+import type { Glow, Seen } from './seen';
+import type { Sign } from './signs';
+
+const f = (x: number) => x.toFixed(4);
+const vec = (...v: number[]) => `vec${v.length}(${v.map(f).join(',')})`;
+/** A constant array of the shader, one row at least. */
+const rows = (name: string, all: number[][], n: number) => {
+  const own = all.length ? all : [Array.from({ length: n }, () => 0)];
+  return `const vec${n} ${name}[${own.length}]=vec${n}[](${own.map(v => vec(...v)).join(',')});\n`;
+};
+const size = (all: readonly unknown[]) => Math.max(1, all.length);
+
+/** What the city's shader is made of. */
+export interface Wet {
+  signs: readonly Sign[];
+  boxes: readonly Seen[];
+  glows: readonly Glow[];
+}
+
+/**
+ * After the noises. rvk(): how lit the sign `i` is now (data.ts TEMPER). rvp(): how far inside water the
+ * ground at `q` is, under 0 past the shore. rvm(): what a ray from `p` along `r` meets, its boxes then its
+ * lights, over the sky `k`.
+ */
+const HEAD = ({ signs, boxes, glows }: Wet) => `#ifdef REVOLT
+const int RVS=${size(signs)};
+const int RVB=${size(boxes)};
+const int RVG=${size(glows)};
+const int RVP=${size(PUDDLES)};
+const int RVT=${size(SKIDS)};
+${rows(
+  'rvS',
+  signs.map(({ at, r }) => [...at, r]),
+  4,
+)}${rows(
+  'rvC',
+  signs.map(({ rgb }) => rgb.map(c => c * THROWN.gain)),
+  3,
+)}${rows(
+  'rvB',
+  boxes.map(b => b.plan),
+  4,
+)}${rows(
+  'rvD',
+  boxes.map(b => [...b.rgb, b.top]),
+  4,
+)}${rows(
+  'rvG',
+  glows.map(({ at, r }) => [...at, r]),
+  4,
+)}${rows(
+  'rvH',
+  glows.map(g => [...g.rgb.map(c => c * gainOf(g)), g.kind]),
+  4,
+)}${rows(
+  'rvP',
+  PUDDLES.map(([x, z, a, b]) => [x, z, 1 / a, 1 / b]),
+  4,
+)}${rows(
+  'rvT',
+  SKIDS.map(([x, z, a]) => [x, z, Math.cos(a), Math.sin(a)]),
+  4,
+)}${rows(
+  'rvU',
+  SKIDS.map(([, , , l, bend, gauge]) => [l, bend, gauge]),
+  3,
+)}float rvs(float w,float i,float s){
+if(w<${f(TEMPER.steady)})return 1.;
+if(w<${f(TEMPER.dips)})return h3(vec3(i,s,7.))<.07?.35:1.;
+float b=floor(s/9.);
+if(w<${f(TEMPER.buzz)})return h3(vec3(i,b,9.))<.35?(h3(vec3(i,s,11.))<.62?${f(TEMPER.dead)}:.6):.84+.16*h3(vec3(i,s,15.));
+return h3(vec3(i,b,13.))<.3&&h3(vec3(i,s,17.))<.45?.7:${f(TEMPER.dead)};}
+float rvk(float i){float w=h3(vec3(i,3.,1.)),q=T*(.6+.4*h3(vec3(i,4.,2.)))/${f(TEMPER.slot)}+37.*h3(vec3(i,5.,2.)),s=floor(q);
+return mix(rvs(w,i,s-1.),rvs(w,i,s),smoothstep(0.,${f(TEMPER.ramp)},q-s))*(1.-.04*sin(T*(5.+6.*w)+i));}
+float rvp(vec2 q,float road){float v=-1.;
+for(int i=0;i<RVP;i++)v=max(v,1.-length((q-rvP[i].xy)*rvP[i].zw));
+v+=${f(WATER.wander)}*(vn(q*1.7+3.)-.5)+.16*(vn(q*5.3)-.5)+.05*(vn(q*17.)-.5);
+return max(v,road*1.1*(.62*vn(q*.55+11.)+.3*vn(q*1.9+5.)+.08*vn(q*9.)-${f(WATER.films)}));}
+vec3 rvm(vec3 p,vec3 r,vec3 k){
+vec3 iv=1./(r+1e-5),c=k;float b=1e4,x=0.;int id=-1;
+for(int i=0;i<RVB;i++){vec4 w=rvB[i];vec3 a=(vec3(w.x,-1.,w.z)-p)*iv,e=(vec3(w.y,rvD[i].w,w.w)-p)*iv,u=min(a,e),v=max(a,e);
+float s=max(max(u.x,u.y),u.z);if(s>0.&&s<b&&min(min(v.x,v.y),v.z)>=s){b=s;id=i;x=step(u.z,u.x);}}
+if(id>=0){vec3 q=p+r*b;c=rvD[id].rgb;
+if(rvD[id].w>20.&&q.y>${f(FOOT)}){float fi=float(id),y=q.y/${f(STOREY)},fl=floor(y),a=(x>.5?q.z:q.x)+fl*7.,ro=floor(a/3.),h=h3(vec3(ro,fl,fi)),pn=h3(vec3(a,fl,fi+40.));
+y-=fl;a=fract(a);c+=k*.55;
+float lit=step(h,.16+.3*h3(vec3(fl,fi,3.)))*step(.12,pn)*smoothstep(0.,.2,a)*smoothstep(1.,.8,a)*smoothstep(.02,.3,y)*smoothstep(.84,.56,y);
+c=mix(c,mix(${vec(...WARM)},${vec(...COOL)},step(.72,h3(vec3(fi,1.,5.))))*(.85+1.05*h3(vec3(ro,fl,fi+80.))),lit);}
+c=mix(F.rgb,c,exp(-F.a*b));}
+float lr=max(length(r.xz),1e-4);vec2 az=r.xz/lr;
+for(int i=0;i<RVG;i++){vec3 d=rvG[i].xyz-p;float l=length(d);if(l>b+1.||dot(az,d.xz)<=0.)continue;
+float z=rvG[i].w/l,sx=(az.x*d.z-az.y*d.x)/(l*(z+${f(STREAK.wide)})),sy=(r.y-d.y/l)/(z+${f(STREAK.tall)}),q=sx*sx+sy*sy;if(q>6.)continue;
+float id=rvH[i].w;c+=rvH[i].rgb*(.55*exp(-q)+.6*exp(-5.*q))*(id>.5?rvk(id):id<-.5?1.:.75+.5*vn(vec2(T*5.,float(i)*9.)));}
+return c;}
+#endif
+`;
+
+const [avenue, south] = ROADS;
+const mid = (r: readonly number[], a: number) => `(${f((r[a] + r[a + 1]) / 2)})`;
+const [GROUND_LOW, GROUND_TOP] = [ROAD_LOW - 0.02, 0.035];
+
+/**
+ * Before the bump: the sign's pixels by its temper; on the ground its damp (rvd), its water (rvw), whether it
+ * is road (rvr), then the road's own surface in `c` and its relief in `h`. Fine grain fades as a pixel covers it.
+ */
+const SURFACE = `#ifdef REVOLT
+float rvw=0.,rvd=0.,rvr=0.;
+if(L<-2.002&&L>-2.5)c=c*rvk(floor((-2.-L)/${f(SIGN_STEP)}+.5))+.012;
+if(N.y>.9&&P.y<${f(GROUND_TOP)}&&P.y>${f(GROUND_LOW)}&&g<1.){vec2 q=P.xz;
+bool rvo=abs(L+1.)<.004;rvr=step(P.y,${f(ROAD_LOW / 2)});
+if(rvo||rvr>.5||ak==${INDEX.ROOF}||ak==${INDEX.PODIUM}){
+float v=rvp(q,rvr),wn=vn(q*.37+40.)*.6+vn(q*1.3+9.)*.4;
+rvw=smoothstep(0.,.09,v);rvd=max(smoothstep(-.45,.02,v),smoothstep(.3,.62,wn)*mix(.6,1.,rvr));
+if(rvr>.5&&rvo){
+float fa=1.-smoothstep(.3,1.,pw*${f(TAR.grit)}),fb=1.-smoothstep(.3,1.,pw*${f(TAR.lump)}),g1,g2;{vec2 qa=mat2(.8,-.6,.6,.8)*q,qb=mat2(.28,.96,-.96,.28)*q;g1=.55*vn(qa*${f(TAR.grit)})+.45*vn(qb*${f(TAR.grit * 1.37)}+3.);g2=.5*vn(qb*${f(TAR.lump)}+7.)+.5*vn(qa*${f(TAR.lump * 1.61)});}
+c*=1.06+fa*(1.1*(g1-.5)+.9*smoothstep(.68,.85,g1))+fb*.45*(g2-.5)+.5*(vn(q*2.3)-.5);h+=fa*.0017*g1+fb*.0011*g2;
+vec2 ps=${vec(TAR.cut.x, TAR.cut.z)},pc=floor(q/ps),pf=abs(q-(pc+.5)*ps)-ps*vec2(.3+.14*h3(vec3(pc,3.)),.26+.18*h3(vec3(pc,5.)));
+if(h3(vec3(pc,31.))<${f(TAR.cut.share)}){float e=max(pf.x,pf.y)+.03*(vn(q*6.)-.5);c*=mix(1.,.72,smoothstep(.01,-.01,e));float sm=smoothstep(.022+pw,.008,abs(e+.02*(vn(q*2.3)-.5)))*smoothstep(.2,.45,vn(q*1.9+13.));c*=1.-.6*sm;rvd=max(rvd,sm);}
+float ck=textureLod(Pl,vec3((q+.12*vec2(vn(q*3.),vn(q*3.+9.)))*${f(TAR.cracks.per / PLATES)},.37),0.).r,cm=smoothstep(${f(TAR.cracks.share)},${f(TAR.cracks.share + 0.12)},vn(q*.31+21.)*.7+vn(q*1.1)*.3),cw=${f(TAR.cracks.wide)};
+float cp=pw*${f(TAR.cracks.per)};ck=(1.-smoothstep(cw*.35,cw+cp,ck))*cm*smoothstep(.34,.6,vn(q*2.7+5.))*clamp(cw/max(cp,1e-4),0.,1.);c*=1.-.7*ck;h-=.0016*ck;
+vec2 rs=q.x<${f(avenue[1])}?vec2(q.x-${mid(avenue, 0)},q.y):vec2(q.y-${mid(south, 2)},q.x),tr=q.x<${f(avenue[1])}?${vec(...TRACKS.avenue)}:${vec(...TRACKS.south)};
+float ta=abs(rs.x+.14*(vn(vec2(rs.y*.25,3.))-.5)),tw=min(abs(ta-tr.x),abs(ta-tr.y)),tk=smoothstep(${f(TRACKS.half * 1.6)},${f(TRACKS.half * 0.4)},tw)*(.5+.5*vn(rs.yx*vec2(.4,2.)));
+c*=1.-.3*tk;h*=1.-.5*tk;rvd=max(rvd,.75*tk);
+for(int i=0;i<RVT;i++){vec2 d=q-rvT[i].xy,w=rvT[i].zw;float a=dot(d,w),l=rvU[i].x;if(a<0.||a>l)continue;
+float o=w.x*d.y-w.y*d.x-rvU[i].y*a*a;o=abs(abs(o-rvU[i].z*.5)-rvU[i].z*.5);
+c*=1.-.72*smoothstep(.1,.06,o)*smoothstep(0.,1.2,a)*smoothstep(l,l-.3,a)*(.65+.35*step(.3,fract(o*28.)))*(.55+.45*vn(vec2(a*1.1,float(i)*7.)));}
+}
+c*=mix(1.,rvr>.5?${f(DAMP.road)}:${f(DAMP.walk)},rvd);h*=1.-rvw;
+}}
+#endif
+`;
+
+/** After the highlight's row R: damp, then a film of water. */
+const SPEC = `#ifdef REVOLT
+if(rvd+rvw>0.)R=mix(mix(R,rvr>.5?${vec(...SHEEN.road)}:${vec(...SHEEN.walk)},rvd),${vec(...SHEEN.film)},rvw);
+#endif
+`;
+
+/** Before the lights: what the signs throw, on walls and ground alike, streaked on what shines. */
+const LIT = `#ifdef REVOLT
+if(g<1.&&P.y<9.)for(int i=0;i<RVS;i++){vec3 d=rvS[i].xyz-P;float q=dot(d,d);if(q>=${f(THROWN.reach ** 2)})continue;
+float a=1.-q/${f(THROWN.reach ** 2)};d/=max(sqrt(q),1e-3);vec3 u=rvC[i]*rvk(float(i+1))*a*a/(.5+.35*q);
+l+=u*max(dot(m,d)*.85+.15,0.);sp+=u*${f(THROWN.streak)}*pow(max(dot(m,nz(d+V)),0.),R.y);}
+#endif
+`;
+
+/** Once the pixel is lit, before the haze (and after the pixel mode's bands, which must not cut a reflection): the water over the ground. */
+const MIRROR = `#ifdef REVOLT
+if(rvw>0.){vec2 q=P.xz;float ra=${f(WATER.ripple)}*(1.-.7*smoothstep(8.,30.,D));
+vec3 rn=normalize(vec3(ra*(2.*vn(q*2.3+T*.16)+vn(q*7.1-T*.3)+.5*vn(q*23.+T*.5)-1.75),1,ra*(2.*vn(q*2.3+31.-T*.13)+vn(q*7.1+17.+T*.25)+.5*vn(q*23.+40.-T*.5)-1.75))),rr=reflect(-V,rn);rr.y=abs(rr.y)+.004;
+c=mix(c,c*${f(WATER.deep)}+rvm(P,rr,K1(rr,0.))*mix(${f(WATER.least)},1.,pow(clamp(1.-V.y,0.,1.),3.)),rvw);}
+#endif
+`;
+
+/** The GLSL of the wet night at each of its places (render/scenery/types.ts FragHook). */
+export const wetGlsl = (w: Wet) => ({
+  noise: HEAD(w),
+  surface: SURFACE,
+  spec: SPEC,
+  lit: LIT,
+  fog: MIRROR,
+});

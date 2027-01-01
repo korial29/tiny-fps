@@ -14,6 +14,7 @@ import { THROUGH, TRADES } from './data';
 import { frontOf } from './frame';
 import { worn } from './front';
 import { blade, neon } from './signs';
+import { lightUp } from '../wet/signs';
 import { carton, cloth, glass, mannequin } from './stuff';
 
 const CLOTHS: readonly Rgb[] = [
@@ -122,8 +123,10 @@ const front = (s: Site, e: 1 | -1) => {
   slab(wall, [z0, head, -t], [z1, top - 0.44, 0], 0.03);
   slab(joinery, [z0 + 0.4, head - 0.02, -0.1], [z1 - 0.4, head + 0.62, 0.12], 0.05);
   slab(stone, [z0 + 0.3, head + 0.62, -0.1], [z1 - 0.3, head + 0.76, 0.24], 0.05);
-  neon(s, f, THROUGH.trade, (door[0] + door[1]) / 2, head + 0.3, 0.26, 0.16, e < 0);
-  const line = f(paint(s.out, [hue[0] * 0.8, hue[1] * 0.8, hue[2] * 0.8], LIGHT));
+  const mid = (door[0] + door[1]) / 2;
+  const layer = lightUp(s.signs, [mid, head + 0.3, 0.25], hue, 1.2, to);
+  neon(s, f, THROUGH.trade, mid, head + 0.3, 0.26, 0.16, e < 0 ? layer : undefined);
+  const line = f(paint(s.out, [hue[0] * 0.8, hue[1] * 0.8, hue[2] * 0.8], layer));
   for (const [a, b] of [
     [z0 + 0.6, door[0] + 0.5],
     [door[1] - 0.4, z1 - 0.9],

@@ -35,10 +35,11 @@ import { cloth, glass, mannequin, papers, sacks, trolley, carton } from '../shop
 import { through } from '../shops/through';
 import { bridges } from './bridges';
 import { BINS, HYDRANTS, POSTS, SIGNALS, SIGNS, SKIPS, TREES } from '../../../shared/revolt/street';
-import { SACKS } from './data';
+import { BLADES, OUTSIDE, SACKS, TIPPED_TROLLEY, TROLLEYS } from '../../../shared/revolt/solids';
 import { bin, cables, hydrant, post, skip, tree } from './furniture';
 import { camp } from './camp';
 import { feet } from './feet';
+import { gables } from './gables';
 import { garrison, lobby } from './gate';
 import { hall } from './hall';
 import { statue } from '../statue/statue';
@@ -84,6 +85,7 @@ export function* west(
   bridges(land);
   yield;
   garrison(land);
+  gables(land);
   for (const on of [near, far]) {
     camp(on(0, 36));
   }
@@ -147,31 +149,25 @@ export function* west(
   }
   // Blades over the pavements.
   const front = (n: number): Front => SHOPFRONTS[n];
-  const blades: readonly (readonly [
-    number,
-    number,
-    number,
-    Front['bays'][number]['trade'],
-    boolean,
-    number?,
-  ])[] = [
-    [0, -17.6, 4.5, 'chemist', true],
-    [0, -6.7, 4.4, 'radio', true, 0.8],
-    [1, 8.1, 4.45, 'bar', true],
-    [1, 11.7, 4.45, 'noodles', true, 0.85],
-    [2, -15.2, 4, 'jewels', true, 0.7],
-    [3, 5.85, 3.9, 'grocer', true, 0.62],
-    [4, 18.5, 4.4, 'radio', false, 0.8],
-    [5, -8.4, 3.7, 'bakery', true, 0.45],
-    [6, -23, 4.4, 'bar', true, 0.8],
-    [7, 5.2, 3.7, 'noodles', true, 0.45],
-    [8, 22.8, 4.4, 'shoes', true, 0.8],
+  const fronts: readonly (readonly [number, Front['bays'][number]['trade'], boolean])[] = [
+    [0, 'chemist', true],
+    [0, 'radio', true],
+    [1, 'bar', true],
+    [1, 'noodles', true],
+    [2, 'jewels', true],
+    [3, 'grocer', true],
+    [4, 'radio', false],
+    [5, 'bakery', true],
+    [6, 'bar', true],
+    [7, 'noodles', true],
+    [8, 'shoes', true],
   ];
-  for (const [n, a, y, trade, lit, big] of blades) {
+  fronts.forEach(([n, trade, lit], i) => {
     const to = frontOf(front(n));
+    const [, a, y, big] = BLADES[i];
     const [x, , z] = to([a, 0, 0.5]);
     blade(bare(x, z), to, a, y, trade, lit, big);
-  }
+  });
   yield;
   for (const p of POSTS) {
     post(land, p);
@@ -262,9 +258,13 @@ export function* west(
     papers(s, [x0, z0], [x1, z1], 15, i + 31, floorOf);
     stones(s, x0, x1, z0, z1, 26, i + 51, floorOf);
   });
-  trolley(bare(-30.6, 6), pose([-30.3, ROAD_LOW, 5.5], 0.7));
-  const over = pose([-37.1, 0.28, -16.9], 0.5);
-  trolley(bare(-37.1, -16.9), ([x, y, z]) => over([y - 0.5, x, z]));
+  {
+    const [x, y, z, yaw] = TROLLEYS[1];
+    trolley(bare(x, z), pose([x, y, z], yaw));
+  }
+  const [tx, tz, lean] = TIPPED_TROLLEY;
+  const over = pose([tx, 0.28, tz], lean);
+  trolley(bare(tx, tz), ([x, y, z]) => over([y - 0.5, x, z]));
   const figure = ([x, z]: readonly number[]) => {
     const site = bare(x, z);
     return paint(site.out, [0.44, 0.38, 0.32], LACQUER);
@@ -275,7 +275,7 @@ export function* west(
   };
   mannequin(figure([-26.4, -5.9]), lying(-26.6, -6.4, 0.5), 0);
   mannequin(figure([-36.9, 8]), lying(-36.8, 7.3, -0.3), 0, false);
-  mannequin(figure([-25.5, 0.7]), pose([-25.5, 0, 1.6], 1.1), 0);
+  mannequin(figure(OUTSIDE), pose([OUTSIDE[0], 0, OUTSIDE[1]], OUTSIDE[2]), 0);
   for (let i = 0; i < 9; i++) {
     const [x, z] = [d(-26.8, -25.3), d(-6.5, 0.6)];
     cloth(near(x, z), [x, 0, z], [d(0.06, 0.4), d(0.05, 0.2), d(0.05, 0.3)], d);

@@ -2,6 +2,8 @@
 // it. The boxes they are drawn in are shared/revolt/data.ts's. Metres.
 import type { Box } from '../../../shared/revolt/data';
 import { DENS, FRONTS, HOUSES, SHOP } from '../../../shared/revolt/data';
+import { AWNINGS } from '../../../shared/revolt/solids';
+import type { Wall } from '../../../shared/revolt/wall';
 import type { Rgb } from '../kit';
 
 export type Trade =
@@ -29,7 +31,6 @@ export interface Bay {
   /** Whether its sign still burns, and its room. */
   sign?: boolean;
   room?: boolean;
-  awning?: boolean;
 }
 /** A front: the box it is on, the axis it faces along and its sign, the heights of its roof, its bays. */
 export interface Front {
@@ -88,9 +89,9 @@ export const SHOPFRONTS: readonly Front[] = [
     face: [0, 1],
     bays: [
       bay(6.3, 9.9, 'bar', 'bars', { sign: true }),
-      bay(10.3, 13.1, 'noodles', 'bars', { sign: true, room: true, awning: true }),
+      bay(10.3, 13.1, 'noodles', 'bars', { sign: true, room: true }),
       bay(13.5, 16.5, 'books', 'burnt'),
-      bay(16.9, 19.7, 'barber', 'torn', { awning: true, room: true }),
+      bay(16.9, 19.7, 'barber', 'torn', { room: true }),
     ],
   },
   // Its east side.
@@ -99,14 +100,14 @@ export const SHOPFRONTS: readonly Front[] = [
     face: [0, -1],
     bays: [
       bay(-16.7, -13.7, 'jewels', 'bars', { sign: true }),
-      bay(-13.3, -10.3, 'shoes', 'torn', { room: true, awning: true }),
+      bay(-13.3, -10.3, 'shoes', 'torn', { room: true }),
     ],
   },
   {
     box: w1,
     face: [0, -1],
     bays: [
-      bay(4.3, 7.4, 'grocer', 'torn', { sign: true, room: true, awning: true }),
+      bay(4.3, 7.4, 'grocer', 'torn', { sign: true, room: true }),
       bay(7.8, 10.7, 'bakery', 'burnt'),
     ],
   },
@@ -120,9 +121,9 @@ export const SHOPFRONTS: readonly Front[] = [
     box: sw1,
     face: [2, 1],
     bays: [
-      bay(-13.7, -10.3, 'grocer', 'boards', { awning: true }),
+      bay(-13.7, -10.3, 'grocer', 'boards'),
       bay(-9.9, -7, 'bakery', 'bars', { sign: true, room: true }),
-      bay(-6.6, -3.8, 'books', 'torn', { room: true, awning: true }),
+      bay(-6.6, -3.8, 'books', 'torn', { room: true }),
     ],
   },
   {
@@ -134,9 +135,9 @@ export const SHOPFRONTS: readonly Front[] = [
     box: se1,
     face: [2, 1],
     bays: [
-      bay(3.8, 6.7, 'noodles', 'torn', { sign: true, room: true, awning: true }),
+      bay(3.8, 6.7, 'noodles', 'torn', { sign: true, room: true }),
       bay(7.1, 10.3, 'chemist', 'bars', { sign: true }),
-      bay(10.7, 13.7, 'barber', 'shut', { awning: true }),
+      bay(10.7, 13.7, 'barber', 'shut'),
     ],
   },
   {
@@ -161,14 +162,14 @@ export const SHOPFRONTS: readonly Front[] = [
     bays: [
       bay(-31.6, -28.3, 'jewels', 'bars', { sign: true }),
       bay(-27.8, -24.6, 'radio', 'shut'),
-      bay(-24, -20.9, 'bakery', 'torn', { sign: true, room: true, awning: true }),
+      bay(-24, -20.9, 'bakery', 'torn', { sign: true, room: true }),
     ],
   },
   {
     box: n1,
     face: [0, 1],
     bays: [
-      bay(-30.5, -27.4, 'grocer', 'torn', { room: true, awning: true }),
+      bay(-30.5, -27.4, 'grocer', 'torn', { room: true }),
       bay(-26.9, -23.9, 'noodles', 'bars', { sign: true }),
       bay(-23.4, -20.1, 'books', 'boards'),
     ],
@@ -179,7 +180,7 @@ export const SHOPFRONTS: readonly Front[] = [
     bays: [
       bay(18.1, 21.1, 'chemist', 'torn', { sign: true, room: true }),
       bay(21.6, 24.7, 'clothes', 'burnt'),
-      bay(25.2, 28.1, 'shoes', 'shut', { awning: true }),
+      bay(25.2, 28.1, 'shoes', 'shut'),
       bay(28.6, 31.6, 'barber', 'bars', { room: true }),
     ],
   },
@@ -192,14 +193,14 @@ export const SHOPFRONTS: readonly Front[] = [
       bay(7.8, 10.7, 'bakery', 'bars', { sign: true, room: true }),
     ],
   },
-  { box: e1, face: [0, 1], bays: [bay(5.2, 8.6, 'grocer', 'shut', { awning: true })] },
+  { box: e1, face: [0, 1], bays: [bay(5.2, 8.6, 'grocer', 'shut')] },
   {
     box: e2,
     face: [0, -1],
     bays: [
       bay(-15.9, -12.6, 'shoes', 'shut'),
       bay(-12, -8.7, 'bar', 'bars', { sign: true }),
-      bay(-4.3, -0.6, 'clothes', 'torn', { sign: true, room: true, awning: true }),
+      bay(-4.3, -0.6, 'clothes', 'torn', { sign: true, room: true }),
     ],
   },
   {
@@ -211,6 +212,13 @@ export const SHOPFRONTS: readonly Front[] = [
     ],
   },
 ];
+
+/** The wall a front is of, as solids.ts names it. */
+export const planeOf = ({ box: [x0, x1, , , z0, z1], face: [axis, e] }: Front): Wall =>
+  axis === 0 ? (e > 0 ? ['e', x1] : ['w', x0]) : e > 0 ? ['s', z1] : ['n', z0];
+/** Whether an awning hangs over a bay. */
+export const shaded = (it: Front, b: Bay) =>
+  AWNINGS.some(([w, a]) => a === b.a && w.join() === planeOf(it).join());
 
 /** The shop run through: its two fronts are open, its sign over each. */
 export const THROUGH = { box: whole, trade: 'clothes' as Trade };

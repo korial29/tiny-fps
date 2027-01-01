@@ -28,8 +28,11 @@ export interface Figure {
   limb: Break;
   /** That piece on the ground: turned about its own length, its heading, where its middle lies. */
   piece: { roll: number; yaw: number; at: readonly [number, number] };
-  /** Lying: turned about his own length towards the south (0 his face to the sky), his heading, where his broken shins are. */
-  lie: { roll: number; yaw: number; at: readonly [number, number] };
+  /**
+   * Lying: turned about his own length towards the south (0 his face to the sky), his heading, where his broken shins are, how
+   * far he sank into the paving (metres): the Hunter, the thickest, lies the deepest, for the three of them stop a
+   * body by the same boxes. */
+  lie: { roll: number; yaw: number; at: readonly [number, number]; sunk: number };
 }
 
 /** Where his shins broke, metres of a man over his soles. */
@@ -99,7 +102,7 @@ const MARINE: Figure = {
   }),
   limb: { at: [0, 1.6, -0.5], n: [0, 0, -1] },
   piece: { roll: 1.35, yaw: 0.25, at: [-4.6, 2] },
-  lie: { roll: 0.6, yaw: 0.06, at: [-2.5, 9.7] },
+  lie: { roll: 0.6, yaw: 0.06, at: [-2.5, 9.7], sunk: SUNK },
 };
 
 const NINJA: Figure = {
@@ -120,7 +123,7 @@ const NINJA: Figure = {
   }),
   limb: { at: [0, 1.99, -0.5], n: [0, 1, 0] },
   piece: { roll: 0.2, yaw: 0.25, at: [-4.6, 2] },
-  lie: { roll: 0.6, yaw: 0.06, at: [-2.5, 9.7] },
+  lie: { roll: 0.6, yaw: 0.06, at: [-2.5, 9.7], sunk: SUNK },
 };
 
 const HUNTER: Figure = {
@@ -144,7 +147,7 @@ const HUNTER: Figure = {
   ),
   limb: { at: [-0.53, 1.3, 0.02], n: [-0.5, -0.8, -0.3], within: [[-0.66, 1.15, -0.08], 0.32] },
   piece: { roll: 0.5, yaw: 0.35, at: [-4.6, 2] },
-  lie: { roll: 0.6, yaw: 0.06, at: [-2.5, 9.7] },
+  lie: { roll: 0.6, yaw: 0.06, at: [-2.5, 9.7], sunk: 0.45 },
 };
 
 /** The statue of the faction `role`; of nobody's, the Terrans' (the xenos raise none). */

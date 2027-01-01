@@ -2,6 +2,7 @@
 // benches, its ticket machines, and the crates stacked up to its roof. Boxes: shared/revolt/data.ts.
 import { CRATES, STALLS, STATION } from '../../../shared/revolt/data';
 import type { Box } from '../../../shared/revolt/data';
+import { HEAP, TROLLEYS } from '../../../shared/revolt/solids';
 import type { Vec3 } from '../../mesh';
 import { block, roundBox, swept, tube } from '../../shape/rounded';
 import { facet, rod, slab } from '../../yard/kit';
@@ -63,8 +64,9 @@ const stall = (s: Site, box: Box, kind: Kind, wood: Rgb, rgb: Rgb, seed: number)
   }
   // Poles off the counter, hoops, and a striped cloth over them; one end come down.
   const iron = paint(s.out, [0.16, 0.16, 0.16], CHROME);
-  const [y, rise] = [2.45, 0.42];
-  const drop = d() > 0.5 ? 0.5 : 0;
+  // Over the head of who stands on the counter.
+  const [y, rise] = [3.16, 0.42];
+  const drop = d() > 0.5 ? 0.24 : 0;
   const lean = (x: number) => -drop * Math.max(0, (x - x0) / (x1 - x0) - 0.45) ** 1.2;
   const at = (x: number, t: number): Vec3 => {
     const a = Math.PI * t;
@@ -254,6 +256,7 @@ export const stalls = (s: Site) => {
   ]) {
     carton(s, pose([x, 0, z], d(0, 6)), d(0.2, 0.3), d(0.24, 0.4), d(0.18, 0.28), d);
   }
-  trolley(s, pose([6.2, 0, -38.9], 2.3));
-  sacks(s, [-13, -36, 3], 9);
+  const [tx, ty, tz, yaw] = TROLLEYS[0];
+  trolley(s, pose([tx, ty, tz], yaw));
+  sacks(s, HEAP, 9);
 };

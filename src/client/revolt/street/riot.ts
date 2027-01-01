@@ -280,7 +280,9 @@ const barricade = (s: Site, b: Box, i: number) => {
       }
     }
   } else if (kind === 'heap') {
-    heap(s, b, d);
+    // The longest spreads to the ends of its box, whatever its last piece is.
+    const more = Math.max(x1 - x0, z1 - z0) > 5 ? 0.14 : 0;
+    heap(s, [x0 - more, x1 + more, b[2], h, z0 - more / 2, z1 + more / 2], d);
   } else {
     // A site's container: ribbed sides, its doors' bars.
     const k = paint(s.out, worn([0.32, 0.1, 0.04], 8));

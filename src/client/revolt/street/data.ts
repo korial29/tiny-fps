@@ -69,15 +69,6 @@ export const IRON: readonly (readonly [number, number, boolean?])[] = [
   [-38.8, 2.6],
 ];
 
-/** Heaps of refuse sacks by the kerbs: x, z, how many. */
-export const SACKS: readonly (readonly [number, number, number])[] = [
-  [-26.1, -14, 5],
-  [-37.2, 9.9, 7],
-  [-37.3, -5.4, 5],
-  [-25.7, 11.4, 4],
-  [-15.9, 20.6, 6],
-  [13.2, 20.4, 4],
-];
 /** Cables slung over the streets, between two fronts: from, to, their sag; a lantern hung mid way when true. */
 export const CABLES: readonly {
   a: readonly [number, number, number];

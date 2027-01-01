@@ -274,8 +274,8 @@ export const sacks = (s: Site, [x, z, n]: readonly number[], seed: number) => {
   for (let i = 0; i < n; i++) {
     const r = d(0.24, 0.36);
     const a = (i / n) * 6.28 + d(0, 0.6);
-    const q = i < 3 ? 0.1 : 0.42;
-    const y = i < 2 ? 0.26 : 0;
+    const q = i < 3 ? 0.1 : 0.3;
+    const y = i < 2 ? 0.1 : 0;
     const k = paint(s.out, d() > 0.3 ? [0.018, 0.018, 0.021] : [0.05, 0.07, 0.12], LACQUER);
     const [cx, cz, e] = [x + q * Math.cos(a), z + q * Math.sin(a), d(0, 9)];
     swept(

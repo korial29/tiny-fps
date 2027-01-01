@@ -351,14 +351,22 @@ export const disc = (x: number, z: number, r: number, y0: number, y1: number, n 
 export const BASIN = { x: 0, z: 4.6, r: 3, top: 0.5 };
 export const PLINTH = { r: 1.5, top: 3 };
 export const FALLEN: Box[] = [
-  // Lying before the basin, across the street's way in: his legs, his chest and head, his arms raised over them.
-  [-2.55, -0.6, 0, 1, 8.6, 10.5],
-  [-0.6, 2.6, 0, 1.35, 8.6, 10.6],
-  [0.6, 2.2, 1.35, 1.9, 8.8, 10.6],
-  // What broke off him, stepped over; his shins, still on the drum.
-  [-5.5, -3.7, 0, 0.25, 1.6, 2.4],
-  [-1.05, 1.05, PLINTH.top, 4.2, 3.9, 5.3],
+  // Lying before the basin, across the street's way in: his two legs, his trunk, his arms raised over it, his head.
+  [-2.8, -1.4, 0, 0.85, 8.85, 9.75],
+  [-2.8, -0.4, 0, 0.65, 9.75, 10.45],
+  [-1.4, 0.95, 0, 1.12, 8.9, 9.75],
+  [-0.4, 0.95, 0, 0.85, 9.75, 10.2],
+  [0.95, 1.9, 0, 1.85, 9.45, 10.35],
+  [0.95, 1.7, 0, 1.62, 8.75, 9.45],
+  [1.7, 2.45, 0, 0.85, 9.05, 9.45],
+  [1.9, 2.45, 0, 0.8, 9.45, 9.75],
+  // His shins, still on the drum.
+  [-0.85, -0.25, PLINTH.top, 4.25, 3.95, 4.7],
+  [0.3, 0.95, PLINTH.top, 4.2, 4.7, 5.2],
 ];
+/** The paving he broke, and what broke off him, stepped over. */
+export const CRATER: Box = [-2.55, 2.6, 0, 0, 8.6, 10.5];
+export const PIECE: Box = [-5.5, -3.7, 0, 0.14, 1.6, 2.4];
 /** The square's round planters: x, z, and their size. */
 export const PLANTERS = [
   [-7.4, 11.2],
@@ -367,15 +375,20 @@ export const PLANTERS = [
 export const PLANTER = { r: 0.95, top: 0.62 };
 /** By the tower's side and the house's: a crate, a drum. */
 export const PICKETS: Box[] = [
-  [-9.84, -9, 0, 0.62, -7.8, -7.1],
+  [-9.84, -9, 0, 0.62, -7.25, -6.55],
   [11.4, 12, 0, 0.9, -5.2, -4.6],
 ];
 export const PLAZA: Box[] = [
   ...PICKETS,
   ...disc(BASIN.x, BASIN.z, BASIN.r, 0, BASIN.top, 8),
-  ...disc(BASIN.x, BASIN.z, PLINTH.r, BASIN.top, PLINTH.top, 4),
+  ...disc(BASIN.x, BASIN.z, PLINTH.r, BASIN.top, PLINTH.top, 8),
   ...FALLEN,
-  ...PLANTERS.flatMap(([x, z]) => disc(x, z, PLANTER.r, 0, PLANTER.top, 4)),
+  PIECE,
+  ...PLANTERS.flatMap(([x, z]) => [
+    ...disc(x, z, PLANTER.r, 0, PLANTER.top, 4),
+    // Its bush.
+    [x - 0.5, x + 0.5, PLANTER.top, 1.28, z - 0.5, z + 0.5] as Box,
+  ]),
 ];
 
 /** The leader's hall inside: its columns (x, z, radius), its desk, what his people dragged in. */

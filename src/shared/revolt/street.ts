@@ -22,7 +22,7 @@ export const POSTS: readonly (readonly [number, number, number, boolean])[] = [
 /** Bare trees in their grates: x, z, height. */
 export const TREES: readonly (readonly [number, number, number])[] = [
   [-36.5, -1.1, 6.4],
-  [-26.3, -11.4, 6],
+  [-26.3, -14.4, 6],
   [-26.3, 2.6, 6.8],
   [-36.6, 23.4, 6.2],
   [-9, 26.4, 6.5],
@@ -44,8 +44,8 @@ export const BINS: readonly (readonly [number, number, boolean, boolean])[] = [
 ];
 /** Wheeled skips: x, z, yaw in quarter turns. */
 export const SKIPS: readonly (readonly [number, number, number])[] = [
-  [-25.42, -15.4, 1],
-  [-37.58, 13, 1],
+  [-25.5, -15.4, 1],
+  [-37.5, 14.36, 1],
 ];
 /** Traffic lights: x, z, yaw of their face, which burns (0 red, 1 amber, 2 green), none when dead. */
 export const SIGNALS: readonly (readonly [number, number, number, number?])[] = [
@@ -84,9 +84,9 @@ export const PROPS: Box[] = [
   ...TREES.map(([x, z]) => post(x, z, 0.13, 3.4)),
   ...HYDRANTS.map(([x, z]) => post(x, z, 0.14, 0.72)),
   ...BINS.filter(b => !b[2]).map(([x, z]) => post(x, z, 0.24, 0.85)),
-  ...SKIPS.map(([x, z]): Box => [x - 0.42, x + 0.42, 0, 1.14, z - 0.66, z + 0.66]),
+  ...SKIPS.map(([x, z]): Box => [x - 0.5, x + 0.5, 0, 1.14, z - 0.66, z + 0.66]),
   ...SIGNALS.map(([x, z]) => post(x, z, 0.12, 3.4)),
-  ...SIGNS.map(([x, z]) => post(x, z, 0.12, 2.1)),
+  ...SIGNS.map(([x, z]) => post(x, z, 0.08, 2.1)),
   // The footbridge's legs.
   post(-27.2, 16.1, 0.16, 4.66),
   post(-36.9, 16.1, 0.16, 4.66),

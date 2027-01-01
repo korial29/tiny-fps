@@ -33,7 +33,6 @@ export interface Look {
   front: number;
   rear: number;
   pillars: readonly number[];
-  doors: readonly (readonly [number, number])[];
 }
 export const LOOKS: Record<Exclude<Model, 'bus'>, Look> = {
   sedan: {
@@ -45,10 +44,6 @@ export const LOOKS: Record<Exclude<Model, 'bus'>, Look> = {
     front: 0.84,
     rear: 0.96,
     pillars: [0.18, 1.12],
-    doors: [
-      [-0.92, 0.2],
-      [0.24, 1.12],
-    ],
   },
   hatch: {
     b0: -1.18,
@@ -59,7 +54,6 @@ export const LOOKS: Record<Exclude<Model, 'bus'>, Look> = {
     front: 0.72,
     rear: 0.62,
     pillars: [0.3, 1.18],
-    doors: [[-0.82, 0.32]],
   },
   suv: {
     b0: -1.28,
@@ -70,10 +64,6 @@ export const LOOKS: Record<Exclude<Model, 'bus'>, Look> = {
     front: 0.86,
     rear: 0.88,
     pillars: [0.14, 1.12],
-    doors: [
-      [-0.9, 0.16],
-      [0.2, 1.08],
-    ],
   },
   van: {
     b0: -2.05,
@@ -84,7 +74,6 @@ export const LOOKS: Record<Exclude<Model, 'bus'>, Look> = {
     front: 0.8,
     rear: 1.02,
     pillars: [-0.42, 2.3],
-    doors: [[-1.5, -0.44]],
   },
 };
 /** The side's lowest edge, the wheel arch's play round its tyre, the roof rail's height and the sill's, and how far the roof stands in of the foot. */

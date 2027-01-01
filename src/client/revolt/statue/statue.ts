@@ -1,8 +1,7 @@
 // The statue pulled off its drum: the faction's fighter (model.ts) broken at the shins, which still stand up there
 // in their irons, himself lying beside the basin and his weapon's end or his arm on the other side of it. What a
 // body meets of it is shared/revolt/data.ts's FALLEN, one for the three of them.
-import { BASIN, FALLEN, PLINTH } from '../../../shared/revolt/data';
-import type { Box } from '../../../shared/revolt/data';
+import { BASIN, CRATER, PIECE, PLINTH } from '../../../shared/revolt/data';
 import { STRIDE } from '../../mesh';
 import type { Vec3 } from '../../mesh';
 import { rod } from '../../yard/kit';
@@ -115,7 +114,7 @@ export function* statue(
   cast(s.out, feet, k, up);
   irons(s, shins, k, up, 1, 3);
   yield;
-  const lie = laidOut(body, f, SUNK);
+  const lie = laidOut(body, f);
   cast(s.out, body, k, lie);
   irons(s, shins, k, lie, -1, 8);
   const off = onto(limb, turnedTo(f.limb.n, f.piece.roll), f.piece, k, SUNK * 0.6);
@@ -125,17 +124,16 @@ export function* statue(
     return;
   }
   // The ropes they pulled him down with, still round him.
-  const [x0, , , , z0, z1] = FALLEN[0];
-  const x1 = FALLEN[1][1];
-  const all: Box = [x0, x1, 0, 0, z0, z1];
+  const all = CRATER;
+  const [x0, x1, , , z0, z1] = all;
   cable(s, [x1 - 0.5, 0.05, z1 - 0.3], [x1 + 2, 0, z1 - 0.6], 41, true, 0.026);
   cable(s, [x0 + 0.9, 0.05, z1 - 0.2], [x0 - 1, 0, z1 + 1.6], 44, true, 0.026);
   bed(s, all, 21);
-  bed(s, FALLEN[3], 22);
+  bed(s, PIECE, 22);
   heaved(s, all, 11);
-  heaved(s, FALLEN[3], 12);
+  heaved(s, PIECE, 12);
   const skin: Dye = (p, n) => bronze(p, n[1], 1.1);
   splinters(s, all, 14, 5, skin, RAW);
-  splinters(s, FALLEN[3], 6, 6, skin, RAW);
+  splinters(s, PIECE, 6, 6, skin, RAW);
   stones(s, x0 - 0.3, x1 + 0.6, z0 - 0.8, z1 + 0.9, 34, 314, () => 0);
 }

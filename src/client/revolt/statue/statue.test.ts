@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ROLE } from '../../../shared/kit';
-import { FALLEN } from '../../../shared/revolt/data';
+import { FALLEN, PIECE } from '../../../shared/revolt/data';
 import { STRIDE } from '../../mesh';
 import { siteOf } from '../kit';
 import { figureOf } from './data';
@@ -42,7 +42,7 @@ describe('the statue on the insurgent city’s square', () => {
             continue;
           }
           n++;
-          off += +FALLEN.every(
+          off += +[...FALLEN, PIECE].every(
             ([x0, x1, y0, y1, z0, z1]) =>
               Math.max(x0 - x, x - x1, y0 - y, y - y1, z0 - z, z - z1) > OFF,
           );

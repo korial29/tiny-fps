@@ -9,7 +9,7 @@ import type { Ink } from '../../yard/kit';
 import { CHROME, DULL, LACQUER, NOTHING, dice, mottle, paint, scale, within } from '../kit';
 import type { Dice, Dye, Rgb, Site } from '../kit';
 import { burnt } from '../cars/car';
-import { H, TRADES } from './data';
+import { H, TRADES, shaded } from './data';
 import type { Bay, Front } from './data';
 import { frontOf, mirrored } from './frame';
 import { inside } from './inside';
@@ -304,7 +304,7 @@ export const bayOf = (s: Site, it: Front, b: Bay, seed: number) => {
   } else {
     boards(s, f, a + 0.1, c - 0.1, riser, head, d);
   }
-  if (b.awning) {
+  if (shaded(it, b)) {
     awning(s, f, a + 0.05, c - 0.05, fascia - 0.02, cloth, flip, d);
   }
 };

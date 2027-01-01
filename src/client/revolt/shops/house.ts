@@ -2,6 +2,7 @@
 // vents, and its roof, paved, its edge pale so that a jump reads from the next one. Its box stays what a body meets.
 import { DENS, DOOR, SHOP } from '../../../shared/revolt/data';
 import type { Box } from '../../../shared/revolt/data';
+import { UNITS } from '../../../shared/revolt/solids';
 import { TEX } from '../../../shared/types';
 import { ARCH } from '../../highline/surface/ids';
 import type { Vec3 } from '../../mesh';
@@ -11,7 +12,7 @@ import { facet, rod, slab } from '../../yard/kit';
 import type { Ink } from '../../yard/kit';
 import { CHROME, LIGHT, dice, paint } from '../kit';
 import type { Site } from '../kit';
-import { H, LOW, SHOPFRONTS } from './data';
+import { H, LOW, SHOPFRONTS, planeOf } from './data';
 import type { Front, Side } from './data';
 import { frontOf } from './frame';
 
@@ -233,6 +234,14 @@ export const houses = (s: Site) => {
       const [a, b] = face[0] === 0 ? [z0 + R, z1 - R] : [x0 + R, x1 - R];
       const k = f(cloth);
       const foot = f(s.of(ARCH.PODIUM, 'far', 1));
+      // Its air units (solids.ts's): a light keeps clear of them.
+      const units = UNITS.filter(([w]) => w.join() === planeOf(it).join());
+      const hung = (x: number) => units.some(([, u]) => Math.abs(u - x) < 0.9);
+      for (const [, x, y] of units) {
+        if (x > a && x < b) {
+          unit(s, f, x, y);
+        }
+      }
       let at = a;
       const pier = (p: number, q: number) => {
         wallOf(k, p, q, 0.5, low);
@@ -263,9 +272,7 @@ export const houses = (s: Site) => {
       if (holes.length && !door) {
         for (let x = a + 1.3; x < b - 0.9 && room > 0.9; x += 2.1) {
           const q = d();
-          if (q > 0.72) {
-            unit(s, f, x, H.fascia + 0.42);
-          } else {
+          if (!hung(x)) {
             light(s, f, x, H.fascia + 0.32, ceil - 0.16, q < 0.3);
           }
         }
@@ -281,10 +288,9 @@ export const houses = (s: Site) => {
           if (door && x > door.a - 1.2 && x < door.b + 1.2) {
             continue;
           }
-          if (d() > 0.55) {
-            unit(s, f, x, d(2.3, 2.9));
-          } else {
-            light(s, f, x, 2.3, 3.5, d() > 0.6);
+          const [q, lit] = [d(), d()];
+          if (q <= 0.55 && !hung(x)) {
+            light(s, f, x, 2.3, 3.5, lit > 0.6);
           }
         }
         pipe(s, f, b - 0.1, ceil);

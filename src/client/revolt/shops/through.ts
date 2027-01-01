@@ -1,6 +1,7 @@
 // The clothes shop one runs through from the avenue to the square (shared/revolt/data.ts SHOP): two smashed
 // fronts, its floor of boards, its rails of clothes, its mirrors, its lamps; what stops a body are its boxes.
 import { FITTINGS, SHOP } from '../../../shared/revolt/data';
+import { BLADES, DUMMIES } from '../../../shared/revolt/solids';
 import { TEX } from '../../../shared/types';
 import { ARCH } from '../../highline/surface/ids';
 import type { Vec3 } from '../../mesh';
@@ -59,7 +60,7 @@ const rail = (s: Site, [x0, x1, , y1, z0, z1]: readonly number[], d: Dice) => {
   const z = (z0 + z1) / 2;
   const steel = paint(s.out, [0.35, 0.35, 0.37], CHROME);
   block(paint(s.out, worn([0.2, 0.13, 0.07], 6), LACQUER), [x0, 0, z0], [x1, 0.3, z1], 0.08);
-  for (const x of [x0 + 0.1, x1 - 0.1]) {
+  for (const x of [x0 + 0.03, x1 - 0.03]) {
     tube(
       steel,
       [
@@ -72,7 +73,7 @@ const rail = (s: Site, [x0, x1, , y1, z0, z1]: readonly number[], d: Dice) => {
     );
   }
   rod(steel, [x0 + 0.15, y1, z], [x1 - 0.15, y1, z], 0.02, 7);
-  for (let x = x0 + 0.25; x < x1 - 0.2; x += d(0.07, 0.26)) {
+  for (let x = x0 + 0.12; x < x1 - 0.1; x += d(0.07, 0.26)) {
     garment(s, x, y1, z, d);
   }
   for (let i = 0; i < 4; i++) {
@@ -133,7 +134,7 @@ const front = (s: Site, e: 1 | -1) => {
   ]) {
     rod(line, [a, head + 0.3, 0.15], [b, head + 0.3, 0.15], 0.018, 5);
   }
-  // A leaf of its door torn off one hinge, flat against the pier.
+  // A leaf of its door torn off, flat on the pavement where it fell.
   const leaf = f(paint(s.out, worn(wood, 15), LACQUER));
   tube(
     leaf,
@@ -143,7 +144,7 @@ const front = (s: Site, e: 1 | -1) => {
       [door[1] - 0.45, 2.3, 0.1],
       [door[1] - 0.7, 0.16, 0.08],
       [door[1] + 0.06, 0.06, 0.06],
-    ].map(([a, b, c]): Vec3 => [a + 0.55, b, c]),
+    ].map(([a, b, c]): Vec3 => [a - 0.5, c, 0.25 + b]),
     0.045,
     6,
   );
@@ -153,24 +154,12 @@ export const through = (s: Site) => {
   const { x0, x1, z0, z1, t, ceil } = SHOP;
   front(s, 1);
   front(s, -1);
-  blade(
-    s,
-    frontOf({ box: THROUGH.box, face: [0, -1], bays: [] }),
-    -3.1,
-    4.35,
-    'clothes',
-    true,
-    0.9,
-  );
-  blade(
-    s,
-    frontOf({ box: THROUGH.box, face: [0, 1], bays: [] }),
-    -3.1,
-    4.35,
-    'clothes',
-    false,
-    0.9,
-  );
+  // BLADES' last two: one over each of its fronts.
+  for (const [i, e] of [-1, 1].entries()) {
+    const [, at, y, big] = BLADES[BLADES.length - 2 + i];
+    const to = frontOf({ box: THROUGH.box, face: [0, e as 1 | -1], bays: [] });
+    blade(s, to, at, y, 'clothes', e < 0, big);
+  }
   const d = dice(501);
   // Its floor, its walls papered, its ceiling.
   const [a, b] = [x0 + t, x1 - t];
@@ -287,8 +276,7 @@ export const through = (s: Site) => {
     cloth(s, [d(a + 0.6, b - 0.6), 0.01, d(-4.6, -1.5)], CLOTHS[i % CLOTHS.length], d);
   }
   const plaster = paint(s.out, [0.44, 0.38, 0.32], LACQUER);
-  mannequin(plaster, pose([-23.9, 0, -0.1], 0), 1.9, true);
-  mannequin(plaster, pose([-13.3, 0, -6], 0), -1.2, false);
+  DUMMIES.forEach(([x, z, yaw, arm], i) => mannequin(plaster, pose([x, 0, z], yaw), arm, i === 0));
   mannequin(
     plaster,
     within(pose([-19.9, 0.13, -4.9], 1.1), ([x, y, z]) => [x, z, y]),

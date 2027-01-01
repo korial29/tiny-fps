@@ -1,7 +1,7 @@
 // A car's sheet metal in its own frame: the lower body lofted along it, its plan drawn in at both ends and its
 // sides cut round over the wheels, and the greenhouse over it, one rounded loop whose cells are pillars, glass
 // or holes. Built once with the city.
-import { SHAPES } from '../../../shared/revolt/cars';
+import { DOORS, SHAPES } from '../../../shared/revolt/cars';
 import type { Model } from '../../../shared/revolt/cars';
 import type { Vec3 } from '../../mesh';
 import { block, roundBox, tube } from '../../shape/rounded';
@@ -55,7 +55,7 @@ export const linesOf = (kind: Kind) => {
     const crease = 0.012 * Math.exp(-(((y - hood + 0.24) / 0.035) ** 2));
     return half(z) - 0.055 * t * t * (t < 0 ? 1.1 : 1.6) + crease - 0.012;
   };
-  return { ...SHAPES[kind], ...look, h, axles, half, deck, foot, side };
+  return { ...SHAPES[kind], ...look, doors: DOORS[kind], h, axles, half, deck, foot, side };
 };
 export type Lines = ReturnType<typeof linesOf>;
 

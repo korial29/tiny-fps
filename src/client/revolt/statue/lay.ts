@@ -67,10 +67,10 @@ export const onto = (
 };
 
 /** Him on his back, his head away from the drum, rolled a little towards the south street. */
-export const laidOut = (body: Part, { lie, k }: Figure, sunk: number): To => {
+export const laidOut = (body: Part, { lie, k }: Figure): To => {
   const [c, s] = [Math.cos(lie.roll), Math.sin(lie.roll)];
   // Up him; his front to the sky and to the south; his left.
   const up: Vec3 = [0, 1, 0];
   const y: Vec3 = [s, 0, -c];
-  return onto(body, [up, y, cross(up, y)], lie, k, sunk, true);
+  return onto(body, [up, y, cross(up, y)], lie, k, lie.sunk, true);
 };

@@ -262,9 +262,9 @@ export const camp = (s: Site) => {
     88,
     0.16,
   );
-  flood(s, pose([8.3, 0, 41.4], 0.9), 2, true);
-  flood(s, pose([-8.3, 0, 40.9], -0.8), 2, false);
-  cable(s, [7.2, 0, 42.7], [8.3, 0, 41.6], 4, false);
+  flood(s, pose([7.9, 0, 41.4], 0.9), 2, true);
+  flood(s, pose([-7.9, 0, 40.87], -0.8), 2, false);
+  cable(s, [7.2, 0, 42.7], [7.9, 0, 41.6], 4, false);
   cable(s, [5.7, 0, 43], [-5.6, 0, 42.2], 9);
   cable(s, [6, 0, 42.6], [8.6, 0, 32.1], 12);
   // A worn flag on its mast, over the yard.

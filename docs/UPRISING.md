@@ -83,8 +83,12 @@ drawn as stretched glows; nothing is rendered twice. Water lies where `street/da
 roads. Each lit sign takes a number (`wet/signs.ts` `lightUp()`), its own temper, and throws its light round it. The
 cheaper setting is `MIRRORED` in `wet/data.ts`.
 
-What stops a body is what is seen: cars are two or three boxes under their curves (`shared/revolt/cars.ts`), posts,
-trees and bins slim ones (`shared/revolt/street.ts`). Litter, sacks, cartons and awnings are only drawn.
+What stops a body is what is seen (the user, 2027-01-01: "another pass on the collision boxes, which sometimes
+stick out"). Cars are a box for each length of hood, cabin and boot (`shared/revolt/cars.ts`); posts, trees and
+crates have their own; what one plain box does not fit is in `shared/revolt/solids.ts`, read by the collisions
+and by the drawing. `client/revolt/solid.test.ts` stands a body everywhere and measures the air between it and
+what is drawn: 20 cm at most over half of a box's contacts, 32 cm for the worst; feet within 16 cm. Held to
+less: the fallen statue (three fighters share its boxes), treads, and what gives way (cloth, twigs, ropes).
 
 ## Out of the first version
 

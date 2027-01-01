@@ -1,7 +1,7 @@
 // A car of the insurgent city (shared/revolt/cars.ts): its model in its paint, and what the riot did to it. From
 // afar (`level` 1) its body, its glass and its wheels alone, in few pieces; its shadow's (2) fewer still.
 import type { Car } from '../../../shared/revolt/cars';
-import { SHAPES, groundOf } from '../../../shared/revolt/cars';
+import { AJAR, SHAPES, groundOf, openOf } from '../../../shared/revolt/cars';
 import { noise } from '../../../shared/maths/noise';
 import type { Vec3 } from '../../mesh';
 import type { Ink } from '../../yard/kit';
@@ -162,7 +162,7 @@ export const car = (out: number[], it: Car, seed: number, level: 0 | 1 | 2 = 0) 
     tail: wear === 'open' ? of(TAIL_ON, LIGHT) : of(fire ? SOOT : TAIL, DULL),
     plate: of(fire ? SOOT : [0.5, 0.5, 0.46]),
   };
-  const ajar = wear === 'open' ? [[0, -1], ...(c.doors.length > 1 ? [[1, 1]] : [])] : [];
+  const ajar = openOf(it);
   const open = (z: number, s: number) =>
     ajar.some(([i, e]) => e === s && z > c.doors[i][0] && z < c.doors[i][1]);
 
@@ -237,7 +237,7 @@ export const car = (out: number[], it: Car, seed: number, level: 0 | 1 | 2 = 0) 
       : k,
   );
   for (const [i, s] of ajar) {
-    door(c, k, i, s, d(0.8, 1.1), to);
+    door(c, k, i, s, AJAR.swing + d(-0.04, 0.04), to);
   }
   if (wear === 'open' && it.model === 'sedan') {
     boot(c, k, to);

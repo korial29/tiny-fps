@@ -5,7 +5,6 @@ import type { Brush } from '../world';
 import {
   BARRICADES,
   BRIDGE,
-  CAMP,
   CANOPY,
   COLUMN,
   COLUMNS,
@@ -21,20 +20,19 @@ import {
   GROUND,
   HALL,
   HOUSES,
-  LOBBY,
   MARKET_POSTS,
   MARQUEE,
   PLAZA,
   RELAYS,
   SHOP,
   STALLS,
-  STATION,
   T,
   TANKS,
 } from './data';
-import { CRANE, DECKS, HOIST, MACHINES, RAILS, RISERS, SITE_POSTS, SLABS, UPPER } from './site';
+import { CRANE, DECKS, HOIST, RAILS, RISERS, SITE_POSTS, SLABS, UPPER } from './site';
 import type { Box, Den, Flight, Vec3 } from './data';
 import { CARS, boxesOf } from './cars';
+import { SOLIDS } from './solids';
 import { PROPS } from './street';
 import { TINT } from './tints';
 
@@ -192,19 +190,9 @@ export const BRUSHES: Brush[] = [
   box(BRIDGE, SKIN.plank),
   ...all(CRATES, SKIN.plank),
   ...all(BARRICADES, SKIN.scrap),
-  ...all(
-    [
-      ...CARS.flatMap(boxesOf),
-      ...PROPS,
-      ...Object.values(CAMP),
-      ...PLAZA,
-      ...Object.values(STATION).flat(),
-      ...Object.values(MACHINES),
-      ...Object.values(LOBBY),
-      ...PILLARS,
-    ],
-    SKIN.scrap,
-  ).map(ghosts),
+  ...all([...CARS.flatMap(boxesOf), ...PROPS, ...PLAZA, ...SOLIDS, ...PILLARS], SKIN.scrap).map(
+    ghosts,
+  ),
   ...all([...UPPER, ...RISERS, ...HOIST], SKIN.east)
     .map(bound)
     .map(ghosts),

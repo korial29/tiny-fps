@@ -903,7 +903,8 @@ const LAZY = {
   // 32,512 B: what its effects share with the yard's; 32,212 B measured locally, room left for CI's 300 B; the user agreed to raise every budget the three bosses need, 2026-12-25.
   // 32,768 B: what its effects share with the nave's; 32,330 B measured locally, room left for CI's 300 B; the user agreed to raise every budget the three bosses need, 2026-12-25; written 2026-12-26.
   // 39,424 B: the laser pass that blends his axe's and claws' blades (guards/laser/, jarl/blades.ts); 38,833 B measured locally over 32,551 B, room left for CI's 300 B; agreed by the user, 2027-01-01. Before, 32,768 B.
-  den: 39_424,
+  // 35,328 B: the den in steel, lighter than its logs, hides and skulls; 34,908 B measured locally, room left for CI's 300 B, 2027-01-01.
+  den: 35_328,
   // The pixel-art mode's targets and resolve (render/pixel/pixel.ts, loaded by Renderer.pixel()).
   // 768 B: 313 B as first built, rounded up with room for CI's 300 B (2026-12-15).
   // 3,072 B: its G-buffer twins' GLSL, the lines' pass (outlines, creases, the foes' team line,

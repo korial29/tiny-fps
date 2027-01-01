@@ -54,7 +54,7 @@ export const createGpu = (
   const mirrored = mirrors(world.def.brushes);
   /** Sends the boxes near (x, z) as three RGBA32F texels a row: min, max, albedo. */
   const mirrorUpload = (x: number, z: number) => {
-    const boxes = mirrorBoxes(world.def.brushes, x, z);
+    const boxes = mirrorBoxes(world.def.brushes, x, z, d.mirrored);
     const rows = Math.max(1, boxes.length);
     const bd = new Float32Array(rows * 12);
     boxes.forEach((b, i) =>

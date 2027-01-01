@@ -25,7 +25,7 @@ import { TEX } from '../../shared/types';
 import { block } from '../shape/rounded';
 import { rod } from '../yard/kit';
 import { car } from './cars/car';
-import { BLOCKS, HELD, LAMPS, STEPS } from './data';
+import { BLOCKS, HELD, LAMPS, MIRRORS, STEPS } from './data';
 import { plain } from './drawn';
 import { fires } from './fire';
 import { glows } from './glow';
@@ -114,6 +114,7 @@ export default function* (def: WorldDef, faction?: number): Generator<undefined,
     land: inBlocks(land),
     run: BLOCKS.run,
     sight,
+    mirrored: MIRRORS,
     sky: [],
     lamps: createLamps([...HELD, ...glows(), ...LAMPS]),
     dressing: laySteps(steps, STEPS, sight),

@@ -93,3 +93,5 @@ export const STEPS = { tile: 12, reach: 17, end: 400 };
 export const BLOCKS = { tile: 12, low: 8, high: 24, run: 30 };
 /** How far in what hides is drawn: a house's trims and a tower's corners, each with the eye's `step` between two reckonings. */
 export const SIGHT = { step: 0.3, house: 0.65, tower: 1.6 };
+/** How many of its boxes its glass and steel mirror, the largest: 256 stand round every street. */
+export const MIRRORS = 64;

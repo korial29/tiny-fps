@@ -6,6 +6,7 @@ import { TEX } from '../../shared/types';
 import { TWILL } from '../mesh';
 import { VISION_PIXEL } from './shader/pieces';
 import { MIRROR_BOXES, mirrorBoxes, mirrors } from './shader/mirrors';
+import type { Brush } from '../../shared/world';
 import { FOG_CLIMB, FOG_FAR, FOG_RISE, fogDepth, frag, POST_FRAG } from '../render';
 import { fragAs, shaded } from '../../../test/shaders';
 
@@ -271,6 +272,18 @@ describe('the mirror loop in the shader', () => {
   it('is bounded by the constant MIRROR_BOXES, breaking at Bn, not bounded by the uniform', () => {
     expect(FRAG).toContain(`for(int j=0;j<${MIRROR_BOXES};j++){if(j>=Bn)break;`);
     expect(FRAG).not.toMatch(/for\(int j=0;j<Bn/);
+  });
+
+  it('keeps the largest of the boxes where a map asks for fewer, in the map’s order', () => {
+    const box = (x: number, side: number): Brush => ({
+      min: [x, 0, 0],
+      max: [x + side, side, side],
+      top: 0,
+      side: 0,
+    });
+    const all = [box(0, 1), box(10, 5), box(20, 2), box(30, 4)];
+    expect(mirrorBoxes(all, 0, 0, 2)).toEqual([all[1], all[3]]);
+    expect(mirrorBoxes(all, 0, 0)).toEqual(all);
   });
 
   it('runs to at least the most boxes any mirrored map uploads, sampled every 2 m over its plan', () => {

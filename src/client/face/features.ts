@@ -110,10 +110,10 @@ export const POCKET = 0.02;
 const JAW_POCKET = 1.8;
 /**
  * The cheek drawn in beside the open mouth, past its corner: how deep, where across and how wide, how far under the line,
- * and how tall over that and under it. At rest a ledge faces the light there, its baked shade over it (LIP_SHADE): as the
- * jaw stretched it, it was a pale nick off the corner (2027-01-01). Flat by the jaw half open, a soft fold at full.
+ * and how tall over that and under it. It evens what the jaw does to the skin there (2027-01-01): less is a pale nick off
+ * the corner, more a dark crease at a wide shout.
  */
-export const JAW_TUCK = [0.0034, 0.027, 0.0045, -0.0014, 0.0016, 0.007];
+export const JAW_TUCK = [0.0012, 0.027, 0.0045, -0.0014, 0.0016, 0.007];
 /** Where the teeth grip the cigar (cigar.ts), metres across to his right of the mouth's middle, and its radius there. */
 export const [BITE_X, BITE_R] = [0.013, 0.0042];
 /** The line between the lips at `ax` across. */

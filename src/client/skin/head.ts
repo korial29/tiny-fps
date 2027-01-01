@@ -1,6 +1,6 @@
 import { sex } from './traits';
 import { lipPaint, swell } from './lips';
-import { INNER_EDGE, LINE_SHADE } from './data/lips';
+import { FOLD_END, INNER_EDGE, LINE_SHADE } from './data/lips';
 import { clamp } from '../../shared/maths/clamp';
 import { bell } from '../shape/bell';
 import { ease, span } from '../shape/ease';
@@ -396,7 +396,7 @@ export const face = (x: number, y: number, aq: number, fine: boolean) => {
       0.0006 * bell(x, 0.0045) * bell(dy - 0.0024, 0.002) -
       0.0016 *
         bell(ax - 0.014 - 0.014 * fold, 0.0028) *
-        step(MOUTH_Y - 0.0028, MOUTH_Y + 0.0032, y) *
+        step(MOUTH_Y + FOLD_END[0], MOUTH_Y + FOLD_END[1], y) *
         (1 - step(1.651, 1.657, y)));
   return d;
 };

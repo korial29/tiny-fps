@@ -161,4 +161,57 @@ describe('the lips', () => {
       expect(most).toBeLessThan(0.07);
     }
   });
+
+  it('run into the cheek with no ledge at the corner, his and hers, on both sides, shut or open', () => {
+    /** How unevenly the skin faces up or down in the 2 mm about the line, just past the corner: lit or dark there, a line. */
+    const uneven = (build: number, side: number, jaw: number) => {
+      const s = body(3, build);
+      const line = s.t[s.c.findIndex((c, k) => c == LINE && Math.abs(s.v[s.t[k] * 6]) < 0.001)];
+      const low = s.v[line * 6 + 1] - lipLine(0);
+      const { i, d } = s.m[CH.JAW];
+      const turned = new Map([...i].map((v, k) => [v, d.slice(k * 6 + 3, k * 6 + 6)]));
+      const faces: number[] = [];
+      for (let v = 0; v < s.w.length; v++) {
+        const [x, y, z, ...n] = s.v.slice(v * 6, v * 6 + 6);
+        const ax = x * side;
+        if (
+          s.g[v] == KIND.HEAD &&
+          z < 0 &&
+          ax > 0.0235 &&
+          ax < 0.0285 &&
+          Math.abs(y - low - lipLine(ax)) < 0.002
+        ) {
+          const p = n.map((q, r) => q + jaw * (turned.get(v)?.[r] ?? 0));
+          faces.push(p[1] / Math.hypot(...p));
+        }
+      }
+      expect(faces.length).toBeGreaterThan(3);
+      return Math.max(...faces) - Math.min(...faces);
+    };
+    const all = [0, 0.5, 1].map(jaw =>
+      Math.max(...[0, 1].flatMap(build => [1, -1].map(side => uneven(build, side, jaw)))),
+    );
+    // They were 0.34, 0.35 and 0.55.
+    expect(Math.max(...all)).toBeLessThan(0.2);
+  });
+
+  it('have no band of light on the cheek at their height: it turns evenly down from the cheekbone to the jaw', () => {
+    const s = body(3);
+    let most = 0;
+    const at: number[][] = [];
+    for (let v = 0; v < s.w.length; v++) {
+      const [x, y, z, , ny] = s.v.slice(v * 6, v * 6 + 6);
+      const dy = y - lipLine(x);
+      if (s.g[v] == KIND.HEAD && z < 0 && x > 0.039 && x < 0.056 && dy > -0.002 && dy < 0.008) {
+        at.push([x, dy, ny]);
+      }
+    }
+    for (const [x0, y0, n0] of at) {
+      for (const [x1, y1, n1] of at) {
+        most = Math.abs(x1 - x0) < 0.002 && y1 > y0 ? Math.max(most, Math.abs(n1 - n0)) : most;
+      }
+    }
+    // It was 0.22.
+    expect(most).toBeLessThan(0.17);
+  });
 });

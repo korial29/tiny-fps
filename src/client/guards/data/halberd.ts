@@ -1,25 +1,12 @@
 // The guards' halberd (halberd.ts): metres from its butt up, and out on the blade's side. Its
 // rules are shared/halberd/'s; how he bears it in a fight and strikes with it, moves.ts'; its sounds are still to come (#1225, lot 3).
+import type { Pole } from '../pole';
+import { COLOR } from './look';
 
-/**
- * What it is made of (the user, 2026-12-30: "I prefer to make it 'laser', to keep a technological and futuristic side"): a
- * gunmetal staff, lighter than the plates or it was lost before them, and blades of energy, "blood red rather than violet"
- * (the user, the same day), hot at the core. What is lit is painted (layer -2): it blooms, no light on the scene. The blades are blended over the frame (laser/).
- */
-export const STUFF = {
-  steel: [0.15, 0.155, 0.185],
-  /** The staff between its grips, and the grips' own bands. */
-  staff: [0.16, 0.165, 0.2],
-  /** The steel by its edge, in its light. */
-  lit: [0.27, 0.05, 0.06],
-  grip: [0.05, 0.05, 0.062],
-  /** The seams and the rings lit by the energy; its blades' own colours: data/laser.ts. */
-  seam: [2, 0.12, 0.1],
-  /** The same gone out. */
-  spent: [0.035, 0.012, 0.014],
-};
-
-export const HALBERD = {
+export const HALBERD: Pole = {
+  trim: COLOR.gold,
+  many: 8,
+  red: 0.06,
   /** The shaft: [height, radius]. */
   shaft: { from: 0.1, to: 1.66, r: 0.0175 },
   /** Where it is wrapped for the hands: as wide as the rest, all they hold is in there. */

@@ -63,9 +63,21 @@ export const LOUD: Record<number, number> = {
   [SOUND.JARL_THROW_WIND]: 1,
   [SOUND.JARL_LEAP_WIND]: 3,
   [SOUND.JARL_GRAB_WIND]: 3,
-  [SOUND.JARL_CUT_WIND]: 3,
+  [SOUND.JARL_CUT_WIND]: 4,
   [SOUND.JARL_POUNCE]: 3,
   [SOUND.JARL_HOWL_WIND]: 3,
+  // His axe in somebody, his cinematic (2027-01-01): what follows is set by what it sits beside (docs/JARL.md "Heard").
+  [SOUND.JARL_HIT]: 3,
+  [SOUND.JARL_FIRE]: 4,
+  [SOUND.JARL_INHALE]: 0,
+  [SOUND.JARL_EXHALE]: 0,
+  [SOUND.JARL_PLATES_A]: 1,
+  [SOUND.JARL_PLATES_B]: 2,
+  [SOUND.JARL_HEFT]: 2,
+  [SOUND.JARL_BARK]: 3,
+  [SOUND.JARL_ANSWER]: -3,
+  [SOUND.DREAD_ORDER]: 1,
+  [SOUND.KAZE_ORDER]: -2,
   // The Dreadnought's (2026-12-25), the same way: its burst and its missiles under what it tells next.
   [SOUND.DREAD_WAKE]: 1,
   [SOUND.DREAD_STEP]: 4,
@@ -248,4 +260,6 @@ export const GROUP =
   // SABRE_OUT to SABRE_HUM: the marine's sabre and shield, with the weapons.
   '2222222222222222222222' +
   // CHIEF_VANISH: the guards' chief gone, with the weapons.
-  '2';
+  '2' +
+  // JARL_HIT: with the weapons; JARL_FIRE: the great fire, with the world; JARL_INHALE to KAZE_ORDER: with the weapons.
+  '23222222222';

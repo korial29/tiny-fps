@@ -139,7 +139,8 @@ it('shows his neck between the jaw and the collar (the user, 2026-12-23)', () =>
   const face = width('Bare skull', 0, 9);
   const low = NECK_TURN[0] + HEAD_RISE;
   expect(width('Bare neck', jaw + 0.035, jaw + 0.06) / face).toBeGreaterThan(0.72);
-  expect(width('Bare neck', jaw + 0.035, jaw + 0.06) / face).toBeLessThan(0.8);
+  // 0.8 until the face was made finer on the same neck (the user, 2027-01-01).
+  expect(width('Bare neck', jaw + 0.035, jaw + 0.06) / face).toBeLessThan(0.84);
   expect(width('Bare neck', low + 0.005, low + 0.02) / face).toBeLessThan(1);
   // Its foot is in the shoulders' skin, and the stump of the body's own neck inside it.
   const skin = points(parts['Marine anatomy']);

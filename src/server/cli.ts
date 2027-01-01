@@ -4,7 +4,7 @@ import { modeOf } from '../shared/mode';
 import { queryRules } from './query';
 
 const port = Number(process.env.PORT) || 8787;
-// MODE is the game, 'ctf', 'survival', 'deathmatch', 'zone', 'assassination', 'escort', 'boss' or 'assault' (unset: the landing on Landfall, else ctf; unknown: ctf). MAP picks the map by its key (highline, tranquility, landfall, seraphfall, and revolt, the insurgent city, in deathmatch and survival alone: it plays deathmatch in any other); unset or unknown: highline. BOTS fills
+// MODE is the game, 'ctf', 'survival', 'deathmatch', 'zone', 'assassination', 'escort', 'boss' or 'assault' (unset: the landing on Landfall, else ctf; unknown: ctf). MAP picks the map by its key (highline, tranquility, landfall, seraphfall, and revolt, the insurgent city, in deathmatch, survival and ctf alone: it plays deathmatch in any other); unset or unknown: highline. BOTS fills
 // each room with bots up to that many players while someone plays; unset: none.
 // BOT_SKILL sets their skill, 0 to 7 (unset: 4).
 const botSkill = process.env.BOT_SKILL ? Number(process.env.BOT_SKILL) : undefined;

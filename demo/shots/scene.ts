@@ -14,7 +14,7 @@ import { KILLER, crown } from '../shots-boss';
 import { dreadReady } from '../shots-dread';
 import { kazeReady } from '../shots-kaze';
 import { evacReady } from '../shots-evac';
-import { jarlReady } from '../shots-jarl';
+import { jarlLit, jarlReady } from '../shots-jarl';
 import { guardReady } from '../shots-guard';
 import { loadCavesKit } from '../shots-hang';
 import { airy, markable, peopled, rainy } from '../shots-marks';
@@ -56,7 +56,11 @@ const drawn = await decor(
     ? []
     : [[crest(cfg.faction), crest(cfg.holder)] as const]),
 );
-export const rd = createRenderer(canvas, world, cfg.guard ? scarred(drawn) : drawn);
+export const rd = createRenderer(
+  canvas,
+  world,
+  cfg.guard ? scarred(drawn) : cfg.jarl ? jarlLit(drawn) : drawn,
+);
 /** The landing's bunker guns (Fly.gun), on a map with its places. */
 export const guns = world.def.assault && createGunShots(world);
 if (cfg.pixel) {

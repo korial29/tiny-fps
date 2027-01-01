@@ -19,6 +19,7 @@ const views = (move, at = MID) => {
   };
 };
 const STILL = [
+  ...['dreadorder', 'dreadwatch'],
   ...['dreadwake', 'dreadidle', 'dreadidlecore', 'dreadlook', 'dreadhit', 'dreadhitcore'],
   ...['dreadgun', 'dreadmissiles', 'dreadstomp', 'dreadvent', 'dreadventcore', 'dreadslam'],
   ...[

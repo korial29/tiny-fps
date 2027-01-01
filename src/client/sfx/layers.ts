@@ -350,4 +350,16 @@ export const LAYERS: Voice[][] = [
   [],
   // CHIEF_VANISH: its chunk banks it (halberd/chief/).
   [],
+  // JARL_HIT to KAZE_ORDER: the bosses' chunks bank them (boss/ids.ts).
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
 ];

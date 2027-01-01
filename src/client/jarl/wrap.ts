@@ -1,42 +1,36 @@
-// What lies on the Jarl's body: plates, straps and marks fitted by meeting his skin's distance
-// (field.ts meet()) from outside, so that each keeps its height off him wherever it is put.
-import { FORGED, GILT, STRIDE, add, cross, dot, mix, sub, unit } from '../mesh';
+// What lies on the Jarl's body: plates fitted by meeting his skin's distance (field.ts meet()) from outside, so that
+// each keeps its height off him wherever it is put, and the lamps sunk in them.
+import { STRIDE, add, cross, dot, mix, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { JOINT as J, turn } from '../rig';
-import { shell } from '../dictator/surface';
 import type { Paint } from '../dictator/surface';
-import { ease } from '../shape/ease';
+import { STUFF } from '../guards/data/stuff';
+import { mean, quad, vertex } from '../shape/emit';
+import { gridNormals } from '../shape/normal';
 import { sinHash } from '../shape/sinhash';
+import { along } from '../shape/vec';
 import { body } from './body';
-import { BRONZE, EDGE, IRON, LEATHER } from './data/paint';
+import { DARK, EDGE, IRON, METAL } from './data/paint';
+import type { UV, Work } from './data/wear';
 import { meet, wayOut } from './field';
+import { hull } from './hull';
+import { CUT, SEAM, mark, paced, stud } from './marks';
+import type { Spot } from './marks';
 import { BIND, onArm } from './rest';
 
 export type Sheet = (u: number, v: number) => Vec3;
 
 /** Cells of a piece at a level of detail (0 far, 1 near, 3 close): `n` close, fewer further. */
-export const cellsOf = (n: number, lod: number) =>
-  Math.max(2, Math.round(n * (lod > 2 ? 1 : lod ? 0.62 : 0.34)));
+export const cellsOf = (n: number, lod: number, least = 2) =>
+  Math.max(least, Math.round(n * (lod > 2 ? 1 : lod ? 0.62 : 0.34)));
 
-export const iron: Paint = () => [IRON, FORGED];
-export const bronze: Paint = () => [BRONZE, GILT];
-export const hide: Paint = () => [LEATHER, -1];
-/** Iron worn bright along its sides, `k` wide. */
+/** Steel worn bright along its sides, `k` wide. */
 export const worn =
   (k = 0.06): Paint =>
   (u, v) => {
     const e = Math.min(u, 1 - u, v, 1 - v) / k;
-    return e < 1 ? [mix(EDGE, IRON, e), FORGED] : [IRON, FORGED];
+    return e < 1 ? [mix(EDGE, IRON, e), METAL] : [IRON, METAL];
   };
-/** Iron with a bronze rim along its two ends, `k` wide. */
-export const rimmed =
-  (k = 0.1): Paint =>
-  (_u, v) =>
-    v < k || v > 1 - k ? [BRONZE, GILT] : [IRON, FORGED];
-
-/** How high a plate stands at (u, v): `h`, brought down round its sides over `k` of it: a bevel. */
-const crowned = (u: number, v: number, h: number, k = 0.12) =>
-  h * (0.35 + 0.65 * ease(Math.min(u, 1 - u) / k) * ease(Math.min(v, 1 - v) / k));
 
 /**
  * A plate round a bone: from `a0` to `a1` about it (radians from ahead, towards his right), the ends of its
@@ -57,7 +51,7 @@ export const round = (
       add(ahead.map(c => c * Math.cos(a)) as Vec3, aside.map(c => c * Math.sin(a)) as Vec3),
     );
     const p = add(at(v), d.map(c => c * from) as Vec3);
-    return meet(body, p, d.map(c => -c) as Vec3, crowned(u, v, off) + more(u, v), from);
+    return meet(body, p, d.map(c => -c) as Vec3, off + more(u, v), from);
   };
 };
 /** The frame of his sculpted right arm: ahead, and out from his side. */
@@ -89,82 +83,221 @@ export const mirrored = (s: number[]): number[] => {
   return o;
 };
 
-/** A plate of the sheet `f`: `nu` by `nv` cells close, `thick`, painted `face`, its sides bright. */
-export const plate = (
+/** The point of the hull at the turn `a` from ahead and the height `y`, `off` off it. */
+export const about = (a: number, y: number, off: number): Vec3 => {
+  const d: Vec3 = [Math.sin(a), 0, -Math.cos(a)];
+  return meet(hull, [0.62 * d[0], y, 0.02 + 0.62 * d[2]], [-d[0], 0, -d[2]], off, 0.62);
+};
+/** A plate's sheet round his trunk (data/wear.ts Around), `more` at (u, v) added to its height off him, its edges moved up by `lift`. */
+export const around =
+  (
+    [[a0, a1], [y0, y1], off]: readonly [[number, number], [number, number], number, ...unknown[]],
+    more: (u: number, v: number) => number = () => 0,
+    lift: (u: number, v: number) => number = () => 0,
+  ): Sheet =>
+  (u, v) =>
+    about(a0 + (a1 - a0) * u, y0 + (y1 - y0) * v + lift(u, v), off + more(u, v));
+
+/** Lines across a plate: its bevel's, `k` of it at each end, and `n` cells between. */
+const lines = (n: number, k: number) => [
+  ...(k ? [0] : []),
+  ...Array.from({ length: n + 1 }, (_, i) => k + ((1 - 2 * k) * i) / n),
+  ...(k ? [1] : []),
+];
+
+export interface Steel {
+  /** Cells each way, close. */
+  cells: readonly [number, number];
+  /** How much of it is bevelled along u's ends and v's. */
+  bevel?: readonly [number, number];
+  /** How far the bevel comes down, and its side under that. */
+  drop?: number;
+  deep?: number;
+  /** Seen from under: it has an inner face. */
+  lined?: boolean;
+  rgb?: Vec3;
+  layer?: number;
+  /** The way it faces in its middle: out of him when absent. */
+  out?: Vec3;
+  /** What is worked into it (data/wear.ts). */
+  work?: Work;
+}
+/** How thin a mark is still drawn from further than close: the least half width, the least stud. */
+const SEEN = { half: 0.0034, stud: 0.0075 };
+/** The line round a plate, `k` in from its sides. */
+const framed = (k: number): UV[] => [
+  [k, k],
+  [1 - k, k],
+  [1 - k, 1 - k],
+  [k, 1 - k],
+  [k, k],
+];
+/** Works `w` into the plate whose lines `us` and `vs` cross at `top`, the normals `n`: on its very triangles. */
+const worked = (
+  o: number[],
+  { seams = [], studs = [], cuts = [], frame, r = 0.007 }: Work,
+  [us, vs]: number[][],
+  top: Vec3[][],
+  n: Vec3[][],
+  lod: number,
+) => {
+  const cell = (l: number[], x: number) => {
+    const i = Math.max(1, l.findIndex(y => y >= x) < 0 ? l.length - 1 : l.findIndex(y => y >= x));
+    return [i - 1, (x - l[i - 1]) / (l[i] - l[i - 1])];
+  };
+  const at = ([u, v]: UV): Spot => {
+    const [i, a] = cell(us, u);
+    const [j, b] = cell(vs, v);
+    // The half of the cell it is in: quad()'s two triangles.
+    const half = b >= a;
+    const of = (g: Vec3[][]) => {
+      const [p, q, k] = [g[i][j], half ? g[i][j + 1] : g[i + 1][j], g[i + 1][j + 1]];
+      const [x, y] = half ? [b, a] : [a, b];
+      return p.map((c, m) => c + (q[m] - c) * x + (k[m] - q[m]) * y) as Vec3;
+    };
+    return [of(top), unit(of(n))];
+  };
+  const line = (knots: UV[], half: number, strips: typeof CUT, tips?: number) => {
+    if (lod > 2 || half >= SEEN.half) {
+      const way = paced(knots, lod > 2 ? 0.022 : 0.045, k => at(k)[0]);
+      mark(o, way.map(at), half, strips, lod > 2 ? 0.0016 : 0.003, tips);
+    }
+  };
+  if (frame) {
+    line(framed(frame), 0.0026, SEAM, 1);
+  }
+  seams.forEach(([knots, half]) => line(knots, half, SEAM));
+  cuts.forEach(([knots, half]) => line(knots, half, CUT));
+  for (const k of lod > 2 || r >= SEEN.stud ? studs : []) {
+    stud(o, at(k), r, lod, mix(IRON, EDGE, 0.8));
+  }
+};
+/** A plate of steel over the sheet `f`: its bevel on facets of its own, worn bright, its sides dark. */
+export const steel = (
   f: Sheet,
   lod: number,
-  nu: number,
-  nv: number,
-  thick: number,
-  face: Paint,
-  side: Paint = () => [EDGE, FORGED],
-  /** The way it faces in its middle: out of him when absent. */
-  out?: Vec3,
+  { cells, bevel = [0.06, 0.1], drop = 0.01, deep = 0.02, rgb = IRON, ...S }: Steel,
 ): number[] => {
   const o: number[] = [];
-  const p = f(0.5, 0.5);
-  const n = cross(sub(f(0.5, 0.56), p), sub(f(0.56, 0.5), p));
-  const flip = dot(n, out ?? wayOut(body, p)) < 0;
-  shell(o, f, cellsOf(nu, lod), cellsOf(nv, lod), thick, face, hide, side, flip);
+  const layer = S.layer ?? METAL;
+  const [us, vs] = [0, 1].map(k => lines(cellsOf(cells[k], lod, 1), lod ? bevel[k] : 0));
+  const top = us.map(u => vs.map(v => f(u, v)));
+  const [I, J] = [us.length - 1, vs.length - 1];
+  let n = gridNormals(top);
+  const mid = top[I >> 1][J >> 1];
+  if (dot(n[I >> 1][J >> 1], S.out ?? wayOut(body, mid)) < 0) {
+    n = n.map(r => r.map(c => c.map(x => -x) as Vec3));
+  }
+  const rim = (i: number, j: number) => +(i === 0 || j === 0 || i === I || j === J);
+  const p = top.map((r, i) => r.map((q, j) => along(q, n[i][j], lod && rim(i, j) ? -drop : 0)));
+  const low = p.map((r, i) => r.map((q, j) => along(q, n[i][j], -deep)));
+  const put = (q: Vec3[], m: Vec3[], c: Vec3) =>
+    quad(q, mean(m), k => vertex(o, q[k], m[k], c, layer));
+  const flat = (q: Vec3[], out: Vec3): Vec3[] => {
+    const m = unit(cross(sub(q[2], q[0]), sub(q[3], q[1])));
+    const s = dot(m, out) < 0 ? (m.map(x => -x) as Vec3) : m;
+    return [s, s, s, s];
+  };
+  for (let i = 0; i < I; i++) {
+    for (let j = 0; j < J; j++) {
+      const at = [
+        [i, j],
+        [i, j + 1],
+        [i + 1, j + 1],
+        [i + 1, j],
+      ];
+      const q = at.map(([a, b]) => p[a][b]);
+      const m = at.map(([a, b]) => n[a][b]);
+      const edge = lod && at.some(([a, b]) => rim(a, b));
+      if (edge) {
+        // Worn where it was struck, here more than there.
+        const k = 0.3 + 0.5 * dice(i * 31 + j, cells[0]);
+        put(q, flat(q, m[0]), mix(rgb, EDGE, k));
+      } else {
+        put(q, m, rgb);
+      }
+      if (S.lined) {
+        const under = at.map(([a, b]) => low[a][b]);
+        put(
+          under,
+          m.map(c => c.map(x => -x) as Vec3),
+          DARK,
+        );
+      }
+    }
+  }
+  const side = (a: number[], b: number[], from: number[]) => {
+    const q = [p[a[0]][a[1]], p[b[0]][b[1]], low[b[0]][b[1]], low[a[0]][a[1]]];
+    put(q, flat(q, sub(p[a[0]][a[1]], p[from[0]][from[1]])), mix(DARK, rgb, 0.5));
+  };
+  for (let i = 0; i < I; i++) {
+    side([i, 0], [i + 1, 0], [i, 1]);
+    side([i, J], [i + 1, J], [i, J - 1]);
+  }
+  for (let j = 0; j < J; j++) {
+    side([0, j], [0, j + 1], [1, j]);
+    side([I, j], [I, j + 1], [I - 1, j]);
+  }
+  if (lod && S.work) {
+    worked(o, S.work, [us, vs], p, n, lod);
+  }
   return o;
 };
 
-/** The point of his skin ahead of (x, y) (`back`: behind it), `off` off it. */
-export const front = (x: number, y: number, off: number, back = false): Vec3 =>
-  meet(body, [x, y, back ? 0.9 : -0.9], [0, 0, back ? -1 : 1], off, 1);
-
 /**
- * A strap `w` wide laid on him from `a` to `b` (x, y), ahead or behind him, sagging `sag` in its
- * middle.
+ * A lamp sunk in a plate along the way `at` (0 to 1) in `n` pieces, `half` as wide, its plate facing `out` there: a
+ * frame of steel, the guards' red energy at its bottom (guards/data/stuff.ts).
  */
-export const strap = (
-  a: number[],
-  b: number[],
-  w: number,
-  off: number,
-  back = false,
-  sag = 0,
-): Sheet => {
-  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
-  const l = Math.hypot(dx, dy);
-  return (u, v) => {
-    const s = (u - 0.5) * w;
-    return front(
-      a[0] + dx * v - (dy / l) * s,
-      a[1] + dy * v + (dx / l) * s - sag * 4 * v * (1 - v),
-      crowned(u, 0.5, off, 0.3),
-      back,
-    );
+export const lamp = (
+  o: number[],
+  at: (t: number) => Vec3,
+  out: (p: Vec3) => Vec3,
+  half: number,
+  n: number,
+  lod: number,
+) => {
+  const tip = (t: number, past: number) => {
+    const [a, b] = [at(Math.max(0, t - 0.02)), at(Math.min(1, t + 0.02))];
+    const way = unit(sub(b, a));
+    const m = out(at(t));
+    return { p: along(at(t), way, past), m, side: unit(cross(m, way)) };
   };
-};
-
-/** A healed cut on him along the points `path` (x, y), `w` wide at its middle. */
-export const cut = (o: number[], path: number[][], w: number, rgb: Vec3, back = false) => {
-  const n = path.length - 1;
-  const at = path.map(([x, y], i) => {
-    const [p, q] = [path[Math.max(0, i - 1)], path[Math.min(n, i + 1)]];
-    const [dx, dy] = [q[0] - p[0], q[1] - p[1]];
-    const l = Math.hypot(dx, dy) || 1;
-    const k = (w / 2) * Math.sin(Math.PI * Math.min(0.94, Math.max(0.06, i / n))) ** 0.6;
-    return [-1, 0, 1].map(s =>
-      front(x - (dy / l) * k * s, y + (dx / l) * k * s, s ? 0.0015 : 0.005, back),
-    );
-  });
-  for (let i = 0; i < n; i++) {
-    for (const s of [0, 1]) {
-      const q = [at[i][s], at[i][s + 1], at[i + 1][s + 1], at[i + 1][s]];
-      const m = wayOut(body, q[0]);
-      for (const t of [
-        [0, 1, 2],
-        [0, 2, 3],
-      ]) {
-        const [a, b, c] = t.map(k => q[k]);
-        const g = cross(sub(b, a), sub(c, a));
-        const turned = g[0] * m[0] + g[1] * m[1] + g[2] * m[2] < 0;
-        for (const p of turned ? [a, c, b] : [a, b, c]) {
-          o.push(...p, ...wayOut(body, p), rgb[0], rgb[1], -1, rgb[2]);
-        }
-      }
+  const mids = Array.from({ length: n + 1 }, (_, i) => tip(i / n, 0));
+  // Out from the middle: [how far, how high]; its foot, its crest, its floor.
+  const [foot, crest] = [0.011, 0.005];
+  const stations = lod
+    ? [tip(0, -foot), tip(0, -crest), ...mids, tip(1, crest), tip(1, foot)]
+    : mids;
+  const over = lod
+    ? [-half - foot, -half - crest, -half, half, half + crest, half + foot]
+    : [-half, half];
+  const ring = (k: number, last: number) => (lod ? Math.min(k, last - k, 2) : 2);
+  const high = [-0.006, 0.008, 0.002];
+  const g = stations.map(({ p, m, side }, i) =>
+    over.map((x, j) =>
+      along(
+        along(p, side, x),
+        m,
+        high[Math.min(ring(i, stations.length - 1), ring(j, over.length - 1))],
+      ),
+    ),
+  );
+  for (let i = 1; i < g.length; i++) {
+    for (let j = 1; j < over.length; j++) {
+      const q = [g[i - 1][j - 1], g[i - 1][j], g[i][j], g[i][j - 1]];
+      const is = Math.min(
+        ...[i - 1, i].map(k => ring(k, g.length - 1)),
+        ...[j - 1, j].map(k => ring(k, over.length - 1)),
+      );
+      const m = stations[i].m;
+      let c = unit(cross(sub(q[2], q[0]), sub(q[3], q[1])));
+      c = dot(c, m) < 0 ? (c.map(x => -x) as Vec3) : c;
+      const [rgb, layer] = is === 2 ? [STUFF.seam, -2] : [mix(IRON, EDGE, is ? 0.1 : 0.5), METAL];
+      quad(
+        q,
+        () => c,
+        k => vertex(o, q[k], c, rgb, layer),
+      );
     }
   }
 };

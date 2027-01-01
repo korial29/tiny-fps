@@ -1,4 +1,5 @@
 // What the Dreadnought's acts are posed from (scenes.ts).
+import type { Bite } from '../../boss/bite/bite';
 import type { Clock } from '../../boss/clock';
 import type { Feet } from './gait';
 import type { Stance } from './stance';
@@ -23,6 +24,10 @@ export interface Moment extends Clock {
   yaw: number;
   /** The execution's ticks. */
   e: number;
+  /** A xeno's teeth in it, on its knees (boss/bite/). */
+  bite: Bite;
+  /** Whom it follows as the guards fight: the head's, the neck's, the trunk's turn to them, radians to the left and up (boss/gaze.ts). */
+  look: readonly (readonly [left: number, up: number])[];
   /** RISE out of an execution. */
   felled: boolean;
 }

@@ -312,14 +312,14 @@ describe('whose kill it is', () => {
     );
     return g;
   };
-  it('is any weapon’s over a man alone: a boss’s stays seen from outside', () => {
+  it('is any weapon’s, a boss’s too (the user, 2027-01-01)', () => {
     expect(locked({}).mine(2)).toBe(true);
     expect(locked({}, { wield: true }).mine(2)).toBe(true);
-    expect(locked({ giant: true }, { wield: true }).mine(2)).toBe(false);
+    expect(locked({ giant: true }, { wield: true }).mine(2)).toBe(true);
     expect(locked({}, { wield: true }, true).mine(2)).toBe(true);
-    expect(locked({ giant: true }, { wield: true }, true).mine(2)).toBe(false);
+    expect(locked({ giant: true }, { wield: true }, true).mine(2)).toBe(true);
     expect(locked({}, { exec: 0 }).mine(2)).toBe(false);
-    expect(locked({ giant: true }).mine(2)).toBe(false);
+    expect(locked({ giant: true }).mine(2)).toBe(true);
   });
 
   it('gives the foe his own body back once he is up again', () => {

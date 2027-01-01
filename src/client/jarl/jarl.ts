@@ -1,8 +1,10 @@
 // The Jarl's chunk (kit.ts): his model, his acts (acts/), and the poses its shape is judged in.
+import { createIntro } from '../boss/intro/intro';
 import { giantHolds, giantOn, giantPose } from './acts/deed';
+import { heeds } from './guards';
 import { heldPose, swung } from './acts/held';
 import { axePart, drawJarl, jarlSteps } from './draw';
-import { maskPart } from './head';
+import { maskPart } from './mask';
 import { stand } from './stand';
 
 export const jarl = {
@@ -21,6 +23,10 @@ export const jarl = {
   axe: axePart,
   /** The war mask alone, from the point of the chin, for when it breaks off. */
   mask: maskPart,
+  /** His cinematic before the fight (boss/intro/). */
+  createIntro,
+  /** Where a guard of his looks in it. */
+  heeds,
   /** A standing pose of each look, for the shots. */
   stand,
 };

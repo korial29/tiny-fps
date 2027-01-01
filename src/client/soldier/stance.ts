@@ -2,7 +2,7 @@ import { BLOW, EXEC } from '../../shared/constants/health';
 import type { Drawn } from '../glory/played';
 import { TICK_HZ } from '../../shared/constants/core';
 import { ROLE } from '../../shared/kit';
-import { CUT, MODE } from '../../shared/types';
+import { MODE } from '../../shared/types';
 import { stowed } from '../body/motion';
 import { wield } from '../body/wield';
 import { along } from '../body/reach';
@@ -32,7 +32,6 @@ import { poled } from '../guards/attack';
 import { FLAK_FETCH, FLAK_STEPS } from '../gun/flak';
 import { aimed } from '../gun/held';
 import { kindOf } from '../gun/kinds';
-import { SLASH_TOP } from '../katana/keys';
 import { NOCK_TICKS } from '../../shared/ninja/constants';
 import { chargeOf, reloadOf } from '../ninja/eased';
 import { bombIn, THROWN, hookIn } from '../ninja/wind';
@@ -72,7 +71,7 @@ import { readied } from '../ready/blade';
 import { tightness } from '../ready/gun';
 import { throned } from '../dictator/state';
 import { laughing } from '../dictator/laugh';
-import { acting, lowered } from '../dictator/acts';
+import { acting } from '../dictator/acts';
 import { RISE } from '../dictator/acts/data';
 import { flinched } from './flinched';
 import { jarlKit } from '../jarl/kit';
@@ -104,7 +103,6 @@ export const stance = (
     played ||
     crawler ||
     (p.exec === EXEC.VICTIM && !!p.lock) ||
-    r.pum !== undefined ||
     (!!r.glory && r.glory.out <= 0);
   // All on fours (fours.ts) the gait's pose is wholly laid over: it is not built.
   const fours = !lying && (r.fours?.weight ?? 0) > 0.998;
@@ -192,15 +190,8 @@ export const stance = (
       kit.xeno.strength(e),
     );
     pose = r.knelt = kit.xeno.throes(pose, e, v, p.lock ? 1 : r.mount!);
-  } else if (p.exec === EXEC.VICTIM && p.lock && r.with && !lying && !played && !r.glory) {
-    const e = r.doom ?? EXEC.TICKS - p.lock;
-    pose = r.knelt = kit.xeno.kneel(pose, r.with, EXEC.TICKS - e, kit.xeno.breathing(e), r.fate);
   }
-  // The fists' execution's blows, and their follow-through after the kill.
-  if (r.pum !== undefined && r.prey && !lying) {
-    pose = kit.xeno.pummel(pose, r.pum, r.prey, r.fate);
-  }
-  // Beheaded on his knee: the same kneel, tipping over, not another fall.
+  // The xeno's prey, dead: the pose it held him in, tipping over, not another fall.
   if (r.slain && p.down && r.knelt && !r.glory) {
     pose = kit.xeno.topple({ ...r.knelt, at: [p.x, p.y - sink, p.z] }, r.slain.t, r.slain.pivot);
   }
@@ -236,41 +227,31 @@ export const stance = (
   } else if (p.wield && !busy) {
     // The gait's pose, whose arms a bump's stagger flings out (below).
     const guarded = pose;
-    // The execution's last cut: the blade raised back over the head, held, then down on his neck.
-    const up =
-      p.exec === EXEC.KILLER && p.lock
-        ? kit.xeno.raised(EXEC.TICKS - (r.exe ?? EXEC.TICKS - p.lock), r.prog, SLASH_TOP)
-        : -1;
-    // His legs go with his blade.
-    pose = r.exe === undefined ? pose : kit.xeno.lunge(pose, r.exe, r.fate);
-    const low = r.stooped && r.exe !== undefined ? lowered(p, r.exe) : p;
-    // The marine's sabre has its own (gladius/), which has read `up` (playOf()).
+    // The marine's sabre has its own (gladius/).
     const held =
       !r.bout &&
       brandish(
         pose,
-        up < 0 ? low : { ...p, cut: CUT.SLASH },
-        up < 0 ? r.prog : up,
+        p,
+        r.prog,
         r.gait.phase,
         r.t,
         r.parry,
         r.look?.role === ROLE.HUNTER,
-        up < 0 ? readied(r, r.look?.role === ROLE.HUNTER) : undefined,
+        readied(r, r.look?.role === ROLE.HUNTER),
         r.flow,
         r.look?.role === ROLE.HUNTER ? undefined : r.ward,
       );
-    pose = r.bout ? bearing(pose, r.bout, p.yaw, low.pitch) : held || pose;
+    pose = r.bout ? bearing(pose, r.bout, p.yaw, p.pitch) : held || pose;
     // A saber lock takes the whole body.
     if (r.clinch?.w) {
       const at: Vec3 = [p.x, p.y, p.z];
       pose = wrestle(pose, r.clinch, at, p.yaw, r.look?.role === ROLE.HUNTER, r.bout);
     }
-    // His trunk follows through, the blade with it.
-    pose = r.exe === undefined ? pose : kit.xeno.follow(pose, r.exe, r.fate);
     // Staggering from a bump, both arms fly out for balance as the gait has them (gait/stagger.ts),
     // the blade going with the right hand, out of its guard.
     const flung = Math.min(1, balanceOf(r.gait.stagger));
-    if (flung > 0 && !r.clinch?.w && r.exe === undefined) {
+    if (flung > 0 && !r.clinch?.w) {
       const rot = pose.rot.map((q, j) => (ARMS.includes(j) ? slerp(q, guarded.rot[j], flung) : q));
       pose = { ...pose, rot };
     }

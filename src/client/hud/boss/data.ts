@@ -118,6 +118,14 @@ export const holdsLine = (name: string): string => `HE HOLDS ${name.toUpperCase(
 /** While he hunts this player with the saber. */
 export const HUNT_LINE = 'HE HUNTS YOU · BREAK HIS SIGHT';
 
+/** He sends his guards, and while he watches them fight (boss/wave.ts; the user, 2027-01-01: "the boss sends his guards"). */
+export const GUARD_LINES: Readonly<Record<BossKind, string>> = {
+  dictator: 'HE SENDS HIS GUARD · BEAT THEM',
+  jarl: 'HE SENDS HIS GUARD · BEAT THEM',
+  dreadnought: 'IT SENDS ITS GUARD · BEAT THEM',
+  kazehime: 'SHE SENDS HER GUARD · BEAT THEM',
+};
+
 /** Stunned: anyone may execute him with the glory kill's key. */
 export const BROKEN_LINE = 'BROKEN · E TO EXECUTE';
 

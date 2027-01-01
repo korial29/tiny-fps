@@ -1,5 +1,4 @@
 import { guardsKit } from '../../guards/kit';
-import { EXEC } from '../../../shared/constants/health';
 import { arc, gunsOf } from '../../../shared/assault/gun';
 import { eyeHeight } from '../../../shared/physics';
 import { sees } from '../killcam';
@@ -10,7 +9,6 @@ import { overview } from './overview';
 import { overhead } from '../../render/overhead';
 import { createCut, cutRound } from '../../render/cut/spots';
 import { toldMode } from '../../survival/look';
-import type { Vec3 } from '../../mesh';
 import type { Frame, Match } from '../state';
 
 /** The overhead view's cut-away spots (render/cut/), one set for every frame. */
@@ -77,22 +75,9 @@ export const camera = (s: Match, fr: Frame, now: number) => {
     ctl.pitch,
     dt,
   );
-  // A glory kill of the own player's is watched from outside (killcam.ts): the xeno's lock
-  // on its prey, then the kill a moment longer, the katana's too (the user, 2026-11-16). His own
-  // fists' is seen from his eyes instead (glory/, the user 2026-12-26), and the xeno's from its own
-  // (xeno/feast/eyes/, the user 2026-12-27): but a boss's.
-  const victim =
-    me && !driving
-      ? others.find(
-          p =>
-            !glory?.mine(p.id) &&
-            !eyes?.mine(p.id) &&
-            ((ctl.beast && me.lock && !me.wield) || (me.lock && me.exec === EXEC.KILLER)
-              ? p.id == me.foe
-              : p.id == s.kill.who && now < s.kill.until),
-        )
-      : undefined;
-  // A glory kill he suffers is watched from outside too, for its whole length (victim/victim.ts,
+  // A glory kill of his own he sees from his eyes, whomever he kills and with what (glory/,
+  // xeno/feast/eyes/; the user, 2027-01-01), or as he looks without its chunk: never from outside.
+  // A glory kill he suffers is watched from outside (killcam.ts), for its whole length (victim/victim.ts,
   // the user 2026-12-12): a zombie is of the xenos' side whatever class it wears. A crawler's
   // latch has its own camera, from its first frame to his respawn (victim/death.ts).
   const killer = driving ? undefined : killerOf(me, others, id => beast(id) || !!kindOf(id));
@@ -106,20 +91,8 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   const follow = followcam.frame(me, toldMode() === 'tactics' ? undefined : s.slayer, others, dt);
   const death = deathcam()?.frame(me, others, rd, dt) ?? follow;
   fx.outside = !!death;
-  const kill: [[Vec3, Vec3], number] | undefined = death
-    ? undefined
-    : suffered
-      ? [suffered.pair, suffered.yaw]
-      : me && victim
-        ? [
-            [
-              [me.x, me.y, me.z],
-              [victim.x, victim.y, victim.z],
-            ],
-            ctl.yaw,
-          ]
-        : undefined;
-  const watched = killcam.frame(kill?.[0], kill?.[1] ?? ctl.yaw, cam, dt);
+  const kill = death ? undefined : suffered;
+  const watched = killcam.frame(kill?.pair, kill?.yaw ?? ctl.yaw, cam, dt);
   const watch = death ?? watched;
   const k = Math.max(shot.k, watch.k);
   hud.outside(watch.k > 0 || !!glory?.blind || !!eyes?.led);
@@ -180,8 +153,8 @@ export const camera = (s: Match, fr: Frame, now: number) => {
   fr.pitch = pitch;
   fr.lens = lens;
   overview.runners?.(fr.visible, me);
-  // The caves' scene that plays (caves/scene.ts): a cinematic's camera, the hands put away.
-  const film = !!s.stage?.look(fr, s.match?.caves, s.world);
+  // The caves' scene that plays (caves/scene.ts), or the Jarl's (boss/intro/): a cinematic's camera, the hands put away.
+  const film = !!s.stage?.look(fr, s.match?.caves, s.world) || !!s.intro?.look(fr, s.match?.boss);
   if (!s.stage) {
     // In the palace nothing else tells his special attacks (the user, 2026-12-31).
     guardsKit.tellDuel?.(s.match?.boss?.chief, fr.dt);

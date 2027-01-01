@@ -5,8 +5,9 @@ import type { Vec3 } from '../mesh';
 import { along } from '../shape/vec';
 import { COLOR, EDGE } from './data/look';
 import type { Look } from './data/look';
-import { relief, steps } from './relief';
+import { relief } from './relief';
 import type { Cell, Surface } from './relief';
+import { steps } from './way';
 
 /** A piece of the outfit `look` at a level of detail. */
 export type Make = (lod: number, look: Look) => number[];
@@ -57,21 +58,6 @@ export const lame = (
     core,
     deep: EDGE,
   });
-};
-
-/** A smooth way through the places `pts` (Catmull-Rom), `t` from 0 to the last. */
-export const through = (pts: readonly (readonly number[])[], t: number): number[] => {
-  const i = Math.min(pts.length - 2, Math.floor(t));
-  const k = t - i;
-  const p = [i - 1, i, i + 1, i + 2].map(n => pts[Math.min(pts.length - 1, Math.max(0, n))]);
-  return pts[0].map(
-    (_, d) =>
-      0.5 *
-      (2 * p[1][d] +
-        (p[2][d] - p[0][d]) * k +
-        (2 * p[0][d] - 5 * p[1][d] + 4 * p[2][d] - p[3][d]) * k * k +
-        (3 * p[1][d] - p[0][d] - 3 * p[2][d] + p[3][d]) * k * k * k),
-  );
 };
 
 /** A ridge in `cell`'s colour along the way `at` (0 to 1) in `n` steps: `half` its width there, `up` how proud of the plate, which looks away from `core`. */

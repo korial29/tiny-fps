@@ -3,6 +3,7 @@
 // dust and its crash as it charges, its end.
 import { ACT, PHASE } from '../../../shared/boss/data';
 import { PLATE } from '../../../shared/boss/dread/data';
+import { waving } from '../../../shared/boss/wave';
 import { hash } from '../../../shared/maths/hash';
 import { BLOWS } from '../../dread/data/pace';
 import { drawn } from '../../dread/state';
@@ -237,7 +238,7 @@ export const createHeat = (motes: Motes, cracks: Cracks) => {
         }
         motes.add('smoke', p[0], p[1], p[2], 1.6 * r(1), 1.4 + r(2), 1.6 * r(3), T.y, now);
       }
-    } else if (act !== ACT.WAKE && act !== ACT.RISE) {
+    } else if (act !== ACT.WAKE && act !== ACT.RISE && !waving(act)) {
       // The bare reactor breathes, faster the hotter: at its back, in its chest too once its front is off.
       const u = ((now * (1 + 0.35 * T.heat)) / PULSE.every) % 1;
       const r = PULSE.r[0] + (PULSE.r[1] - PULSE.r[0]) * u;

@@ -2,8 +2,10 @@
 // one, the gust from the side it blows from, her shrines a note apart, the storm by where the ear stands, the
 // updrafts at their feet, a hit from the air brighter than one from the floor, her falls, her end.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { BLOWS } from '../../../boss/beats';
 import { RISE } from '../../../../shared/boss/acts';
 import { ACT, PHASE } from '../../../../shared/boss/data';
+import { ORDER } from '../../../../shared/boss/wave';
 import {
   CRESCENTS,
   DIVE,
@@ -88,6 +90,19 @@ beforeEach(() => setBoss(HER, 'kazehime'));
 afterEach(() => setBoss(undefined, 'dictator'));
 
 describe('SUMMONING heard', () => {
+  it('sends its guards with a signal of its own, once, before its opening', () => {
+    const { heard, see } = setup();
+    see({ act: ACT.ORDER, t: ORDER });
+    expect(heard).toEqual([]);
+    for (let t = ORDER - 2; t > 0; t -= 2) {
+      see({ act: ACT.ORDER, t });
+    }
+    see({ act: ACT.WATCH, t: 0 });
+    expect(heard).toEqual(['ORDER']);
+    see({ act: ACT.SUMMON, t: SUMMON - 4 });
+    expect(heard).toEqual(['ORDER', 'SUMMON']);
+  });
+
   it('takes shape once, and not while the room waits for its first player', () => {
     const { heard, see } = setup();
     for (let k = 0; k < 10; k++) {
@@ -198,7 +213,7 @@ describe('the EYE heard', () => {
     const { heard, see } = setup();
     see({});
     see({ act: ACT.BROKEN, t: 420, hp: 0 });
-    for (const lock of [EXEC.TICKS, EXEC.TICKS - EXEC.CUTS[1], 2]) {
+    for (const lock of [EXEC.TICKS, EXEC.TICKS - BLOWS.LAST, 1]) {
       see({ act: ACT.BROKEN, t: 300, hp: 0 }, {}, { exec: EXEC.VICTIM, lock });
     }
     see({ phase, act: ACT.RISE, t: RISE });

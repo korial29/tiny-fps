@@ -29,10 +29,6 @@ export interface Relief {
   deep: number;
 }
 
-/** The numbers from `a` to `b` in `n` equal steps. */
-export const steps = (a: number, b: number, n: number): number[] =>
-  Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n);
-
 /** The table `t` (rows [height, ...], in order) at the height `y`, eased straight between its rows. */
 export const rowAt = (t: readonly (readonly number[])[], y: number): number[] => {
   const down = t[0][0] > t[t.length - 1][0];

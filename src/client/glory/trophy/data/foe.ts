@@ -2,7 +2,7 @@
 // pulling at the wrist that has him; stiff under the steel; headless, down on his knees and over.
 import { KILL } from '../../data';
 import type { Figure, Move } from '../../types';
-import { COMES, DRAW, FALLS, GRAB, KNEES, LAID, THROUGH, UP } from './beats';
+import { COMES, DRAW, DROP, FALLS, GRAB, KNEES, LAID, THROUGH, UP } from './beats';
 
 export const FOE: Figure = {
   hips: [
@@ -25,7 +25,7 @@ export const FOE: Figure = {
     [113, [-0.23, 0.23, 0.46]],
     [FALLS, [-0.48, 0.2, 0.17], true],
     [125, [-0.49, 0.2, 0.19]],
-    [133, [-0.49, 0.2, 0.15]],
+    [133, [-0.49, 0.2, 0.16]],
   ],
   turn: [
     [0, [0, 2, 0]],
@@ -128,7 +128,7 @@ export const FOE: Figure = {
     [112, [-0.28, -0.2, 0.42]],
     [FALLS - 1, [-0.94, -0.44, 0.11], true],
     [126, [-0.95, -0.46, 0.14]],
-    [134, [-0.95, -0.46, 0.08]],
+    [134, [-0.95, -0.46, 0.09]],
   ],
   handR: [
     [0, [-0.28, -0.14, 1]],
@@ -149,7 +149,7 @@ export const FOE: Figure = {
     [117, [-1.06, 0.1, 0.22]],
     [FALLS + 1, [-1.24, 0.16, 0.1], true],
     [128, [-1.25, 0.16, 0.13]],
-    [136, [-1.25, 0.16, 0.08]],
+    [136, [-1.25, 0.16, 0.09]],
   ],
   elbowL: [
     [0, [0.8, 0.45, -0.6]],
@@ -159,6 +159,8 @@ export const FOE: Figure = {
     [98, [0.9, 0.3, -0.3]],
     [110, [0.7, -0.6, 0.1]],
     [FALLS + 1, [0.5, -0.8, 0.4]],
+    [DROP + 1, [0.5, -0.8, 0.4]],
+    [134, [0.5, -0.8, -0.2]],
   ],
   elbowR: [
     [0, [-0.8, 0.3, -0.8]],
@@ -168,6 +170,8 @@ export const FOE: Figure = {
     [97, [-0.8, 0.5, -0.2]],
     [109, [-0.5, 0.8, 0]],
     [FALLS - 1, [-0.4, 0.8, 0.4]],
+    [DROP, [-0.4, 0.8, 0.4]],
+    [135, [-0.4, 0.8, -0.2]],
   ],
   rollL: [
     [0, [10]],
@@ -257,6 +261,8 @@ export const FOE: Figure = {
     [113, [-82, 22]],
     [117, [-80, -5]],
     [FALLS + 1, [-84, -18]],
+    [DROP + 1, [-84, -18]],
+    [132, [-122, -18]],
   ],
   soleR: [
     [0, [0, 10]],
@@ -272,6 +278,8 @@ export const FOE: Figure = {
     [115, [-82, 45]],
     [119, [-80, 35]],
     [FALLS + 2, [-84, 18]],
+    [DROP + 2, [-84, 18]],
+    [134, [-122, 18]],
   ],
   effort: [
     [0, [0.3, 0.4]],
@@ -284,6 +292,39 @@ export const FOE: Figure = {
     [KILL, [0.3, 0]],
     [96, [0, 0]],
   ],
+  // From the drop on: before it the killer's hand, his head and the view are on them both.
+  lies: {
+    // Off the spur of its elbow and the claws of its toes.
+    xeno: {
+      elbowR: [
+        [DROP, [0, 0, 0]],
+        [134, [0, 0, 0.1]],
+      ],
+      footR: [
+        [DROP, [0, 0, 0]],
+        [134, [0, 0, 0.015]],
+      ],
+    },
+    // Up on his belt's plate and his knees' caps, his chest down.
+    hunter: {
+      hips: [
+        [DROP, [0, 0, 0]],
+        [132, [0, 0, 0.064]],
+      ],
+      waist: [
+        [DROP, [0, 0, 0]],
+        [132, [12, 0, 0]],
+      ],
+      footL: [
+        [DROP, [0, 0, 0]],
+        [132, [0, 0, 0.05]],
+      ],
+      footR: [
+        [DROP, [0, 0, 0]],
+        [132, [0, 0, 0.05]],
+      ],
+    },
+  },
 };
 
 /** The foe's: spread by the grab, shut on the wrist and the arm, opened by the steel, then slack for good. */

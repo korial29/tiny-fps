@@ -43,7 +43,7 @@ export default {
     {},
     ...ALOFT.map(m => views(m, HIGH + 0.8)),
     ...FLOOR.map(m => views(m, 26.5, { low: true })),
-    ...['kazelow', 'kazekneel', 'kazehit', 'kazecrescentslow'].map(m =>
+    ...['kazeorder', 'kazewatch', 'kazelow', 'kazekneel', 'kazehit', 'kazecrescentslow'].map(m =>
       views(m, 27, { follow: 1, low: true }),
     ),
     // Both high and low: the camera takes in the whole way, or goes with her.

@@ -32,8 +32,8 @@ interface Page {
   then?: Reading;
   /** The pictures to fetch while it shows. */
   ahead: readonly StoryName[];
-  /** The way on's words. */
-  go: string;
+  /** The way on's words; none in the opening film, which goes on by itself (flow.ts). */
+  go?: string;
 }
 
 /** What `chapter` shows the faction of class `role`. */
@@ -48,7 +48,6 @@ export const pageOf = (chapter: Chapter, role: number): Page => {
         read: `home-${key}`,
         then: `game-${key}`,
         ahead: ['dictator-game', `intro-${key}`],
-        go: 'Follow the light →',
       };
     case 'game':
       return {
@@ -58,7 +57,6 @@ export const pageOf = (chapter: Chapter, role: number): Page => {
         read: `game-${key}`,
         then: `intro-${key}`,
         ahead: [`intro-${key}`, `welcome-${key}`],
-        go: 'Enter the arena →',
       };
     case 'welcome':
       return {
@@ -87,8 +85,10 @@ export const chapterScreen = (
     narrator.load(then);
   }
   prefetchStory(...ahead);
-  stage.actions.innerHTML = `<button type="button" class="primary" data-go>${go}</button>`;
   const next = cut(onward);
   stage.next = next;
-  stage.actions.querySelector('[data-go]')!.addEventListener('click', next);
+  if (go) {
+    stage.actions.innerHTML = `<button type="button" class="primary" data-go>${go}</button>`;
+    stage.actions.querySelector('[data-go]')!.addEventListener('click', next);
+  }
 };

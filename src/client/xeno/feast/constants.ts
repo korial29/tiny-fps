@@ -1,7 +1,3 @@
-import { CUTS } from '../../../shared/constants/blade';
-import { EXEC } from '../../../shared/constants/health';
-import { CUT } from '../../../shared/types';
-
 export const FEAST = {
   /** The tick of the lock its lunge starts on (its dash is over at GLORY_DASH, 20), and the ticks it takes. */
   LEAP: [18, 18],
@@ -52,7 +48,7 @@ export const FEAST = {
   /**
    * Seconds it keeps its head down at his after the kill, chewing, turned to him, and the last of
    * them lifting it slowly as the chewing dies out (the user, 2026-11-17: not all at once), only
-   * once the killer's camera is back in his eye (KILLCAM.HOLD and BLEND).
+   * once its killer's view is its own again (eyes/data.ts HOLD and OUT).
    */
   FEED: [2.2, 0.8],
   /** How far down its head stays once it has lifted it (devour()'s scale: 0.7 in him), and the seconds it then takes to come up the rest (the user, 2026-11-17: it went too high). */
@@ -67,124 +63,21 @@ export const FEAST = {
 } as const;
 
 /**
- * The katana's execution as drawn (EXEC, the user 2026-11-17): its victim turns to the swordsman as
- * he dashes in (TURN ticks), drops on the strike of the thrust (KNEEL: from that tick, over so
- * many) onto one knee, the right, the left foot ahead (STEP, metres), his hips LOW metres lower,
- * bent over in pain (BOW, radians: spine, chest, neck) with his hands on his belly (BELLY: across,
- * ahead and over his pelvis), panting (PANT: radians of the chest's heave, beats a second) and his
- * head shaking no (NO: radians each way, shakes a second); the swordsman runs him through, draws
- * the blade out, raises it over his head in both hands (RAISE: from that tick, over so many),
- * holds it there and brings it down on the bowed neck (the user, 2026-11-19: a samurai's
- * execution, a thrust first, no turn on himself); on the thrust a spurt of WOUND drops of blood, and when
- * his head goes NECK drops, then BLEED a second from the neck for BLEEDING seconds.
+ * A body down on its right knee, the left foot ahead (STEP, metres), its hips LOW metres lower: a boss's
+ * (jarl/acts/), and a crawler's prey (survival/crawler/struggle.ts); how one beheaded tips over from it; and
+ * the blood of a neck: NECK drops as the head goes where no move has its own, then BLEED a second for BLEEDING seconds.
  */
 export const EXECUTE = {
-  TURN: 8,
-  KNEEL: [EXEC.CUTS[0] + CUTS[CUT.THRUST].strike, 10],
   STEP: 0.4,
   /** The kneeling leg over the floor, metres: the knee joint, the ankle and the toes' joint. */
   SOLE: [0.09, 0.15, 0.06],
   LOW: 0.42,
-  BOW: [0.25, 0.4, 0.2],
-  BELLY: [0.08, 0.2, 0.1],
-  PANT: [0.07, 2.6],
-  NO: [0.4, 1.4],
-  RAISE: [EXEC.CUTS[0] + CUTS[CUT.THRUST].ticks, 14],
   /** The beheaded body, still on its knee, tips over onto its right side about it: in so many seconds, so far (radians). */
   FALL: [0.7, 1.45],
   /** Its bounce on the floor: a share of the fall, how fast it dies out, its rate (rad/s); and the seconds it takes to go limp. */
   SETTLE: [0.06, 5, 14],
   LIMP: 1.1,
-  WOUND: 25,
   NECK: 45,
   BLEED: 60,
   BLEEDING: 0.8,
-} as const;
-
-/**
- * The fists' execution as drawn (EXEC, the user 2026-11-17: a glory kill for everyone, the victim's
- * kneel the katana's, the killer's blows his own), in ticks of the lock: turned to his victim over
- * TURN, the right fist drawn back low by the hip (GUT: cocked, still cocked), driven up into his
- * belly on the strike of the katana's thrust, so the victim kneels on it (home), buried there as he
- * folds (held), back to the guard (back); the left hand on the back of his bowed head, holding it
- * (GRAB: from, on); the right fist raised high over the shoulder (SMASH: from, raised), held there a
- * beat, brought down onto his head on the lock's last tick, as it bursts. Past the lock, the punch
- * follows through and the guard comes back (AFTER: ticks of each). The body turns behind the blows:
- * the chest's TWIST, the trunk's BEND forward (radians) and the hips' SINK (metres) at the gut punch
- * and at the smash, the trunk leaning back RISE as the fist is raised. Places are across, ahead and
- * up from the killer's feet: the GUARD by the chin (right, left), the fist COCKED by the hip, RAISED
- * over the shoulder and through, PAST, after the head; on the victim: the fist on his belly, ahead of
- * his spine (BELLY), and on the front of his head (FACE: toward the killer, up from its joint); the
- * left hand on the back of it (NAPE).
- */
-export const PUMMEL = {
-  TURN: 6,
-  GUT: [24, 31, EXECUTE.KNEEL[0], 44, 54],
-  GRAB: [50, 60],
-  SMASH: [58, 74, 80, EXEC.TICKS],
-  AFTER: [8, 24],
-  TWIST: [0.45, 0.55],
-  BEND: [0.35, 0.45],
-  SINK: [0.08, 0.16],
-  RISE: 0.08,
-  GUARD: [
-    [0.15, 0.3, 1.36],
-    [-0.13, 0.34, 1.4],
-  ],
-  COCKED: [0.3, -0.1, 0.98],
-  RAISED: [0.26, -0.16, 1.98],
-  PAST: [0.1, 0.5, 0.72],
-  BELLY: 0.19,
-  FACE: [0.12, 0.06],
-  // Over the crown on his side, where the arm reaches at EXEC.FIST (the user, 2026-11-24).
-  NAPE: [-0.1, 0.12],
-  /** Drops of blood as the head bursts, and how fast they fly; a spurt from the belly and the mouth on the gut punch. */
-  BURST: [140, 4.5],
-  SPURT: [14, 8],
-  /**
-   * His way in (the user, 2026-11-17: not a slide, and a leap that looks like one): a fighter's
-   * bound over the host's dash (GLORY_DASH ticks). He dips and pushes off the back foot, is in the
-   * air from tick OFF to ON, TOP metres up at the middle (a parabola), the left knee driven up ahead
-   * and the right leg folded behind, the left foot reaching down to land first and the right one
-   * stepping in after; the knees take the landing. Keys [tick, value] of each foot (metres ahead of
-   * his feet and up from them, the flight's lift apart), of the hips (metres down) and of the lean
-   * forward (radians); the last of each his fighting stance, the feet under him whatever the gait
-   * left behind, WIDE apart.
-   */
-  LEAP: { OFF: 3, ON: 19, TOP: 0.3, WIDE: 0.13 },
-  LEAD: [
-    [0, 0.13, 0],
-    [3, 0.08, 0.03],
-    [8, 0.32, 0.26],
-    [14, 0.36, 0.18],
-    [19, 0.2, 0],
-    [21, 0.13, 0],
-  ],
-  TRAIL: [
-    [0, -0.16, 0],
-    [3, -0.36, 0],
-    [7, -0.46, 0.22],
-    [13, -0.34, 0.3],
-    [19, -0.28, 0.06],
-    [24, -0.16, 0],
-  ],
-  HIPS: [
-    [0, 0.05],
-    [2, 0.15],
-    [4, 0.02],
-    [11, 0.06],
-    [19, 0.04],
-    [22, 0.2],
-    [27, 0.12],
-    [34, 0.05],
-  ],
-  LEAN: [
-    [0, 0],
-    [2, 0.12],
-    [5, 0.3],
-    [14, 0.15],
-    [21, 0.32],
-    [30, 0.06],
-    [36, 0],
-  ],
 } as const;

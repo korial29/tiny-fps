@@ -1,18 +1,17 @@
 // The Jarl's fight heard (docs/JARL.md "Heard", 2026-12-25): each sound's voices (synth.ts Voice), the
 // cries of his throat (voices.ts Cry), and how they are played (fight.ts). Synthesised as the
 // Dictator's (../blows/data.ts): no recording, no line, no crowd. Every tell is its own kind of
-// sound, so that it is known without looking: iron dragged (the sweep), air beaten faster and faster (the
-// throw), a stamp then a rising growl (the leap), dry knuckles then a breath (the hand), a ring of
-// steel (a cut), a snarl over scratched ground (the pounce), a moan that climbs (the howl).
+// sound, so that it is known without looking: steel dragged and spitting (the sweep), air beaten faster and faster (the
+// throw), a stamp then a rising growl (the leap), dry knuckles then a breath (the hand), a current drawn up three
+// blades (a cut), a snarl over scratched ground (the pounce), a moan that climbs (the howl). He was hide and iron; since
+// 2027-01-01 (the user) he is in steel, his axe and claws edged with red energy: its currents are arcs.ts's.
 import { THROW } from '../../../../shared/boss/jarl/data';
 import { RIPPED, SNAPPED } from '../../../jarl/data/pace';
 import { SOUND } from '../../sounds';
 import type { Voice } from '../../synth';
 import { HIS } from '../../voices';
 import type { Cry } from '../../voices';
-
-/** Turns a second of the axe in flight: its edge and its butt beat the air once each a turn. */
-export const TURNS = 2.5;
+import { TURNS } from './turns';
 
 /** Metres short of its range the axe turned back: a wall or the ground sent it, not its own way's end. */
 export const SHORT = 1.5;
@@ -30,6 +29,12 @@ const iron = (late: number, hz: number, vol: number, ring = 0.3): Voice[] => [
   [2, hz, -0.05, 0.001, 0.006, ring, 0.003, 1, 0, 1, vol * 0.5, late],
   [2, hz * 2.76, -0.03, 0.001, 0.004, ring * 0.6, 0.004, 1, 0, 1, vol * 0.3, late],
 ];
+/** Two plates of his armour knocking, `late` s in: two dry ticks, dead at once. */
+const plates = (late: number, hz: number, vol: number): Voice[] => [
+  [3, hz * 5, -3, 0.001, 0.003, 0.03, 0, 0.5, 0, 1, vol, late],
+  [2, hz, -0.3, 0.001, 0.003, 0.055, 0.004, 1, 0, 1, vol * 0.5, late],
+  [2, hz * 2.43, -0.2, 0.001, 0.002, 0.035, 0.004, 1, 0, 1, vol * 0.35, late + 0.007],
+];
 /** Air parted by a heavy thing, `late` s in, over `secs`: it swells from `hz`, then dives past. */
 const air = (late: number, secs: number, hz: number, vol: number): Voice[] => [
   [3, hz, 1.6, secs * 0.55, 0.01, secs * 0.4, 0, 0.35, 0, 1, vol, late],
@@ -40,7 +45,7 @@ const thud = (late: number, hz: number, vol: number, secs = 0.2): Voice[] => [
   [2, hz, -2.6, 0.001, 0.02, secs, 0, 1, 0, 1, vol, late],
   [3, hz * 12, -3, 0.001, 0.01, secs * 0.5, 0, 0.25, 0, 1, vol * 0.8, late],
 ];
-/** Wood or bone that gives, `late` s in: three cracks run together. */
+/** Steel that gives, `late` s in: three cracks run together. */
 const crack = (late: number, hz: number, vol: number): Voice[] =>
   [0, 0.018, 0.05].flatMap((t, i): Voice[] => [
     [3, hz * (1 - 0.2 * i), -5, 0.001, 0.004, 0.05, 0, 0.8, 0, 1, vol * (1 - 0.2 * i), late + t],
@@ -54,19 +59,18 @@ export const VOICES: Readonly<Record<number, Voice[]>> = {
     [1, 46, 0.25, 0.12, 0.9, 0.75, 0.05, 0.12, 0, 1, 0.3],
     [3, 260, 0.3, 0.2, 0.8, 0.8, 0.1, 0.2, 0, 1, 0.35],
   ],
-  /** A step of 200 kg on sand: a low blow, the grit pressed out, the trophies at his belt knocking. */
+  /** A step of 300 kg of steel on sand: a low blow, the grit pressed out, then the greave and the plates over it coming down. */
   [SOUND.JARL_STEP]: [
-    [2, 78, -2.2, 0.002, 0.03, 0.17, 0, 1, 0, 1, 0.8],
+    [2, 74, -2.2, 0.002, 0.03, 0.18, 0, 1, 0, 1, 0.85],
     [3, 1500, -2, 0.008, 0.03, 0.13, 0, 0.2, 0, 1, 0.5, 0.01],
-    [0, 640, -0.6, 0.001, 0.003, 0.03, 0, 0.35, 0, 1, 0.14, 0.09],
-    [0, 810, -0.6, 0.001, 0.003, 0.03, 0, 0.35, 0, 1, 0.1, 0.13],
+    ...plates(0.02, 560, 0.3),
+    ...plates(0.085, 830, 0.16),
   ],
-  /** SWEEP.wind, 0.7 s: the axe's head dragged back over the sand, a scrape that climbs, then its edge rings as it leaves the ground. */
+  /** SWEEP.wind, 0.7 s: the axe's head dragged back over the sand, a scrape that climbs, then its edge bites as it leaves the ground. */
   [SOUND.JARL_SWEEP_WIND]: [
     [3, 1700, 0.9, 0.02, 0.44, 0.12, 0.35, 0.3, 0, 1, 0.75],
     [0, 212, 0.5, 0.03, 0.42, 0.1, 0.03, 0.14, 0, 1, 0.3],
     [1, 58, 0.8, 0.1, 0.45, 0.13, 0.04, 0.2, 0, 1, 0.42],
-    ...iron(0.5, 830, 0.42, 0.2),
   ],
   /** Its blow falls 0.1 s into the act: a great weight of air, no ring. */
   [SOUND.JARL_SWEEP]: [
@@ -94,13 +98,12 @@ export const VOICES: Readonly<Record<number, Voice[]>> = {
       t,
     ]),
   ],
-  /** Let go: his arm's whip, the haft humming off. */
+  /** Let go: his arm's whip, the arc torn off after it. */
   [SOUND.JARL_HURL]: [
     [3, 2600, -3, 0.002, 0.02, 0.16, 0, 0.45, 0, 1, 1],
     [2, 190, -1.8, 0.002, 0.03, 0.22, 0, 1, 0, 1, 0.7],
-    [1, 330, -1.2, 0.01, 0.04, 0.3, 0.16, 0.14, 0, 1, 0.4, 0.03],
   ],
-  /** In flight, a loop of 2 s (2.1 before seam()): a beat of air each half turn, the edge's heavier than the butt's, a thin whine over them. */
+  /** In flight, a loop of 2 s (2.1 before seam()): a beat of air each half turn, the edge's heavier than the butt's, nothing held under them. */
   [SOUND.JARL_AXE]: [
     ...Array.from({ length: 11 }, (_, i): Voice[] => {
       const [t, edge] = [i / (2 * TURNS), i % 2 ? 0.55 : 1];
@@ -109,21 +112,22 @@ export const VOICES: Readonly<Record<number, Voice[]>> = {
         [2, 172, -0.8, 0.06, 0.01, 0.09, 0, 1, 0, 1, 0.42 * edge, t],
       ];
     }).flat(),
-    [1, 440, 0, 0.001, 2.098, 0.001, 0.03, 0.05, 0, 1, 0.16],
   ],
-  /** A wall or a boulder sends it back: the hardest iron of the fight, the stone chipped. */
+  /** A wall or a boulder sends it back: the hardest steel of the fight, short, the arc ground on the stone, the stone chipped. */
   [SOUND.JARL_CLANG]: [
-    ...iron(0, 520, 1, 0.75),
-    ...iron(0.045, 690, 0.4, 0.4),
+    ...iron(0, 520, 1, 0.22),
+    ...iron(0.045, 690, 0.4, 0.14),
     ...thud(0, 130, 0.8),
     [3, 5200, -2, 0.004, 0.02, 0.3, 0, 0.3, 0, 1, 0.35, 0.03],
   ],
-  /** Back in his fist: leather on wood, a short dull knock of the head, nothing that rings on. */
+  /** Back in his fist: a gauntlet shut on steel, a short dull knock of the head, nothing that rings on. */
   [SOUND.JARL_CATCH]: [
     [3, 1900, -3, 0.001, 0.012, 0.07, 0, 0.5, 0, 1, 1],
     [2, 210, -2.4, 0.001, 0.015, 0.12, 0, 1, 0, 1, 0.9],
-    [2, 610, -0.2, 0.001, 0.004, 0.09, 0, 1, 0, 1, 0.25, 0.02],
+    ...plates(0.02, 610, 0.5),
   ],
+  /** The axe in somebody: its weight, under the arc that burns him. */
+  [SOUND.JARL_HIT]: thud(0, 96, 0.8, 0.2),
   /** LEAP.wind, 0.8 s: a stamp, the ground trembling faster and faster under the growl. */
   [SOUND.JARL_LEAP_WIND]: [
     ...thud(0, 88, 1, 0.24),
@@ -142,14 +146,16 @@ export const VOICES: Readonly<Record<number, Voice[]>> = {
       t,
     ]),
   ],
-  /** He comes down: the ground's own blow, longer and lower than anything else of his, then sand falling. */
+  /** He comes down: the ground's own blow, longer and lower than anything else of his, his plates after him, then sand falling. */
   [SOUND.JARL_LAND]: [
     [2, 96, -2.4, 0.001, 0.06, 0.55, 0, 1, 0, 1, 1.1],
     [2, 41, -0.4, 0.003, 0.1, 0.7, 0, 1, 0, 1, 0.8],
     [3, 2400, -3.5, 0.001, 0.02, 0.2, 0, 0.45, 0, 1, 1],
+    ...plates(0.05, 470, 0.6),
+    ...plates(0.14, 690, 0.3),
     [3, 5200, -1.2, 0.09, 0.1, 0.6, 0, 0.18, 0, 1, 0.5, 0.06],
   ],
-  /** GRAB.wind, 0.7 s: his fingers opened, five knuckles cracked dry and close, then a breath drawn in through the teeth. */
+  /** GRAB.wind, 0.7 s: his fingers opened, the five joints of his gauntlet cracked dry and close, then a breath drawn in through the teeth. */
   [SOUND.JARL_GRAB_WIND]: [
     ...[0.01, 0.075, 0.13, 0.205, 0.25].flatMap((t, i): Voice[] => [
       [3, 6800 + 700 * i, -5, 0.001, 0.003, 0.028, 0, 0.8, 0, 1, 1, t],
@@ -161,7 +167,7 @@ export const VOICES: Readonly<Record<number, Voice[]>> = {
   /** The hand shuts on armour. */
   [SOUND.JARL_GRIP]: [
     ...thud(0, 150, 1, 0.13),
-    ...crack(0.012, 3200, 0.55),
+    ...plates(0.012, 720, 0.7),
     [0, 240, -1.2, 0.01, 0.05, 0.22, 0.02, 0.18, 0, 1, 0.35, 0.05],
   ],
   /** He opens it: the red's feet find the floor, and air comes back. */
@@ -177,33 +183,17 @@ export const VOICES: Readonly<Record<number, Voice[]>> = {
     ...thud(0.62, 92, 0.9, 0.18),
     [3, 1700, -1.5, 0.01, 0.03, 0.2, 0, 0.2, 0, 1, 0.5, 0.63],
   ],
-  /** In his RISE: the haft over his thigh, then the mask torn off and thrown down. */
+  /** In his RISE: the haft over his thigh, its energy failing, then the mask torn off and thrown down. */
   [SOUND.JARL_BREAK]: [
     [1, 52, 0.7, 0.7, 0.12, 0.12, 0.06, 0.16, 0, 1, 0.4],
     ...crack(SNAPPED, 5200, 1.1),
     ...thud(SNAPPED, 135, 0.95),
-    ...iron(SNAPPED + 0.03, 430, 0.5, 0.35),
+    ...iron(SNAPPED + 0.03, 430, 0.5, 0.2),
     ...crack(RIPPED, 7400, 0.8),
-    ...iron(RIPPED + 0.02, 1240, 0.45, 0.25),
+    ...plates(RIPPED + 0.02, 1240, 0.7),
   ],
-  /** A cut told, in the 0.6 s before it: an arm goes up and the claws ring open, thin steel sliding up. */
-  [SOUND.JARL_CUT_WIND]: [
-    ...[2150, 2480, 2930].map((hz, i): Voice => [
-      2,
-      hz,
-      0.55,
-      0.2,
-      0.04,
-      0.13,
-      0.01,
-      1,
-      0,
-      1,
-      0.3,
-      0.12 + 0.03 * i,
-    ]),
-    [3, 7600, 0.8, 0.26, 0.02, 0.06, 0, 0.55, 0, 1, 0.42, 0.14],
-  ],
+  /** A cut told, in the 0.6 s before it: an arm goes up and the current climbs its three blades; the air it stirs. */
+  [SOUND.JARL_CUT_WIND]: [[3, 7600, 0.8, 0.26, 0.02, 0.06, 0, 0.55, 0, 1, 0.3, 0.14]],
   /** It falls: three edges, one after the other, short and dry. */
   [SOUND.JARL_CUT]: [
     ...[0, 0.022, 0.044].map((t, i): Voice => [

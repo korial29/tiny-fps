@@ -340,7 +340,7 @@ export const createRenderer = (
       marks?.(
         uni,
         ...([
-          S.posing || world.def.caves ? [] : crowd,
+          S.posing || world.def.caves || fx.plain ? [] : crowd,
           colors,
           own,
           eye,

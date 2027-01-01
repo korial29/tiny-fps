@@ -12,7 +12,11 @@ export interface Beat {
   phase?: number;
   /** Metres a leap goes. */
   far?: number;
+  /** Cut short after so many of its ticks: the next act comes with its end still told further off. */
+  cut?: number;
 }
+/** The ticks it is played for. */
+export const lasts = (b: Beat): number => b.cut ?? b.ticks;
 /** `act` for `ticks`. */
 export const beat = (act: number, ticks: number, more: Partial<Beat> = {}): Beat => ({
   act,
@@ -24,10 +28,10 @@ export const beat = (act: number, ticks: number, more: Partial<Beat> = {}): Beat
 export const at = (beats: Beat[], k: number): [Beat, number] => {
   let from = 0;
   for (const b of beats) {
-    if (k < from + b.ticks) {
+    if (k < from + lasts(b)) {
       return [b, k - from];
     }
-    from += b.ticks;
+    from += lasts(b);
   }
   const last = beats[beats.length - 1];
   return [last, last.ticks - 1];

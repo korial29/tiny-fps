@@ -10,7 +10,7 @@ import {
   CROSSBOW_MAX,
   CROSSBOW_RELOAD,
 } from '../../../shared/crossbow/constants';
-import { BLOW, EXEC, PUNCHES } from '../../../shared/constants/health';
+import { BLOW, EXEC, GLORY_TICKS, PUNCHES } from '../../../shared/constants/health';
 import { step as arm } from '../../../shared/gun';
 import { KITS, ROLE } from '../../../shared/kit';
 import { move, stumble } from '../../../shared/physics';
@@ -26,6 +26,8 @@ import { volley } from '../../dictator/state';
 import { clamp, ease } from '../../gait/maths';
 import { DRAFT } from '../../../shared/boss/kaze/data';
 import { yard } from './yard';
+import { DOWNED } from './downed';
+import type { Downed } from './downed';
 import { JARL_MOVES } from './jarl';
 import type { JarlPlay } from './jarl';
 import { DREAD_MOVES } from './dread';
@@ -50,6 +52,8 @@ const NORTH = 0;
 const EAST = (3 * Math.PI) / 2;
 
 export interface Move {
+  /** Others about him at a tick (jarl.ts fray()): what a boss who looks on follows. */
+  fray?: (k: number) => PlayerState[];
   /** Seconds it is watched for at most (the frames asked for may cut it). */
   secs: number;
   /** Where it starts: x, y, z, the yaw, and the speed it already runs at along it. */
@@ -76,8 +80,8 @@ export interface Move {
   acts?: (k: number) => [act: number, left: number];
   /** The bursts of his shell at the tick `k`, as the snapshots tell them. */
   bursts?: (k: number) => Burst[];
-  /** He is executed (execution.ts): by the katana, or by the fists, and the tick the lock starts at. */
-  killer?: { blade: boolean; from: number };
+  /** He is executed (execution.ts): by the katana, or by the fists, or bitten by a xeno, and the tick the lock starts at. */
+  killer?: { blade: boolean; from: number; bites?: boolean };
   /** The cuts his katana's guard meets: [tick, how]. */
   fends?: [number, Fend][];
   /** The marine's sabre and shield of light in his hands (gladius/motion/): the cuts his shield meets, [tick, how]. */
@@ -93,6 +97,8 @@ export interface Move {
   /** Done with a Hunter's blades or with the katana, whoever of the two is watched. */
   blades?: boolean;
   katana?: boolean;
+  /** The foe is this boss, broken, who lives through it (downed.ts). */
+  on?: Downed;
   /** What a scene lays over his pose at the tick `k` (Runner.pin; caves/cast/). */
   pin?: (k: number) => Runner['pin'];
   /** Another beside him that has hold of him, by the tick: a crawler on his head (cast.ts). */
@@ -180,6 +186,13 @@ const executed = (blade: boolean): Move => ({
   ...{ secs: 6, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0) },
   acts: acting([ACT.BROKEN, BROKEN_FOR + EXEC.TICKS, true], [ACT.RISE, RISE_FOR]),
   killer: { blade, from: BROKEN_FOR },
+});
+/** The same by a xeno's teeth. */
+const bitten = (): Move => ({
+  ...executed(false),
+  acts: acting([ACT.BROKEN, BROKEN_FOR + GLORY_TICKS, true], [ACT.RISE, RISE_FOR]),
+  killer: { blade: false, from: BROKEN_FOR, bites: true },
+  once: true,
 });
 
 /** One of Kazehime's updrafts on him, as the host blows it (shared/boss/kaze/wind.ts). */
@@ -354,6 +367,21 @@ export const MOVES: Record<string, Move> = {
     ...{ ...STANDS, secs: 2.75, glory: 'killer', act: 'trophy' },
     ...{ blades: true, once: true },
   },
+  // A boss's execution by its killer's arm (glory/boss/): smitejarl, felljarl, rakejarl...
+  ...Object.fromEntries(
+    DOWNED.flatMap(on =>
+      (
+        [
+          ['smite', {}],
+          ['fell', { katana: true }],
+          ['rake', { blades: true }],
+        ] as const
+      ).map(([act, arm]): [string, Move] => [
+        `${act}${on}`,
+        { ...STANDS, secs: 2.9, glory: 'killer', act, on, ...arm, once: true },
+      ]),
+    ),
+  ),
   stompkill: { ...STANDS, secs: 2.75, glory: 'killer', act: 'stomp', once: true },
   stompfoe: { ...STANDS, secs: 2.75, glory: 'foe', act: 'stomp', once: true },
   crushkill: { ...STANDS, secs: 2.75, glory: 'killer', act: 'crush', once: true },
@@ -537,6 +565,7 @@ export const MOVES: Record<string, Move> = {
   },
   bosskatana: executed(true),
   bossfists: executed(false),
+  bossbite: bitten(),
   idle: { secs: 4, at: [0, 0, 40], yaw: NORTH, speed: 0, keys: hold(0) },
   walk: { secs: 1, at: [-20, 0, 40], yaw: EAST, speed: 0, keys: hold(FORWARD) },
   run: { secs: 2, at: [-20, 0, 40], yaw: EAST, speed: RUN_SPEED, keys: hold(FORWARD) },
@@ -823,6 +852,8 @@ export const ONLY: Record<string, string[]> = {
   // forearm past their limits, and known.ts takes no new entry. crossbow/swap/swap.test.ts holds them.
   boltswap: [],
   boltburst: [],
+  // Any other role there is no boss (run.ts), but a man as the feast has him.
+  bossbite: ['dictator'],
   clawcharge: ['xeno'],
   clawhalf: ['xeno'],
   clawrun: ['xeno'],
@@ -842,6 +873,13 @@ export const ONLY: Record<string, string[]> = {
   cutparried: [],
   cutchain: [],
   cutchainfast: [],
+  ...Object.fromEntries(
+    DOWNED.flatMap(on => [
+      [`smite${on}`, ['marine', 'ninja', 'astronaut', 'hunter']],
+      [`fell${on}`, ['marine', 'ninja']],
+      [`rake${on}`, ['hunter']],
+    ]),
+  ),
   glorykill: ['marine', 'ninja', 'astronaut', 'hunter'],
   templekill: ['hunter'],
   twistkill: ['marine', 'ninja', 'astronaut', 'hunter'],

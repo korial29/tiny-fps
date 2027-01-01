@@ -82,6 +82,9 @@ export const PHASE = {
  * - FALLEN: her last shrine broken, she is on the floor, whole and touchable.
  * - FEATHERS: a fan of five blades at one red, then at another; WHEEL: a ring of blades with three doors.
  * - DIVE_WIND, DIVE: the lane told on the floor (KazeState.lane), then the crossing; SPENT: it met nobody, she is low.
+ *
+ * Before the three of them fight (wave.ts; the user, 2027-01-01), untouchable: INTRO, the Jarl's cinematic; ORDER: he
+ * sends his guards; WATCH: he stands at his place while they fight.
  */
 export const ACT = {
   FIGHT: 0,
@@ -132,6 +135,9 @@ export const ACT = {
   DIVE_WIND: 45,
   DIVE: 46,
   SPENT: 47,
+  INTRO: 48,
+  ORDER: 49,
+  WATCH: 50,
 } as const;
 
 /**
@@ -219,6 +225,8 @@ export interface Lair {
   bounds?: readonly [x0: number, z0: number, x1: number, z1: number];
   /** Kazehime's three shrines, on the floor. */
   shrines?: readonly (readonly [x: number, z: number])[];
+  /** Where the guards he sends before he fights come in (wave.ts), beside him, the way to red clear. */
+  guards?: readonly (readonly [x: number, z: number])[];
 }
 
 /**

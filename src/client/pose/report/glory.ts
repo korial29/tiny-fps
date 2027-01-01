@@ -13,6 +13,8 @@ import { add } from '../../mesh';
 import { JOINT as J, turn } from '../../rig';
 import type { Solved } from './angles';
 import { between } from './contacts';
+import { downed, girthOf } from './downed';
+import type { Downed } from './downed';
 import { KILLER as OTHER } from './execution';
 
 /** The lock's first tick, and how far off its killer starts, metres. */
@@ -25,6 +27,7 @@ export const gloried = (
   w: World,
   blades = false,
   katana = false,
+  on?: Downed,
 ) => {
   const [s, c, yaw] = [Math.sin(p.yaw), Math.cos(p.yaw), p.yaw];
   const me: PlayerState = {
@@ -36,22 +39,26 @@ export const gloried = (
   const [by, foe] = killer ? [p, me] : [me, p];
   // Nothing in hand: his fists. Or his blades (a Hunter's), or the katana.
   const wield = blades || katana;
-  const near = katana ? EXEC.REACH : EXEC.FIST;
+  const near = (wield && (katana || on) ? EXEC.REACH : EXEC.FIST) + (on ? girthOf(on) : 0);
+  // A boss lives through it.
+  const act = on && downed(on, foe);
+  const start = GLORY.OFF + (on ? girthOf(on) : 0);
   Object.assign(by, { wield, blade: wield });
   const [x, z] = [foe.x, foe.z];
   // From him to his foe.
   const [dx, dz] = killer ? [-s, -c] : [s, c];
   const step = (k: number) => {
     const e = k - GLORY.FROM;
+    act?.(e);
     const u = Math.min(Math.max(e / GLORY_DASH, 0), 1);
-    const off = GLORY.OFF + (near - GLORY.OFF) * u;
-    const v = u > 0 && u < 1 ? ((GLORY.OFF - near) * TICK_HZ) / GLORY_DASH : 0;
+    const off = start + (near - start) * u;
+    const v = u > 0 && u < 1 ? ((start - near) * TICK_HZ) / GLORY_DASH : 0;
     const on = e >= 0 && e < EXEC.TICKS;
     const lock = on ? EXEC.TICKS - e : 0;
     Object.assign(by, { x: x - dx * off, z: z - dz * off, vx: dx * v, vz: dz * v });
     Object.assign(by, { lock, foe: foe.id, exec: on ? EXEC.KILLER : 0 });
     Object.assign(foe, { x, z, vx: 0, vz: 0, lock, foe: by.id, exec: on ? EXEC.VICTIM : 0 });
-    if (e >= EXEC.TICKS) {
+    if (e >= EXEC.TICKS && !act) {
       Object.assign(foe, {
         hp: 0,
         down: DOWN_TICKS - (e - EXEC.TICKS),

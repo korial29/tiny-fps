@@ -18,6 +18,10 @@ import { shapeOf } from '../xeno/tail';
 import { KILL, LED, SEEN } from './data';
 import { holding } from './grip';
 import { CRUSH } from './crush/crush';
+import { FELL } from './boss/fell';
+import { FELL_SABRE } from './boss/fell-sabre';
+import { RAKE } from './boss/rake';
+import { SMITE } from './boss/smite';
 import { KICK } from './kick/kick';
 import { force, MOVES, pick } from './moves';
 import { foeLaid, moveOf, played, seen, trail } from './played';
@@ -141,22 +145,24 @@ describe.each(['stompfoe', 'crushfoe'])('the %s of a xeno', move => {
 describe('which kill is a move', () => {
   const by = player({ id: 1, exec: EXEC.KILLER, lock: 80, foe: 2 });
   const foe = player({ id: 2, exec: EXEC.VICTIM, lock: 80, foe: 1 });
-  it('is a man’s, by the fists or the katana: a boss keeps his own execution', () => {
+  it('is a man’s, by the fists or the katana, and a boss’s own on any of the four', () => {
     expect([KICK, TWIST, STOMP, CRUSH]).toContain(moveOf(by, foe));
     expect([SKEWER, TROPHY]).toContain(moveOf({ ...by, wield: true }, foe));
     for (const boss of [{ giant: true }, { dread: true }, { kaze: true }]) {
-      expect(moveOf(by, { ...foe, ...boss } as PlayerState)).toBeUndefined();
-      expect(moveOf({ ...by, wield: true }, { ...foe, ...boss } as PlayerState)).toBeUndefined();
+      const him = { ...foe, ...boss } as PlayerState;
+      expect(moveOf(by, him)).toBe(SMITE);
+      expect(moveOf({ ...by, wield: true }, him)).toBe(FELL);
+      expect(moveOf({ ...by, wield: true }, him, false, true)).toBe(FELL_SABRE);
     }
     setBoss(foe.id);
-    expect(moveOf({ ...by, wield: true }, foe)).toBeUndefined();
+    expect(moveOf({ ...by, wield: true }, foe)).toBe(FELL);
     setBoss(undefined);
   });
 
   it('is the weapon’s in hand: the Hunter’s blades have theirs, the fists never draw one', () => {
     const blades = { ...by, wield: true };
     expect([TEMPLE, TROPHY_BLADES]).toContain(moveOf(blades, foe, true));
-    expect(moveOf(blades, { ...foe, giant: true } as PlayerState, true)).toBeUndefined();
+    expect(moveOf(blades, { ...foe, giant: true } as PlayerState, true)).toBe(RAKE);
     expect([KICK, TWIST, STOMP, CRUSH]).toContain(moveOf(by, foe, true));
     for (let i = 0; i < 64; i++) {
       expect(pick(i / 64, null)?.with).toBeUndefined();

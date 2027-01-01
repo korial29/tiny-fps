@@ -1,6 +1,7 @@
 // The Dreadnought's chunk (kit.ts): its model, its joints and the points on them.
 import { drawDread, dreadSteps, torn, tornAt } from './draw';
 import { machineOn } from './acts/deed';
+import { PLACES } from './data/places';
 import { hinged, pointOf, solveDread, standing } from './pose';
 
 export const dread = {
@@ -18,5 +19,7 @@ export const dread = {
   solve: solveDread,
   hinged,
   point: pointOf,
+  /** Where an execution strikes and holds (glory/boss/marks.ts). */
+  places: PLACES,
 };
 export type Dread = typeof dread;

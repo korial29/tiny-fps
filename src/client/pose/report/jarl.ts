@@ -3,14 +3,15 @@
 // The one he holds, or whom he throws, beside him.
 import { ACT, PHASE } from '../../../shared/boss/data';
 import { GRAB, HOWL, JARL_PACE, LEAP, POUNCE, SWEEP, THROW } from '../../../shared/boss/jarl/data';
+import { INTRO, ORDER } from '../../../shared/boss/wave';
 import { REST_PACE } from '../../../shared/boss/acts';
 import { TICK_HZ } from '../../../shared/constants/core';
-import { EXEC } from '../../../shared/constants/health';
+import { EXEC, GLORY_TICKS } from '../../../shared/constants/health';
 import { KITS } from '../../../shared/kit';
 import { STILL, spawn } from '../../../shared/physics';
 import type { BossState, JarlState, PlayerState } from '../../../shared/types';
 import type { World } from '../../../shared/world';
-import { again, at, beat } from './beats';
+import { again, at, beat, lasts } from './beats';
 import type { Beat } from './beats';
 import { KILLER } from './execution';
 import type { Move } from './moves';
@@ -29,7 +30,7 @@ const NORTH = 0;
 /** How far his axe goes before it turns, metres. */
 const OUT = 14;
 const playing = (phase: number, beats: Beat[], more: Partial<JarlPlay> = {}): Move => {
-  const long = beats.reduce((n, b) => n + b.ticks, 0);
+  const long = beats.reduce((n, b) => n + lasts(b), 0);
   const axeAt = (n: number, p: PlayerState, gone?: boolean): JarlState['axe'] => {
     // Out so many metres and back to him, as the host flies it; far off for good (`gone`).
     const far = (n * THROW.pace) / TICK_HZ;
@@ -137,19 +138,52 @@ const grabbing = [
   beat(ACT.REST, 72),
 ];
 /** Killed by the katana on his knees, brought there by `before`, `stunned` ticks after. */
-const killed = (phase: number, before: Beat[], after: Beat[], dies = false): Move => {
+const killed = (
+  phase: number,
+  before: Beat[],
+  after: Beat[],
+  dies = false,
+  bites = false,
+): Move => {
+  const lock = bites ? GLORY_TICKS : EXEC.TICKS;
   const stunned = 109;
   const from = before.reduce((n, b) => n + b.ticks, stunned);
-  const broken = beat(ACT.BROKEN, stunned + EXEC.TICKS, { untold: true });
+  const broken = beat(ACT.BROKEN, stunned + lock, { untold: true });
   return {
     ...playing(phase, [...before, broken, ...after], {
-      dies: dies ? from + EXEC.TICKS : undefined,
+      dies: dies ? from + lock : undefined,
     }),
-    killer: { blade: true, from },
+    killer: { blade: !bites, from, bites },
   };
 };
 
+/** Two fighters going about the yard ahead of him, never the same way twice: what a boss watches (boss/gaze.ts). */
+export const fray = (k: number): PlayerState[] =>
+  [0, 1].map(i => {
+    const t = k / TICK_HZ;
+    const [x, z] = [
+      (7 - 2 * i) * Math.sin(0.37 * t + 2.1 * i) + 3 * Math.sin(0.91 * t + i),
+      40 - 13 + 4 * i + 4 * Math.sin(0.53 * t + i),
+    ];
+    return { ...STILL, id: KILLER + 1 + i, hp: 9, x, y: 0, z, ground: true } as PlayerState;
+  });
+const filmed = beat(ACT.INTRO, INTRO);
+const watching = (secs: number) => beat(ACT.WATCH, secs * TICK_HZ, { untold: true });
+
 export const JARL_MOVES: Record<string, Move> = {
+  // His cinematic to its end and on; cut short before his order, and in the middle of it; his order alone.
+  jarlintro: { ...playing(HUNT, [filmed, watching(3)]), fray, once: true },
+  jarlintroskip: { ...playing(HUNT, [{ ...filmed, cut: 260 }, watching(5)]), fray, once: true },
+  jarlintrolate: { ...playing(HUNT, [{ ...filmed, cut: 462 }, watching(4)]), fray, once: true },
+  jarlorder: {
+    ...playing(HUNT, again([beat(ACT.ORDER, ORDER), beat(ACT.WATCH, 130)], 0, 67, 31, 90).slice(1)),
+    fray,
+  },
+  // As long as his guards last, then his fight.
+  jarlwatch: {
+    ...playing(HUNT, [watching(46), beat(ACT.ROAR, 120), beat(ACT.FIGHT, 60)]),
+    fray,
+  },
   jarlidle: playing(HUNT, [beat(ACT.FIGHT, 960)]),
   jarlidlebare: playing(HUNT, [beat(ACT.BARE, 960, { untold: true })]),
   jarlidlerage: playing(RAGE, [beat(ACT.FIGHT, 960)]),
@@ -243,6 +277,14 @@ export const JARL_MOVES: Record<string, Move> = {
     HUNT,
     [beat(ACT.KNEEL, 150), beat(ACT.FIGHT, 61)],
     [beat(ACT.RISE, 120, { phase: RAGE }), beat(ACT.FIGHT, 60, { phase: RAGE })],
+  ),
+  // By a xeno's teeth.
+  jarlbite: killed(
+    HUNT,
+    [beat(ACT.KNEEL, 150), beat(ACT.FIGHT, 61)],
+    [beat(ACT.RISE, 120, { phase: RAGE }), beat(ACT.FIGHT, 60, { phase: RAGE })],
+    false,
+    true,
   ),
   jarldeath: killed(
     RAGE,

@@ -1,5 +1,6 @@
 // What the renderer tells of a drawn runner by his id, and what it is told of him: his steps, his
 // muzzle, his head, a pose laid over him, a parry met (Renderer). No GL.
+import { glory } from '../glory/kit';
 import { block } from '../katana/stop';
 import { fend } from '../katana/ward/state';
 import type { Vec3 } from '../mesh';
@@ -11,7 +12,16 @@ import type { Renderer } from './types';
 
 export type Who = Pick<
   Renderer,
-  'steps' | 'burnt' | 'muzzle' | 'head' | 'middle' | 'pin' | 'parried' | 'blocked' | 'cheer'
+  | 'steps'
+  | 'burnt'
+  | 'muzzle'
+  | 'head'
+  | 'middle'
+  | 'struck'
+  | 'pin'
+  | 'parried'
+  | 'blocked'
+  | 'cheer'
 >;
 
 export const createWho = (S: Session): Who => ({
@@ -28,6 +38,7 @@ export const createWho = (S: Session): Who => ({
       ) as Vec3)
     );
   },
+  struck: id => glory.marksOf?.(S.runners.get(id)),
   pin: (id, f, curls, trophy) => {
     const r = S.runners.get(id);
     if (r) {

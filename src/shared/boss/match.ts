@@ -26,7 +26,7 @@ import {
 import { captaincy } from '../caves/chief/state';
 import type { Captaincy } from '../caves/chief/state';
 import { ROLE } from '../kit';
-import { ACT, ATTACKERS, DICTATOR, PHASE, WAVES } from './data';
+import { ACT, ATTACKERS, DICTATOR, PHASE } from './data';
 import { WAKE } from './dread/data';
 import { dread, dreadWire, halt } from './dread/state';
 import type { Dread } from './dread/state';
@@ -44,6 +44,7 @@ import { bursts, chip, hush, shell } from './shell';
 import type { Shell } from './shell';
 import { spell } from './storm';
 import type { Spell } from './storm';
+import { HELD_MOST, ORDER, waving } from './wave';
 
 /** A player as the choice of the Dictator sees him: his team, whether a bot plays him, his join order. */
 export interface Candidate {
@@ -64,7 +65,7 @@ export class Throne {
   public boss = -1;
   /** PHASE: the throne, the saber, the storm, the shell; the Jarl's hunt and rage; the Dreadnought's fortress and core; Kazehime's summoning and eye. */
   public phase: number;
-  /** Phase 1's wave, from 1 to WAVES.length; 0 before the first. */
+  /** His guards' wave, from 1 to his Boss.waves' count; 0 before the first. */
   public wave = 0;
   /** The health left of his phase's bar (barOf()). */
   public hp: number;
@@ -117,6 +118,9 @@ export class Throne {
   public wait = 0;
   /** Ticks since he died. */
   private gone = 0;
+  /** His cinematic (room/boss/intro.ts): the keys of each person's last input, by id, and whether one of them skipped it. */
+  public presses = new Map<number, number>();
+  public skip = false;
   public kneels = 0;
   public executions = 0;
 
@@ -130,20 +134,42 @@ export class Throne {
     this.open();
   }
 
-  /** The fight's first act: the Dictator sits on his throne, the Jarl roars, the Dreadnought wakes, Kazehime takes shape. */
+  /** The fight's first act: the Dictator sits on his throne, the others send their guards (wave.ts), the Jarl after his cinematic. */
   private open(): void {
+    const { intro } = BOSSES[this.kind];
     this.wait = this.phase === PHASE.THRONE ? 0 : WAIT_MOST;
+    this.presses.clear();
+    this.skip = false;
+    if (this.phase === PHASE.THRONE) {
+      this.go(ACT.FIGHT);
+    } else if (intro) {
+      this.go(ACT.INTRO, intro);
+    } else {
+      this.go(ACT.ORDER, ORDER);
+    }
+    this.air ||= this.kind === 'kazehime';
+  }
+
+  /** His guards are beaten, he fights: the Jarl roars, the Dreadnought wakes, Kazehime takes shape and raises her shrines. */
+  public begin(): void {
     if (this.kind === 'jarl') {
       this.go(ACT.ROAR, ROAR);
     } else if (this.kind === 'dreadnought') {
       this.go(ACT.WAKE, WAKE);
-    } else if (this.kind === 'kazehime') {
+    } else {
       this.go(ACT.SUMMON, SUMMON);
       this.kaze.turn = 'raise';
-      this.air = true;
-    } else {
-      this.go(ACT.FIGHT);
     }
+  }
+
+  /** He does not fight yet: his cinematic, his order, his guards at red while he watches (wave.ts). */
+  public waving(): boolean {
+    return waving(this.act);
+  }
+
+  /** The match's clock stands meanwhile: the fight's time, and half of it for the star, are his fight's alone. */
+  public holds(): boolean {
+    return this.waving() && this.now < HELD_MOST;
   }
 
   /** Keeps the Dictator while he plays on blue, else chooses its first bot in. True when he changed. */
@@ -160,30 +186,40 @@ export class Throne {
     return this.boss !== was;
   }
 
-  /** The class of the `k`-th of this wave (ROLE): the Dictator's guards the marine's, Kazehime's priests the ninja's; a shrine's body wears none, the plain one's. */
+  /** The class of the `k`-th of this wave (ROLE): those sent before the fight his faction's, the Dictator's guards the marine's, Kazehime's priests the ninja's; a shrine's body wears none, the plain one's. */
   public guardRole(k: number): number {
+    if (this.waving()) {
+      return BOSSES[this.kind].role;
+    }
     return this.kind === 'kazehime' && k < SHRINE.n ? ROLE.NINJA : ROLE.MARINE;
   }
 
   /**
-   * One tick of phase 1, with `up` telling whether a guard stands: the first wave at the start, the
-   * next one once this one is all in and all down; once the last is, he rises and comes down. The
-   * guards who must leave the room then (the wave beaten), else none.
+   * One tick of his guards' waves, with `up` telling whether a guard stands: the first wave at the start, the
+   * next one once this one is all in and all down; once the last is, the Dictator rises and comes down, another
+   * begins his fight. The guards who must leave the room then (the wave beaten), else none.
    */
   public march(up: (id: number) => boolean): number[] {
-    if (this.kind === 'kazehime') {
-      return this.vigil();
+    if (this.phase !== PHASE.THRONE && !this.waving()) {
+      return this.kind === 'kazehime' ? this.vigil() : [];
     }
-    if (this.phase !== PHASE.THRONE || (this.wave && (this.owed || this.guards.some(up)))) {
+    if (this.wave && (this.owed || this.guards.some(up))) {
       return [];
     }
+    const { waves } = BOSSES[this.kind];
     const out = this.guards;
     this.guards = [];
-    if (this.wave >= WAVES.length) {
+    if (this.wave >= waves.length && this.waving()) {
+      this.begin();
+      if (this.kind === 'kazehime') {
+        // In the same tick: no priest takes the id of a guard who has just left.
+        this.vigil();
+      }
+    } else if (this.wave >= waves.length) {
       this.rise(1);
     } else {
-      this.owed = WAVES[this.wave++];
-      if (this.wave === WAVES.length) {
+      this.owed = waves[this.wave++];
+      if (this.kind === 'dictator' && this.wave === waves.length) {
         // Their chief with the last (the user, 2026-12-31).
         this.owed++;
         this.captain = captaincy();
@@ -194,7 +230,9 @@ export class Throne {
 
   /** Whether the next guard in is their chief: the last of the last wave, so that a full room, whose men come in as others fall, has him at the end. */
   public leads(): boolean {
-    return this.kind === 'dictator' && this.wave === WAVES.length && this.owed === 1;
+    return (
+      this.kind === 'dictator' && this.wave === BOSSES.dictator.waves.length && this.owed === 1
+    );
   }
 
   /** Kazehime's: this round's priests and shrines out when it is over, the next one's called when she raises them. */
@@ -215,7 +253,7 @@ export class Throne {
   public enlisted(id: number): void {
     this.guards.push(id);
     this.owed = Math.max(0, this.owed - 1);
-    if (this.kind === 'kazehime' && !this.owed) {
+    if (this.kind === 'kazehime' && !this.waving() && !this.owed) {
       const [priests, bodies] = [this.guards.slice(0, SHRINE.n), this.guards.slice(SHRINE.n)];
       this.kaze.shrines = bodies.map((b, k) => ({ id: b, priest: priests[k], hp: SHRINE.hp }));
     }
@@ -262,10 +300,11 @@ export class Throne {
     }
   }
 
-  /** Nothing hurts him: on his throne, roaring, waking, stunned, rising, beaten. */
+  /** Nothing hurts him: on his throne, behind the guards he sends, roaring, waking, stunned, rising, beaten. */
   public untouchable(): boolean {
     return (
       this.phase === PHASE.THRONE ||
+      this.waving() ||
       this.act === ACT.ROAR ||
       this.act === ACT.WAKE ||
       this.act === ACT.SUMMON ||
@@ -411,7 +450,7 @@ export class Throne {
    * One tick of his act and his posture, `held` while an execution runs, which stops his clock. The
    * act that ran out (room/boss/ says what follows its phase's own), after the common ones: up from
    * his knee and his rise into his phase's play, up from his stun into the next phase, dead by
-   * himself at the end of the last.
+   * himself at the end of the last. His cinematic's time is the room's (room/boss/intro.ts).
    */
   public tick(held = false): number | undefined {
     this.now++;
@@ -423,12 +462,14 @@ export class Throne {
     if (++this.calm > POSTURE_CALM) {
       this.posture = Math.max(0, this.posture - POSTURE_DRAIN);
     }
-    if (held || !this.t || --this.t) {
+    if (held || this.act === ACT.INTRO || !this.t || --this.t) {
       return undefined;
     }
     const was = this.act;
     if ([ACT.KNEEL, ACT.RISE, ACT.ROAR, ACT.WAKE, ACT.SUMMON].some(a => a === was)) {
       this.resume();
+    } else if (was === ACT.ORDER) {
+      this.go(ACT.WATCH);
     } else if (was === ACT.BROKEN) {
       if (this.last()) {
         this.fallen = true;

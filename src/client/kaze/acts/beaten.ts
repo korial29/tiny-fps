@@ -1,10 +1,13 @@
 // Kazehime brought down (docs/KAZEHIME.md): her fall and what she does on the floor, her knee, her daze, her
 // execution, the change into the eye of the cyclone, her death.
+import { grips, loaded, taking } from '../../boss/bite/bite';
+import type { Bite } from '../../boss/bite/bite';
+import { TAKES } from '../data/bite';
 import { FALLEN } from '../../../shared/boss/kaze/data';
 import { KNEEL_KAZE } from '../../../shared/boss/kaze/data';
 import { RISE } from '../../../shared/boss/acts';
 import { TICK_HZ } from '../../../shared/constants/core';
-import { EXEC } from '../../../shared/constants/health';
+import { BLOWS as BEATS } from '../../boss/beats';
 import { bump, drift, eased, shake, swaying } from '../../dictator/acts/life';
 import { into } from '../../boss/clock';
 import { mixed, over, plus, through } from '../../boss/channels';
@@ -160,10 +163,21 @@ const dazed = (m: Moment, t: number): Stance => {
     },
   });
 };
+const give = taking(TAKES);
+const [WARDS, PUSHES] = [right(H.GUARD), left(H.PUSH)];
+/** A xeno's teeth in her (boss/bite/), over her stunned stance `b`: her fans up at it. */
+const underJaws = (b: Stance, bite: Bite): Stance => {
+  if (!bite.w) {
+    return b;
+  }
+  const g = grips(bite);
+  const on = mixed(b, over(b, WARDS), g.right);
+  return plus(mixed(on, over(on, PUSHES), g.left), give(bite));
+};
 export const stunned: Scene = m =>
   down(m, t => ({
-    b: dazed(m, t),
-    brisk: t < 0.2 ? 2.6 : 1,
+    b: underJaws(dazed(m, t), m.bite),
+    brisk: t < 0.2 ? 2.6 : 1 + loaded(m.bite),
     live: 0.3,
     ring: { turns: 3, tips: 13, up: -0.15 },
   }));
@@ -190,7 +204,7 @@ const RENT = over(
   },
 );
 export const executed: Scene = m => {
-  const [one, two] = EXEC.CUTS.map(S);
+  const [one, two] = [BEATS.HOME, BEATS.LAST].map(S);
   const t = m.e / TICK_HZ;
   return {
     b: through(
@@ -198,14 +212,15 @@ export const executed: Scene = m => {
         [one - 0.06, dazed(m, 9)],
         [one + 0.07, CUT],
         [one + 0.45, plus(CUT, { ct: -9, cp: -14, hp: -20, hr: 9 })],
-        // She lifts her face to it.
-        [two - 0.1, plus(DAZED, { hp: 24, np: 11, cp: 5, hr: 5 })],
-        [two + 0.09, RENT],
+        // Her face is hauled up to it, and held there.
+        [two - 0.28, plus(DAZED, { hp: 20, np: 10, cp: 4, hr: 5 })],
+        [two + 0.02, plus(DAZED, { hp: 24, np: 11, cp: 5, hr: 5 })],
+        [two + 0.11, RENT],
       ],
       t,
       ease,
     ),
-    brisk: Math.abs(t - one) < 0.15 || t > two - 0.1 ? 2.6 : 1.1,
+    brisk: Math.abs(t - one) < 0.15 || t > two + 0.02 ? 2.6 : 1.1,
     live: 0,
     ring: { turns: 3 + 60 * eased(t, [two - 0.05, two]), tips: 13, up: -0.15 },
   };
@@ -242,8 +257,10 @@ export const rises: Scene = m => {
       through(
         [
           [0, plus(RENT, { cp: -30, hp: -40 })],
-          [0.55, plus(GATHERED, { py: -0.32, laid: 0.4 })],
-          [shock - 0.12, plus(GATHERED, { py: 0.25, cp: -1, hp: -2 })],
+          // Away from her killer as she folds, and not into his eyes (glory/boss/).
+          [0.3, plus(GATHERED, { py: -0.1, pz: 0.5, cp: 8, laid: -0.1 })],
+          [0.55, plus(GATHERED, { py: -0.32, pz: 0.75, laid: 0.4 })],
+          [shock - 0.12, plus(GATHERED, { py: 0.25, pz: 0.45, cp: -1, hp: -2 })],
           [shock + 0.03, BURST],
           [long - 0.12, plus(BURST, { cp: -8, hp: -13, hr: -20 })],
           [long + 0.45, m.stand],

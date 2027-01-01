@@ -16,29 +16,57 @@ import { HUNG } from './data/animate';
 import type { Runner } from './types';
 
 /** The Jarl's fight on his runner `r`, `dt` seconds on (jarl/acts/): nothing for anyone else. */
-export const giant = (r: Runner, p: PlayerState, dt: number): void => {
+export const giant = (
+  r: Runner,
+  p: PlayerState,
+  dt: number,
+  crowd: readonly PlayerState[],
+): void => {
   if (r.giant || jarlOf(p.id)) {
     r.giant =
       jarlOf(p.id) && toldOf()
-        ? jarlKit.on?.(r.giant, p, dt, { doom: r.doom, fist: r.fist, killer: r.with }, r.s)
+        ? jarlKit.on?.(
+            r.giant,
+            p,
+            dt,
+            { doom: r.doom, fist: r.fist, maul: r.maul, fate: r.fate, killer: r.with, crowd },
+            r.s,
+          )
         : undefined;
   }
 };
 
 /** The Dreadnought's fight on its runner `r`, `dt` seconds on (dread/acts/): nothing for anyone else. */
-export const machine = (r: Runner, p: PlayerState, dt: number): void => {
+export const machine = (
+  r: Runner,
+  p: PlayerState,
+  dt: number,
+  crowd: readonly PlayerState[],
+): void => {
   if (r.machine || dreadOf(p.id)) {
     r.machine =
       dreadOf(p.id) && machineTold()
-        ? dreadKit.on?.(r.machine, p, dt, { doom: r.doom, killer: r.with })
+        ? dreadKit.on?.(r.machine, p, dt, {
+            doom: r.doom,
+            maul: r.maul,
+            fate: r.fate,
+            killer: r.with,
+            crowd,
+          })
         : undefined;
   }
 };
 
 /** Kazehime's fight on her runner `r`, `dt` seconds on (kaze/acts/): nothing for anyone else. */
-export const goddess = (r: Runner, p: PlayerState, dt: number): void => {
+export const goddess = (
+  r: Runner,
+  p: PlayerState,
+  dt: number,
+  crowd: readonly PlayerState[],
+): void => {
   if (r.goddess || kazeOf(p.id)) {
-    r.goddess = kazeOf(p.id) && goddessTold() ? kazeKit.on?.(r.goddess, p, dt, r.doom) : undefined;
+    r.goddess =
+      kazeOf(p.id) && goddessTold() ? kazeKit.on?.(r.goddess, p, dt, r.doom, crowd, r) : undefined;
   }
 };
 

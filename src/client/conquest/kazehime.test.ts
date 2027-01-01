@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { BOSS_DOWNS } from '../../shared/boss/data';
 import { BOSSES } from '../../shared/boss/kinds';
+import { relieve } from '../../../test/relieve';
 import { ROLE } from '../../shared/kit';
 import { mapOf } from '../../shared/maps';
 import { Room } from '../../shared/room';
@@ -36,13 +37,13 @@ describe('the attack on Ash Chapel', () => {
     }
   });
 
-  it('opens a room of her nave with her and three bots beside the player', () => {
+  it('opens a room of her nave with her and, her guards beaten, three bots beside the player', () => {
     const room = new Room(rulesOf(fight())!);
     expect(room.drawn('seraphfall')).toBe(mapOf('seraphfall', 'boss', undefined, 'kazehime'));
     const me = { send: () => {} };
     room.connect(me);
     room.receive(me, JSON.stringify({ t: 'join', name: 'me', role: ROLE.HUNTER }));
-    room.tick();
+    relieve(room);
     const players = room.players();
     expect(players.filter(p => p.info.team == 0)).toHaveLength(4);
     // Hers: she, her three priests and their shrines.

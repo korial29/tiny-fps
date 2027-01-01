@@ -52,11 +52,8 @@ export const PRESS: Readonly<Record<number, readonly string[]>> = {
   ],
 };
 
-/** The way on's words: before the caves, into them, and out of them. */
+/** The way on's words, out of the caves. */
 export const GO = {
-  caves: 'To the caves →',
-  escape: 'Find the surface',
-  again: 'Start over',
   welcome: 'Meet your mentor →',
 } as const;
 

@@ -6,11 +6,13 @@ import { GATHER_WARN } from '../../../shared/boss/acts';
 import { TICK_HZ } from '../../../shared/constants/core';
 import { EXEC } from '../../../shared/constants/health';
 import type { PlayerState } from '../../../shared/types';
+import { facing } from '../../boss/bite/bite';
 import { inv } from '../../body/constants';
 import { JOINT as J, axis, slerp, solve, turn } from '../../rig';
 import type { Pose } from '../../rig';
 import type { Vec3 } from '../../mesh';
 import { ease, span } from '../../shape/ease';
+import { clutching, shouting, underJaws } from './bitten';
 import { embody } from './body';
 import type { Body } from './body';
 import { EXECUTED, RISE, STAND } from './data';
@@ -69,24 +71,23 @@ export const acting = (live: Pose, d: Deed, p: PlayerState, w: With): Pose => {
     const e = w.doom ?? EXEC.TICKS - (p.lock ?? EXEC.TICKS);
     if (w.killer && p.lock) {
       const [dx, dz] = [w.killer[0] - p.x, w.killer[2] - p.z];
-      d.yaw = wrap(Math.atan2(-dx, -dz) - live.yaw) * ease(e / EXECUTED.turn);
+      d.yaw =
+        wrap(Math.atan2(-dx, -dz) - live.yaw) *
+        (d.bite.w ? facing(d.bite.e) : ease(e / EXECUTED.turn));
     }
     // Thrown down as he was turned; he faces ahead again as he gets up.
     const yaw = d.felled
       ? d.yaw * (1 - ease(span(d.t, RISE.floored[1], RISE.floored[2] + 0.4)))
       : d.yaw;
     const blade = !!p.wield;
-    to = embody(
-      live,
-      scene({
-        ...{ t: d.t, left: d.left, stand: standing(live), blade, felled: d.felled, e },
-        armed: !blade && !!(p.rocketed || p.railed || p.rifled || p.flaked),
-        ...{ fist: d.fist, fell: d.fell, after: d.after, told: d.told, bolts: d.bolts },
-        shelled: d.shelled,
-        throws: d.throws.map(b => ({ ...b, off: wrap(b.yaw - live.yaw) })),
-      }),
-      yaw,
-    );
+    const b = scene({
+      ...{ t: d.t, left: d.left, stand: standing(live), blade, felled: d.felled, e },
+      armed: !blade && !!(p.rocketed || p.railed || p.rifled || p.flaked),
+      ...{ fist: d.fist, fell: d.fell, after: d.after, told: d.told, bolts: d.bolts },
+      shelled: d.shelled,
+      throws: d.throws.map(b => ({ ...b, off: wrap(b.yaw - live.yaw) })),
+    });
+    to = embody(live, d.scene === ACT.BROKEN ? underJaws(b, d.bite, blade) : b, yaw);
   }
   const k = ease(d.t / d.over);
   const { from } = d;
@@ -146,7 +147,10 @@ const HANDS: Record<number, (d: Deed) => [number, number]> = {
   [ACT.REST]: d => [0.5 + 0.08 * Math.sin(1.6 * d.t), 0.6],
   [ACT.AIM]: d => [0.12 + 0.05 * Math.sin(2.1 * d.t), 0.9],
   [ACT.CHARGE]: () => [0.85, 0.9],
-  [ACT.BROKEN]: d => [0.24 + 0.08 * Math.sin(2.3 * d.t), 0.33 + 0.07 * Math.sin(1.7 * d.t + 1)],
+  [ACT.BROKEN]: d => {
+    const [l, r] = clutching(d.bite);
+    return [l + 0.24 + 0.08 * Math.sin(2.3 * d.t), r + 0.33 + 0.07 * Math.sin(1.7 * d.t + 1)];
+  },
   [ACT.RISE]: d => {
     const u = Number.isFinite(d.left) ? RISE.length - d.left : d.t;
     if (d.shelled) {
@@ -175,7 +179,9 @@ export const faceOf = (d: Deed): [pain: number, shout: number] => {
   if (pain || shout) {
     return [pain, shout];
   }
-  return kneels(d) ? [d.scene === ACT.KNEEL ? 0.75 : 1, 0] : [0, 0];
+  return kneels(d)
+    ? [d.scene === ACT.KNEEL ? 0.75 : 1, d.scene === ACT.BROKEN ? shouting(d.bite) : 0]
+    : [0, 0];
 };
 
 /** His face in the storm and with the blade, by scene. */
@@ -191,10 +197,4 @@ const FACES: Record<number, (d: Deed) => [number, number]> = {
   [ACT.HEAVY]: d => [0, 1 - span(d.t, 0.18, 0.33)],
   [ACT.REST]: () => [0.45, 0],
   [ACT.CHARGE]: d => [0, span(d.t, 0, 0.15)],
-};
-
-/** The killer of him on his knees, `e` ticks in: his first cut aimed down at him (EXECUTED.aim). */
-export const lowered = (p: PlayerState, e: number): PlayerState => {
-  const [by, a, b, c, d] = EXECUTED.aim;
-  return { ...p, pitch: p.pitch - by * ease(span(e, a, b)) * (1 - ease(span(e, c, d))) };
 };

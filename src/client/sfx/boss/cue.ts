@@ -4,19 +4,25 @@
 // idle time, one at a time, the first heard first, while the match still loads; then each phase
 // the snapshots tell switches the variation (player.ts). The same chunk brings his acts' sounds
 // (blows/fight.ts), handed each snapshot from here. Keyed on the fight, never on the map.
+import { filmed } from '../../../shared/boss/wave';
+import { TICK_HZ } from '../../../shared/constants/core';
 import type { Snapshot } from '../../../shared/types';
 import type { Audio } from '../audio';
 import { bossIn } from '../../../shared/boss/kinds';
 import type { BossKind } from '../../../shared/boss/kinds';
-import { DREAD_PIECES, JARL_PIECES, KAZE_PIECES, PIECES } from './data';
+import { BPM, DREAD_PIECES, JARL_PIECES, KAZE_PIECES, PIECES } from './data';
 import type { Fight } from './blows/hearing';
 import type { PieceId } from './data';
+import { barOf } from './logic';
 import { createBossPlayer } from './player';
 import type { BossPlayer } from './player';
 
 /** Runs `f` when the page idles, or soon where it cannot tell. */
 const later = (f: () => void) =>
   typeof requestIdleCallback == 'function' ? requestIdleCallback(f) : setTimeout(f, 0);
+
+/** The sting of the Jarl's cinematic is set off this near its bar, seconds; no skip is told from its end nearer than this. */
+const SOON = 0.3;
 
 /** What a boss's chunk brings. */
 interface Score {
@@ -53,6 +59,19 @@ export const createBossMusic = (
   let pieces: readonly PieceId[] = PIECES;
   /** The phase last told, 0 before the first. */
   let want = 0;
+  /** Seconds left of the Jarl's cinematic, 0 when none plays; whether his sting was set off. */
+  let film = 0;
+  let led = false;
+  /** What plays now: nothing under his cinematic but, over its last bar, the sting that leads into the hunt. */
+  const tune = () => {
+    const left = film - barOf(BPM['hunt-in']);
+    if (!film) {
+      player?.phase(want);
+    } else if (player && !led && left >= 0 && left < SOON) {
+      led = true;
+      player.lead(want, 'hunt-in', left);
+    }
+  };
   /** A piece rendered ahead, else now: the idle time had none left for it. */
   const samples = (id: PieceId) => {
     let s = ready.get(id);
@@ -78,13 +97,23 @@ export const createBossMusic = (
   const begin = () => {
     if (render && bus && !player) {
       player = createBossPlayer(...bus, samples);
-      player.phase(want);
+      tune();
     }
   };
   return (s: Pick<Snapshot, 'boss' | 'over' | 'players'>, me: number) => {
     fight?.see(s, me);
     const p = s.boss?.phase ?? 0;
+    const was = film;
+    film = s.boss && filmed(s.boss) ? s.boss.t / TICK_HZ : 0;
+    // Skipped, and not ended by itself: the sting stops at once, and the hunt starts afresh.
+    if (led && !film) {
+      led = false;
+      if (was > SOON) {
+        player!.cut();
+      }
+    }
     if (!p || p === want) {
+      tune();
       return;
     }
     const first = !want;
@@ -107,6 +136,6 @@ export const createBossMusic = (
           .catch(() => {}),
       );
     }
-    player?.phase(p);
+    tune();
   };
 };

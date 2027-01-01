@@ -1,4 +1,5 @@
 // What Kazehime's acts are posed from (scenes.ts).
+import type { Bite } from '../../boss/bite/bite';
 import type { Clock } from '../../boss/clock';
 import type { Stance } from './stance';
 
@@ -26,6 +27,10 @@ export interface Moment extends Clock {
   toward: number;
   /** The execution's ticks. */
   e: number;
+  /** A xeno's teeth in her, on her knees (boss/bite/). */
+  bite: Bite;
+  /** Whom she follows as the guards fight: the head's, the neck's, the trunk's turn to them, radians to the left and up (boss/gaze.ts). */
+  look: readonly (readonly [left: number, up: number])[];
 }
 /** What an act makes of her: how she holds herself, how fast she gets there (1: her own pace), her circle. */
 export interface Posture {

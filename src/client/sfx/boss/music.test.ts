@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { PHASE } from '../../../shared/boss/data';
+import { ACT, PHASE } from '../../../shared/boss/data';
+import { INTRO } from '../../../shared/boss/wave';
 import { WHOLE } from '../../../shared/boss/stones';
 import type { BossState } from '../../../shared/types';
 import { createAudio } from '../audio';
@@ -263,6 +264,47 @@ describe('the cue in a match', () => {
     take()(ctx as unknown as AudioContext, ctx.createGain() as unknown as GainNode);
     cue(boss(PHASE.RAGE));
     expect(ctx.sources.map(nameOf)).toEqual(['hunt', 'rage-in', 'rage']);
+  });
+
+  it('plays only the sting under the Jarl’s cinematic, on its last bar, and the hunt from its end', async () => {
+    const { cue, idle, take } = setup();
+    const film = (t: number, act: number = ACT.INTRO) => cue({ ...boss(PHASE.HUNT), act, t });
+    film(INTRO);
+    await Promise.resolve();
+    while (idle.length) {
+      idle.shift()!();
+    }
+    const ctx = fake();
+    take()(ctx as unknown as AudioContext, ctx.createGain() as unknown as GainNode);
+    for (let t = INTRO; t > 0; t -= 4) {
+      ctx.currentTime = 20 + (INTRO - t) / 60;
+      film(t);
+    }
+    const end = 20 + INTRO / 60;
+    ctx.currentTime = end;
+    film(0, ACT.WATCH);
+    expect(ctx.sources.map(nameOf)).toEqual(['hunt-in', 'hunt']);
+    expect(ctx.sources[0].starts[0]).toBeCloseTo(end - barOf(BPM.hunt), 6);
+    expect(ctx.sources[1].starts[0]).toBeCloseTo(end, 6);
+    expect(ctx.sources.flatMap(s => s.stops)).toEqual([]);
+  });
+
+  it('stops the sting at once when the cinematic is skipped, and starts the hunt', async () => {
+    const { cue, idle, take } = setup();
+    const film = (t: number, act: number = ACT.INTRO) => cue({ ...boss(PHASE.HUNT), act, t });
+    film(INTRO);
+    await Promise.resolve();
+    while (idle.length) {
+      idle.shift()!();
+    }
+    const ctx = fake();
+    take()(ctx as unknown as AudioContext, ctx.createGain() as unknown as GainNode);
+    film(160);
+    film(100);
+    film(0, ACT.WATCH);
+    film(0, ACT.WATCH);
+    expect(ctx.sources.map(nameOf)).toEqual(['hunt-in', 'hunt', 'hunt']);
+    expect(ctx.sources.map(s => s.stops.length)).toEqual([1, 1, 0]);
   });
 
   it('loads the Dreadnought’s chunk for its fight, and its pieces alone', async () => {

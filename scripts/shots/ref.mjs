@@ -74,6 +74,8 @@ export const HARNESS_FILES = [
   'demo/shots-guard.ts',
   'demo/shots-shelled.ts',
   'demo/shots-wave.ts',
+  'demo/shots-downed.ts',
+  'src/client/pose/report/downed.ts',
   'demo/had.ts',
 ];
 

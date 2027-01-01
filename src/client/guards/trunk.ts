@@ -4,10 +4,11 @@ import type { Vec3 } from '../mesh';
 import { pow } from '../shape/vec';
 import { COLOR } from './data/look';
 import { BELT, CLASP, CUIRASS, EMBLEM, RIB, SCARF } from './data/trunk';
-import { BLACK, GOLD, RAD, boss, few, lame, ridge, through } from './plate';
+import { BLACK, GOLD, RAD, boss, few, lame, ridge } from './plate';
 import type { Make } from './plate';
-import { relief, rowAt, steps } from './relief';
+import { relief, rowAt } from './relief';
 import type { Cell } from './relief';
+import { steps, through } from './way';
 import { laid } from './wool';
 
 const C = CUIRASS;

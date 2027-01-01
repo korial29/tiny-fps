@@ -41,7 +41,7 @@ import { HUMAN, XENO } from './data';
 import type { Limits } from './data';
 import { anatomy } from './limits';
 import type { Violation } from './limits';
-import { KILLER, executioner } from './execution';
+import { KILLER, biter, executioner } from './execution';
 import { gloried } from './glory';
 import { force } from '../../glory/moves';
 import { MOVES } from './moves';
@@ -262,10 +262,16 @@ export const replay = (
     grabbed !== undefined
       ? victim(p, m.jarl!, yard)
       : m.glory
-        ? gloried(p, m.glory === 'killer', yard, m.blades, m.katana)
-        : m.killer && executioner(p, m.killer.blade, m.killer.from, yard, m.dread && DREAD_GIRTH);
+        ? gloried(p, m.glory === 'killer', yard, m.blades, m.katana, m.on)
+        : m.killer?.bites
+          ? biter(p, m.killer.from, yard, m.dread && DREAD_GIRTH)
+          : m.killer && executioner(p, m.killer.blade, m.killer.from, yard, m.dread && DREAD_GIRTH);
   if (other) {
-    const by = m.blades && m.glory === 'foe' ? ROLE.HUNTER : ROLE.MARINE;
+    const by = m.killer?.bites
+      ? ROLE.XENO
+      : m.blades && m.glory === 'foe'
+        ? ROLE.HUNTER
+        : ROLE.MARINE;
     looks.set(KILLER, { role: grabbed ?? by, body: 0, tone: 0, hair: 0 });
     builds.set(KILLER, 0);
   }
@@ -324,7 +330,7 @@ export const replay = (
     const drawn = m.gunner ? mounted(p, 0, m.gunner.seat, gun.heat) : bout ? bare(p) : p;
     animate(
       book,
-      other ? [drawn, other.me] : [drawn, ...(m.mate?.at(tick - 1, p) ?? [])],
+      other ? [drawn, other.me] : [drawn, ...(m.mate?.at(tick - 1, p) ?? m.fray?.(tick) ?? [])],
       dt,
       world,
       undefined,
@@ -362,6 +368,10 @@ export const replay = (
     }
     const kr = other && book.get(KILLER)!;
     const killer = kr && { p: other.me, r: kr, s: stance(kr).s };
+    if (m.on && killer) {
+      // As the renderer keeps it: where his killer's move finds him.
+      kr.s = killer.s;
+    }
     visit({ i, p, r, s, role, table, bout, killer });
   }
   castKin([]);

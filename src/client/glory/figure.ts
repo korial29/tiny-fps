@@ -25,7 +25,7 @@ import type { Pose, Quat } from '../rig';
 import { drift, tremble } from '../xeno/feast/flex';
 import { LOOSE, WRIST, XENO_FIT } from './data';
 import { at } from './track';
-import type { Figure, Spot, Track } from './types';
+import type { Figure, Part, Spot, Track } from './types';
 
 const D = Math.PI / 180;
 const X: Vec3 = [1, 0, 0];
@@ -84,6 +84,13 @@ export const figure = (
   const n0 = back ? 20 : 0;
   /** On a xeno's bones: its longer thighs and feet as it kneels. */
   const fit = +(base.rest === RESTS[SKELETON.XENO]);
+  const lie = fig.lies?.[tall ? 'hunter' : 'xeno'];
+  /** The value of a part, with what his kin's bulk adds to it. */
+  const part = (name: Part, from: Partial<Record<Part, Track>> = fig): number[] => {
+    const a = at(from[name]!, e);
+    const more = (tall || fit) && lie?.[name];
+    return more ? at(more, e).map((x, i) => x + a[i]) : a;
+  };
   const low = (h: number) => clamp(1.6 - Math.abs(h - XENO_FIT.at) / XENO_FIT.within);
   const wander = (k: number, by: number) => by * drift(e, v, n0 + k);
   const [strain, pant] = fig.effort ? at(fig.effort, e) : [0, 0];
@@ -100,16 +107,16 @@ export const figure = (
     rot: Array.from({ length: JOINTS }, () => IDENTITY),
     ...(base.rest ? { rest: base.rest } : {}),
   };
-  const [ty, tp, tr] = at(fig.turn, e).map((a, i) => a + wander(i, LOOSE.turn));
+  const [ty, tp, tr] = part('turn').map((a, i) => a + wander(i, LOOSE.turn));
   q.rot[J.PELVIS] = bent([tp, ty, tr]);
-  const parts: [number, Track, number][] = [
-    [J.SPINE, fig.waist, 0.5],
-    [J.CHEST, fig.chest, 1],
-    [J.NECK, fig.neck, -0.6],
-    [J.HEAD, fig.head, -0.4],
+  const parts: [number, Part, number][] = [
+    [J.SPINE, 'waist', 0.5],
+    [J.CHEST, 'chest', 1],
+    [J.NECK, 'neck', -0.6],
+    [J.HEAD, 'head', -0.4],
   ];
-  for (const [j, track, heave] of parts) {
-    const a = at(track, e).map((x, i) => x + wander(3 * j + i, LOOSE.bend));
+  for (const [j, name, heave] of parts) {
+    const a = part(name).map((x, i) => x + wander(3 * j + i, LOOSE.bend));
     a[0] += heave * breath + shake(j);
     a[2] += 0.6 * shake(j + 9);
     q.rot[j] = bent(a);
@@ -122,7 +129,7 @@ export const figure = (
     const to = sub(
       spot(
         g,
-        at(fig.hips!, e).map((x, i) => x + (shift?.[i] ?? 0) + more[i]),
+        part('hips').map((x, i) => x + (shift?.[i] ?? 0) + more[i]),
       ),
       g.o,
     );
@@ -135,8 +142,8 @@ export const figure = (
       -(to[0] * f[0] + to[2] * f[2]) - b[2],
     ];
   }
-  const own = (root: number, track: Track, loose: number, k: number): Vec3 => {
-    const p = at(track, e);
+  const own = (root: number, name: Part, loose: number, k: number): Vec3 => {
+    const p = part(name);
     // On the floor it holds still.
     const free = loose * clamp((p[2] - LOOSE.floor) * 8, 0, 1);
     const to = spot(
@@ -147,11 +154,9 @@ export const figure = (
     return on && on[1] > 0 ? mix(to, on[0], on[1]) : to;
   };
   const pole = (t: Track) => way(g, at(t, e));
+  const bend = (name: Part, from?: Partial<Record<Part, Track>>) => way(g, part(name, from));
   let s = solve(q);
-  const [toL, toR] = [
-    own(J.ARM_L, fig.handL, LOOSE.hand, 31),
-    own(J.ARM_R, fig.handR, LOOSE.hand, 34),
-  ];
+  const [toL, toR] = [own(J.ARM_L, 'handL', LOOSE.hand, 31), own(J.ARM_R, 'handR', LOOSE.hand, 34)];
   if (tall && fig.hunter) {
     way(g, at(fig.hunter.handL, e)).forEach((v, i) => (toL[i] += v));
     way(g, at(fig.hunter.handR, e)).forEach((v, i) => (toR[i] += v));
@@ -176,20 +181,21 @@ export const figure = (
   s = solve(q);
   const rests = q.rest ?? RESTS[0];
   const bones = (tall && fig.hunter) || fig;
-  for (const [root, to, bend, roll, palm, sd] of [
-    [J.ARM_L, toL, bones.elbowL, fig.rollL, fig.palmL, -1],
-    [J.ARM_R, toR, bones.elbowR, fig.rollR, fig.palmR, 1],
+  for (const [root, to, joints, roll, palm, sd] of [
+    [J.ARM_L, toL, 'elbowL', 'rollL', fig.palmL, -1],
+    [J.ARM_R, toR, 'elbowR', 'rollR', fig.palmR, 1],
   ] as const) {
     const a = s.pos[root];
     const [, on = 0, joint, turned, laid] = held?.(root) ?? [];
-    const p = joint ? mix(unit(pole(bend)), unit(sub(joint, a)), on * 0.85) : pole(bend);
+    const out = bend(joints, bones);
+    const p = joint ? mix(unit(out), unit(sub(joint, a)), on * 0.85) : out;
     const [elbow, wrist] = ik(a, to, p, norm(rests[root + 1]), norm(rests[root + 2]));
     const v2 = unit(sub(wrist, elbow));
     const hinge = unit(cross(sub(elbow, a), v2));
     // The hand on the forearm's line, turned about it palm down by its roll; the wrist gives a
     // little: no hand goes with its forearm as one.
     let hand = mul(
-      mul(axis(v2, sd * (at(roll, e)[0] + wander(40 + sd, 6)) * D), frame(hinge, v2)),
+      mul(axis(v2, sd * (part(roll)[0] + wander(40 + sd, 6)) * D), frame(hinge, v2)),
       mul(axis(X, (wander(42 + sd, 5) - 3) * D), axis(Z, sd * (6 + wander(46 + sd, 4)) * D)),
     );
     const flat = palm ? at(palm, e)[0] : 0;
@@ -216,10 +222,10 @@ export const figure = (
     seat(q, s.rot[root - 1], root, a, elbow, wrist, p, hand);
   }
   for (const [root, foot, knee, sole, hang, k, sd] of [
-    [J.THIGH_L, fig.footL, fig.kneeL, fig.soleL, fig.hangL, 50, -1],
-    [J.THIGH_R, fig.footR, fig.kneeR, fig.soleR, fig.hangR, 53, 1],
+    [J.THIGH_L, 'footL', 'kneeL', 'soleL', fig.hangL, 50, -1],
+    [J.THIGH_R, 'footR', 'kneeR', 'soleR', fig.hangR, 53, 1],
   ] as const) {
-    const [pitch, out] = at(sole, e);
+    const [pitch, out] = part(sole);
     // On its toes tucked under, a xeno's long foot stands up on them.
     const tucked = fit * clamp((XENO_FIT.from - pitch) / XENO_FIT.over);
     const up = pitch - XENO_FIT.sole * tucked;
@@ -227,7 +233,7 @@ export const figure = (
     s.rot[root + 2] = mul(axis(Y, yaw), axis(X, up * D));
     const ankle = own(root, foot, LOOSE.foot, k);
     ankle[1] += XENO_FIT.ankle * tucked;
-    let to = pole(knee);
+    let to = bend(knee);
     let grip = 0;
     if (fit && fig.xeno && sd > 0) {
       pole(fig.xeno.footR).forEach((v, i) => (ankle[i] += v));

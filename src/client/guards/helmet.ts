@@ -4,10 +4,11 @@ import { SCARRED, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { COLOR } from './data/look';
 import { HELM } from './data/helm';
-import { BLACK, GOLD, RAD, through } from './plate';
+import { BLACK, GOLD, RAD } from './plate';
 import type { Make } from './plate';
-import { relief, steps } from './relief';
+import { relief } from './relief';
 import type { Cell } from './relief';
+import { steps, through } from './way';
 
 const H = HELM;
 const CORE: Vec3 = [0, 1.67, 0];

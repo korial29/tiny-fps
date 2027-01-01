@@ -11,6 +11,7 @@ import { VIEW, WORLD, player } from '../combat/testing';
 import { createTracer } from '../beams';
 import { createBalls } from '../combat/balls';
 import { createMelee } from '../melee/index';
+import { FELL_SABRE } from '../glory/boss/fell-sabre';
 import { createGloryFx } from '../sfx/gloryfx';
 import { SOUND } from '../sfx/sounds';
 import { createSabreHeard } from './heard';
@@ -180,7 +181,7 @@ it('cuts flesh with its own sound, a last cut deeper, and so does an execution',
     () => 1,
     () => false,
     () => {},
-    undefined,
+    () => FELL_SABRE,
     sabre.of,
   );
   for (let lock = EXEC.TICKS; lock > 0; lock--) {

@@ -1,9 +1,12 @@
 // The Dreadnought beaten (docs/DREADNOUGHT.md): down on its legs, stunned, executed, up again with its front
 // torn off, dead.
+import { grips, taking } from '../../boss/bite/bite';
+import type { Bite } from '../../boss/bite/bite';
+import { REACHES, SHAKES, TAKES } from '../data/bite';
 import { ACT } from '../../../shared/boss/data';
 import { KNEEL, RISE, RISE_SHOCK } from '../../../shared/boss/acts';
 import { TICK_HZ } from '../../../shared/constants/core';
-import { EXEC } from '../../../shared/constants/health';
+import { BLOWS as BEATS } from '../../boss/beats';
 import { bump, drift, eased, falling, knock } from '../../dictator/acts/life';
 import { into } from '../../boss/clock';
 import { ease, span } from '../../shape/ease';
@@ -88,6 +91,11 @@ export const kneels: Scene = m => {
   };
 };
 
+const give = taking(TAKES);
+/** A xeno's teeth in its eye (boss/bite/), over its stunned stance `b`. */
+const underJaws = (b: Stance, bite: Bite): Stance =>
+  bite.w ? plus(plus(b, REACHES, grips(bite).left), give(bite)) : b;
+
 /** Out of it: down and slack, sagging further, fits running through it. */
 const slack = (m: { T: number; stand: Stance; core: boolean }, k: number): Stance =>
   plus(plus(over(m.stand, KNELT), sparks(m.T, m.core ? 1.3 : 0.9)), {
@@ -96,7 +104,7 @@ const slack = (m: { T: number; stand: Stance; core: boolean }, k: number): Stanc
     ...{ nx: -3 * k, hr: 1.4 * k + 4 * fit(m.T, 2), ex: -8 * k, vl: 14 * k, dl: 20 * k },
   });
 export const stunned: Scene = m => {
-  const b = slack(m, ease(m.t / 3));
+  const b = underJaws(slack(m, ease(m.t / 3)), m.bite);
   return {
     // From its feet it goes down as in kneels(); from its knee it is there.
     b:
@@ -110,21 +118,21 @@ export const stunned: Scene = m => {
             ease,
           )
         : b,
-    shake: 0.35 + 0.8 * Math.max(0, drift(m.T, 126, 0.7)),
+    shake: 0.35 + 0.8 * Math.max(0, drift(m.T, 126, 0.7)) + SHAKES * grips(m.bite).fights,
     feet: { ...SPLAYED, stay: m.t > 0.9 },
   };
 };
 
-const [CUT, LAST] = EXEC.CUTS.map(k => k / TICK_HZ);
-/** The execution: cut, thrown aside, its fist up against the blade, cut open. */
+const [CUT, LAST] = [BEATS.HOME, BEATS.LAST].map(k => k / TICK_HZ);
+/** The execution: struck in its prow, thrown a little aside on the blow, its fist up against him, its breast struck open. */
 export const executed: Scene = m => {
   const t = m.e / TICK_HZ;
   const base = slack(m, 1);
-  const cut = plus(base, { hy: 24, hr: 5, hp: 5, pr: 3, nx: 14, ny: 26, py: -0.03, px: -0.1 });
+  const cut = plus(base, { hy: 3, hr: 4, hp: 7, pr: 3, nx: 14, ny: 18, py: -0.09, px: 0.01 });
   const guard = plus(cut, {
-    hy: -14,
+    hy: -4,
     hp: 5,
-    py: 0.1,
+    py: 0.03,
     lx: 44,
     fx: 36,
     ny: -24,
@@ -151,8 +159,8 @@ export const executed: Scene = m => {
       [CUT + 0.12, cut],
       [CUT + 0.32, cut],
       [LAST - 0.12, guard],
-      [LAST - 0.03, guard],
-      [LAST + 0.1, open],
+      [LAST + 0.02, guard],
+      [LAST + 0.14, open],
       [LAST + 0.25, plus(base, { hp: 4 })],
     ],
     t,

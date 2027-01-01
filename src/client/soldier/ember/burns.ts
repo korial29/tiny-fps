@@ -50,7 +50,7 @@ const boss = (r: Runner, id: number): boolean =>
 export const release = (r: Runner): void => {
   r.limp = r.cut = r.rest = r.arm = r.loose = undefined;
   r.s = r.prev = r.drawn = r.laid = r.stood = r.knelt = r.corpse = r.felled = undefined;
-  r.glory = r.trophy = r.slain = r.killer = r.held = r.halt = r.hair = r.skirt = undefined;
+  r.glory = r.trophy = r.slain = r.held = r.halt = r.hair = r.skirt = undefined;
   r.bleed = r.gore = undefined;
   r.gilt = r.tip = undefined;
   r.trail = createTrail();

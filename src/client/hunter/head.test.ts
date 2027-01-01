@@ -6,8 +6,9 @@ import { STRIDE } from '../mesh';
 import { unmasked } from './animation';
 import { hunter } from './model';
 import { HEAD_AHEAD, HEAD_RISE } from './constants';
-import { EYE_CORE, SEAT } from './data/face';
+import { BROW, EYE, EYE_CORE, MOUTH, SEAT, TEETH } from './data/face';
 import { helmetStrands } from './model/head';
+import { skullAt } from './model/face';
 import { edge, shellAt } from './model/shell';
 
 const parts = unmasked(1);
@@ -29,23 +30,56 @@ it('has a head in keeping with his shoulders', () => {
   const shoulders = span(parts['Marine anatomy'], 0, (_, y) => y > 1.6 && y < 1.76);
   const [wide, high] = [span(face, 0, all), span(face, 1, all)];
   // 0.194 (0.27 of the shoulders) and 0.284 m at first, then 0.218: too wide (the user, 2026-12-25).
-  expect(wide / shoulders).toBeGreaterThan(0.275);
-  expect(wide).toBeGreaterThan(0.202);
-  expect(wide).toBeLessThan(0.208);
+  // The skull's own width since, the cheekbones finer than it (the user, 2027-01-01).
+  expect(wide / shoulders).toBeGreaterThan(0.265);
+  expect(wide).toBeGreaterThan(0.192);
+  expect(wide).toBeLessThan(0.2);
   expect(high).toBeGreaterThan(0.3);
   // An oval, from the cheekbones down to the chin: 0.96 before, a block.
   const chin = Math.min(...face.filter((_, i) => i % STRIDE === 1));
   const jaw = span(face, 0, (_, y) => y < chin + 0.07);
-  expect(jaw / wide).toBeGreaterThan(0.85);
-  expect(jaw / wide).toBeLessThan(0.88);
+  // 0.85 to 0.88 until 2027-01-01 (a finer face).
+  expect(jaw / wide).toBeGreaterThan(0.78);
+  expect(jaw / wide).toBeLessThan(0.84);
   // On a neck nearly as wide, under the jaw's corners: 0.62 of it before.
   const neck = span(parts['Bare neck'], 0, (_, y) => y > chin + 0.035 && y < chin + 0.06);
   expect(neck / jaw).toBeGreaterThan(0.85);
-  expect(neck / jaw).toBeLessThan(1);
+  // Under 1 until 2027-01-01: the jaw is finer now, the neck as it was.
+  expect(neck / jaw).toBeLessThan(1.04);
   // The locks widen it, at the cheeks' height: 0.47 of the shoulders before.
   const cheeks = (_: number, y: number) => y > chin + 0.09 && y < chin + 0.16;
   const both = [...parts['Dreads1'], ...parts['Dreads-1']];
   expect(span(both, 0, cheeks) / shoulders).toBeGreaterThan(0.53);
+});
+
+it('has a fine face and a fine mouth (the user, 2027-01-01)', () => {
+  // The sculpture's half widths: 0.1235, 0.121, 0.113, 0.098 and 0.074 before.
+  for (const [y, most] of [
+    [1.77, 0.114],
+    [1.72, 0.11],
+    [1.68, 0.102],
+    [1.645, 0.084],
+    [1.615, 0.06],
+  ]) {
+    const half = skullAt(y, Math.PI / 2)[0];
+    expect(half, `${y}`).toBeLessThan(most);
+    expect(half, `${y}`).toBeGreaterThan(most - 0.008);
+  }
+  // The skull over them as it was.
+  expect(skullAt(1.86, Math.PI / 2)[0]).toBeCloseTo(0.121, 4);
+  // 0.054 by 0.0246 before, gaping.
+  expect(MOUTH.wide).toBeLessThan(0.048);
+  expect(MOUTH.high).toBeLessThan(0.016);
+  // The canines by its corners, short: at 0.4 of its half width and 0.026 long before.
+  const [x, root, tip] = TEETH[0];
+  expect(x / MOUTH.wide).toBeGreaterThan(0.6);
+  expect(root - tip).toBeLessThan(0.02);
+  // A softer look: the eyes' corners rose 0.026 and the ridges 0.031 to the temple before.
+  expect(EYE.outer[1] - EYE.inner[1]).toBeLessThan(0.019);
+  expect(BROW[3][1] - BROW[0][1]).toBeLessThan(0.023);
+  // The brow ridges: 0.022 at the thickest before, standing 0.029 out.
+  expect(Math.max(...BROW.map(([, , r]) => r))).toBeLessThan(0.0145);
+  expect(Math.max(...BROW.map(([, , r, out]) => r + out))).toBeLessThan(0.0215);
 });
 
 it('is no wider than the mask at any height: it goes under the helmet', () => {

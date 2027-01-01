@@ -6,8 +6,12 @@ import { GUST } from '../../../shared/boss/kaze/data';
 import { TICK_HZ } from '../../../shared/constants/core';
 import { EXEC } from '../../../shared/constants/health';
 import type { PlayerState } from '../../../shared/types';
+import { biteOn, unbitten } from '../../boss/bite/bite';
+import type { Bitten } from '../../boss/bite/bite';
+import { BLOWS as BEATS } from '../../boss/beats';
 import { chase, kick, mixed, plus, springs } from '../../boss/channels';
 import { starts, ticks } from '../../boss/clock';
+import { gaze, gazeOn } from '../../boss/gaze';
 import { drift } from '../../dictator/acts/life';
 import { sway } from '../../gait/spring';
 import type { Vec3 } from '../../mesh';
@@ -37,13 +41,14 @@ const THROWS: ReadonlySet<number> = new Set([ACT.FIGHT, ACT.CRESCENTS, ACT.FEATH
 const fresh = (p: PlayerState, stand: Stance, eye: boolean): Goddess => ({
   m: {
     ...{ t: 9, left: Infinity, early: 0, began: 0, T: 0, after: ACT.FIGHT, eye, sealed: true },
-    ...{ down: 0, stand, toward: 0, e: 0 },
+    ...{ down: 0, stand, toward: 0, e: 0, look: gaze().at, bite: unbitten() },
   },
   ...{ scene: ACT.FIGHT, s: springs(KEYS, stand), at: [p.x, p.y, p.z], v: [0, 0, 0, 0, 0, 0] },
   ...{ yaw: p.yaw, floor: -Infinity, down: 0, wind: [0, 0, 0, 0], hoop: hoop(), cloth: cloth() },
   hung: { at: [0, 0, 0], rot: [0, 0, 0, 1], upon: true, ring: [0, 0, 0] },
   ...{ live: 1, hits: 0, since: 9, torn: eye, pose: { rot: [] }, deg: [] },
   look: { spirit: false, torn: eye, dead: false },
+  gaze: gaze(),
 });
 
 /** She has gone round: the same way again, counted from nought. */
@@ -146,12 +151,21 @@ const blowing = (g: Goddess, told: Told, dt: number): Vec3 => {
 };
 
 /** Which scene she is in, and its clock, `dt` seconds on. */
-const stage = (g: Goddess, p: PlayerState, told: Told, dt: number, first: boolean): void => {
+const stage = (
+  g: Goddess,
+  p: PlayerState,
+  told: Told,
+  dt: number,
+  first: boolean,
+  by: Bitten,
+): void => {
   const { m } = g;
   const doomed = p.exec === EXEC.VICTIM && !!p.lock;
   // An execution under way is played to its end whatever the act says by then (jarl/acts/deed.ts).
   const taken = doomed && [ACT.BROKEN, EXECUTION].some(a => a === told.act || a === g.scene);
-  const scene = p.down ? DEAD : taken ? EXECUTION : told.act;
+  // So is a xeno's bite.
+  const bites = biteOn(m.bite, p, by, dt) && g.scene === ACT.BROKEN;
+  const scene = p.down ? DEAD : taken ? EXECUTION : bites ? ACT.BROKEN : told.act;
   const ends = told.left > 0 ? told.left / TICK_HZ : Infinity;
   m.T += dt;
   if (scene !== DEAD) {
@@ -188,12 +202,14 @@ const stage = (g: Goddess, p: PlayerState, told: Told, dt: number, first: boolea
   }
 };
 
-/** Her fight `dt` seconds on, as `p` and the last word on her say; `doom`: the execution's ticks. */
+/** Her fight `dt` seconds on, as `p` and the last word on her say; `doom`: the execution's ticks; `crowd`: everyone drawn, the fight she watches; `by`: the glory kill she is in. */
 export const goddessOn = (
   was: Goddess | undefined,
   p: PlayerState,
   dt: number,
   doom?: number,
+  crowd?: readonly PlayerState[],
+  by: Bitten = {},
 ): Goddess => {
   const told: Told = toldOf() ?? { act: ACT.FIGHT, left: 0, phase: PHASE.SUMMONING };
   const eye = told.phase === PHASE.EYE;
@@ -201,11 +217,16 @@ export const goddessOn = (
   const { m } = g;
   const e = m.e;
   m.e = doom ?? EXEC.TICKS - (p.lock ?? EXEC.TICKS);
-  stage(g, p, told, dt, !was);
+  stage(g, p, told, dt, !was, by);
   const { scene } = g;
 
+  if (scene === ACT.WATCH) {
+    gazeOn(g.gaze, m.T, p, dt, crowd);
+    m.look = g.gaze.at;
+  }
   const o = sceneOf(scene)(m);
-  EXEC.CUTS.forEach((at, i) => {
+  // A tick after the blow: her killer's eyes have her as the frame before drew her (glory/boss/).
+  [BEATS.HOME + 1, BEATS.LAST + 1].forEach((at, i) => {
     if (scene === EXECUTION && e < at && m.e >= at) {
       kick(g.s, AT, CUTS[i]);
     }

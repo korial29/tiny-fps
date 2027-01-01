@@ -3,7 +3,7 @@ import type { Pieces } from '../../src/client/render/store';
 import { park } from '../../src/shared/rover/park';
 import { cutFor } from '../shots-squad';
 import { machineAt, machineTold } from '../shots-machine';
-import { raidOf } from '../shots-raid';
+import { filmAt, raidOf } from '../shots-raid';
 import { shellOf } from '../shots-shell';
 import { dreadSeen } from '../shots-dread';
 import { kazeSeen } from '../shots-kaze';
@@ -343,7 +343,7 @@ export const step = (cam: Cam & Fly) => {
       const [up, nod, lean] = shaken(world, rode!, st.dt, firstLanes(), on);
       [eye[1], pitch, roll] = [eye[1] + up, pitch + nod, lean];
     }
-    const own = cam.scene?.own && scene?.view;
+    const own = (cam.scene?.own && scene?.view) || filmAt(cam.raid, st.elapsed);
     if (own) {
       [eye, look, pitch, roll, fov] = [own.at, own.yaw, own.pitch, own.roll, 70 + own.fov];
     } else if (cam.scene?.own && scene) {
@@ -386,10 +386,11 @@ export const step = (cam: Cam & Fly) => {
   const pole = guardHold(cfg);
   const sword = gladiusSeen(cfg, cam, !!world.def.armor, 'orbit' in cam ? cam.orbit.away : 3);
   const laid = pin ?? sword?.pose ?? pole?.pose ?? jarlSeen(id, cam.jarl);
-  if (!cam.machine) {
+  // A boss under a glory kill is told his fight by it (glory.ts): neither is unmade here.
+  if (!cam.machine && cfg.glory?.boss !== 'dread') {
     dreadSeen(id, cam.dread, st.me && [st.me.x, st.me.y, st.me.z]);
   }
-  if (!cam.goddess) {
+  if (!cam.goddess && cfg.glory?.boss !== 'kaze') {
     kazeSeen(id, cam.kaze, cam.shrine);
   }
   if (laid) {
@@ -439,7 +440,7 @@ export const step = (cam: Cam & Fly) => {
       ...(scene?.self ? [scene.self] : []),
     ],
     colors,
-    { fov: fov - 70, roll, lines: 0, hand } as never,
+    { fov: fov - 70, roll, lines: 0, hand, plain: !!cam.raid?.film } as never,
     cfg.zap || cfg.glory || burst || scene || bolts
       ? [...(scene?.lights ?? []), ...st.tracer.lights()]
       : [...specialLit(cam)],

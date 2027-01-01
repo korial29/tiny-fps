@@ -7,6 +7,7 @@ import { TICK_HZ } from '../../../shared/constants/core';
 import { EXEC } from '../../../shared/constants/health';
 import type { PlayerState, Snapshot } from '../../../shared/types';
 import { LAUNCH } from '../../dread/data/pace';
+import { BLOWS } from '../beats';
 import { LASER, RING } from './data';
 
 /** What it reads of a snapshot. */
@@ -146,7 +147,7 @@ export const createTrack = () => {
         hits = 0;
       }
       // With the execution's last blow, or the shock of its rise (dread/acts/deed.ts).
-      const cut = it.exec === EXEC.VICTIM && !!it.lock && EXEC.TICKS - it.lock >= EXEC.CUTS[1];
+      const cut = it.exec === EXEC.VICTIM && !!it.lock && EXEC.TICKS - it.lock >= BLOWS.LAST;
       if (T.phase === PHASE.FORTRESS && !cut) {
         T.torn = Infinity;
       } else if (T.torn === Infinity && (cut || act !== ACT.RISE || b.t <= TICK_HZ / 2)) {

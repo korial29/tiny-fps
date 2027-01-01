@@ -5,9 +5,11 @@
 import { ACT, PHASE } from '../../../../shared/boss/data';
 import { AIR, DRAFT, GALE, GUST, HANDS, SHRINE, SUMMON } from '../../../../shared/boss/kaze/data';
 import { cutOf } from '../../../../shared/boss/kaze/gales';
+import { ORDER } from '../../../../shared/boss/wave';
 import { EXEC } from '../../../../shared/constants/health';
 import { forward } from '../../../../shared/physics/maths';
 import type { Gale, KazeState } from '../../../../shared/types';
+import { BLOWS } from '../../../boss/beats';
 import { hearShell } from '../../../boss/shell/ear';
 import { hearStorm } from '../../../boss/storm/ear';
 import type { Vec3 } from '../../../mesh';
@@ -204,7 +206,7 @@ export const createFight = (
       falling = false;
       audio.play(SOUND.KAZE_LAND, [him.x, him.y, him.z]);
     }
-    const cut = him.exec === EXEC.VICTIM && !!him.lock && EXEC.TICKS - him.lock >= EXEC.CUTS[1];
+    const cut = him.exec === EXEC.VICTIM && !!him.lock && EXEC.TICKS - him.lock >= BLOWS.LAST;
     const changed = boss.act === ACT.RISE && was?.act !== boss.act;
     if (was && !cracked && (cut || changed)) {
       audio.play(SOUND.KAZE_CRACK, at);
@@ -219,7 +221,10 @@ export const createFight = (
 
   return createHearing(audio, { ids: KAZE_SOUNDS, samples: kazeSamples }, kazeId, {
     chest: BREAST,
-    starts: [ACT.SUMMON, SUMMON, SOUND.KAZE_SUMMON],
+    starts: [
+      [ACT.ORDER, ORDER, SOUND.KAZE_ORDER],
+      [ACT.SUMMON, SUMMON, SOUND.KAZE_SUMMON],
+    ],
     shock: true,
     knee: () => SOUND.KAZE_KNEE,
     tell({ boss, at, players, me }) {

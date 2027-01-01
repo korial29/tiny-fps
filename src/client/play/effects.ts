@@ -47,6 +47,8 @@ export interface Effects {
   fov: number;
   /** 0 to 1: the speed lines, and the touch of vignette that goes with them. */
   lines: number;
+  /** No foe is outlined: a cinematic's picture (boss/intro/). */
+  plain?: boolean;
   /** Steps walked on a floor or a wall: each whole number is a footfall. */
   stride: number;
   /** 0 to 1: the red halo round the view of a hit, of any weapon, or a tackle: full at the hit and gone in under a second. */

@@ -1,6 +1,7 @@
 // Kazehime's acts as the report and the shots play them (docs/KAZEHIME.md): one after another, each its ticks, what
 // a snapshot says of it in each, and where she floats meanwhile, by the rules' own hand (room/boss/kaze/flight.ts).
 import { ACT, PHASE } from '../../../shared/boss/data';
+import { ORDER } from '../../../shared/boss/wave';
 import { BROKEN, FALL_ACCEL, RISE } from '../../../shared/boss/acts';
 import {
   CRESCENTS,
@@ -21,7 +22,7 @@ import {
   WHEEL,
 } from '../../../shared/boss/kaze/data';
 import { TICK_HZ } from '../../../shared/constants/core';
-import { EXEC } from '../../../shared/constants/health';
+import { EXEC, GLORY_TICKS } from '../../../shared/constants/health';
 import type { Vec3 } from '../../../shared/nav';
 import { STILL } from '../../../shared/physics';
 import { drift, mix, smooth } from '../../../shared/room/boss/hover';
@@ -29,6 +30,7 @@ import { diveTicks, divesAt } from '../../../shared/room/boss/kaze/flight';
 import type { BossState, Gale, KazeState, Lane, PlayerState } from '../../../shared/types';
 import { at, beat } from './beats';
 import type { Beat } from './beats';
+import { fray } from './jarl';
 import type { Move } from './moves';
 
 /** What a move of hers has beside Move: the snapshot's word at the tick `k`, her at `p`; the tick she is put down for good. */
@@ -194,16 +196,17 @@ const playing = (beats: Act[], { phase = PHASE.SUMMONING, sealed, hits = [], die
 };
 
 /** Killed by the katana as she sits dazed, `before` then `after`. */
-const killed = (phase: number, before: Act[], after: Act[], dies = false): Move => {
+const killed = (phase: number, before: Act[], after: Act[], dies = false, bites = false): Move => {
+  const lock = bites ? GLORY_TICKS : EXEC.TICKS;
   const stunned = 100;
   const from = before.reduce((n, b) => n + b.ticks, stunned);
-  const broken = act(ACT.BROKEN, stunned + EXEC.TICKS, { untold: !before.length });
+  const broken = act(ACT.BROKEN, stunned + lock, { untold: !before.length });
   return {
     ...playing([...before, broken, ...after], {
       phase,
-      dies: dies ? from + EXEC.TICKS : undefined,
+      dies: dies ? from + lock : undefined,
     }),
-    killer: { blade: true, from },
+    killer: { blade: !bites, from, bites },
   };
 };
 const { FLAT, EDGE, FAN, WHEEL: RINGS } = GALE;
@@ -224,6 +227,19 @@ const { EYE } = PHASE;
 
 export const KAZE_MOVES: Record<string, Move> = {
   kazeidle: playing([FIGHT(960)], { sealed: true }),
+  kazeorder: {
+    ...playing(
+      [
+        act(ACT.ORDER, ORDER),
+        act(ACT.WATCH, 240, { untold: true }),
+        act(ACT.SUMMON, SUMMON),
+        FIGHT(60),
+      ],
+      {},
+    ),
+    fray,
+  },
+  kazewatch: { ...playing([act(ACT.WATCH, 2400, { untold: true })], {}), fray },
   kazelow: playing([FIGHT(960)], {}),
   kazeeye: playing([FIGHT(960)], { phase: EYE }),
   kazefly: playing(
@@ -289,6 +305,14 @@ export const KAZE_MOVES: Record<string, Move> = {
     PHASE.SUMMONING,
     [FIGHT(30)],
     [act(ACT.RISE, RISE, { phase: EYE }), FIGHT(150, { phase: EYE })],
+  ),
+  // By a xeno's teeth.
+  kazebite: killed(
+    PHASE.SUMMONING,
+    [FIGHT(30)],
+    [act(ACT.RISE, RISE, { phase: EYE }), FIGHT(150, { phase: EYE })],
+    false,
+    true,
   ),
   kazedeath: killed(EYE, [FIGHT(30)], [act(ACT.BROKEN, 260, { untold: true })], true),
 };

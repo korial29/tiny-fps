@@ -95,6 +95,9 @@ interface Tally {
   saberAt: number;
   stormAt: number;
   shellAt: number;
+  /** A capital's boss: the second his guards are all down and he opens his fight (-1: never), the Jarl's cinematic in it, and red's downs by then. */
+  waveAt: number;
+  waveDowns: number;
   /** The Jarl's: the second his RAGE began (-1: never), his blows that landed, and the points his claws gave back. */
   rageAt: number;
   /** The Dreadnought: the second its CORE starts, -1 when never. */
@@ -216,6 +219,8 @@ const play = (
     saberAt: -1,
     stormAt: -1,
     shellAt: -1,
+    waveAt: -1,
+    waveDowns: 0,
     rageAt: -1,
     coreAt: -1,
     eyeAt: -1,
@@ -292,6 +297,9 @@ const play = (
         act = throne.act;
         const name = Object.entries(ACT).find(([, v]) => v === act)?.[0] ?? '';
         acts[name] = (acts[name] ?? 0) + 1;
+      }
+      if (!DICTATES && !throne.waving() && t.waveAt < 0) {
+        [t.waveAt, t.waveDowns] = [sec, t.redDowns];
       }
       if (throne.phase === PHASE.RAGE) {
         t.rageAt = t.rageAt < 0 ? sec : t.rageAt;

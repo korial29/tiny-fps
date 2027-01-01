@@ -14,12 +14,14 @@ import {
   WALK,
   WALK_CORE,
 } from '../../../shared/boss/dread/data';
+import { ORDER } from '../../../shared/boss/wave';
 import { BROKEN, KNEEL, RISE } from '../../../shared/boss/acts';
 import { TICK_HZ } from '../../../shared/constants/core';
-import { EXEC } from '../../../shared/constants/health';
+import { EXEC, GLORY_TICKS } from '../../../shared/constants/health';
 import type { BossState, DreadState, PlayerState } from '../../../shared/types';
 import { again, at, beat } from './beats';
 import type { Beat } from './beats';
+import { fray } from './jarl';
 import type { Move } from './moves';
 
 /** What a move of its has beside Move: the snapshot's word at the tick `k`, it at `p`; the tick it is put down for good. */
@@ -100,15 +102,22 @@ const playing = (
 };
 
 /** Killed by the katana as it lies stunned, `before` then `stunned` ticks after. */
-const killed = (phase: number, before: Beat[], after: Beat[], dies = false): Move => {
+const killed = (
+  phase: number,
+  before: Beat[],
+  after: Beat[],
+  dies = false,
+  bites = false,
+): Move => {
+  const lock = bites ? GLORY_TICKS : EXEC.TICKS;
   const stunned = 109;
   const from = before.reduce((n, b) => n + b.ticks, stunned);
-  const broken = beat(ACT.BROKEN, stunned + EXEC.TICKS, { untold: true });
+  const broken = beat(ACT.BROKEN, stunned + lock, { untold: true });
   return {
     ...playing(phase, [...before, broken, ...after], {
-      dies: dies ? from + EXEC.TICKS : undefined,
+      dies: dies ? from + lock : undefined,
     }),
-    killer: { blade: true, from },
+    killer: { blade: !bites, from, bites },
   };
 };
 const FIGHT = (ticks: number) => beat(ACT.FIGHT, ticks);
@@ -116,6 +125,16 @@ const FIGHT = (ticks: number) => beat(ACT.FIGHT, ticks);
 export const DREAD_MOVES: Record<string, Move> = {
   dreadidle: playing(FORTRESS, [FIGHT(960)]),
   dreadidlecore: playing(CORE, [FIGHT(960)]),
+  dreadorder: {
+    ...playing(FORTRESS, [
+      beat(ACT.ORDER, ORDER),
+      beat(ACT.WATCH, 240, { untold: true }),
+      beat(ACT.WAKE, WAKE),
+      FIGHT(60),
+    ]),
+    fray,
+  },
+  dreadwatch: { ...playing(FORTRESS, [beat(ACT.WATCH, 2400, { untold: true })]), fray },
   // Off, on, turning, stopping, and round on the spot.
   ...Object.fromEntries(
     (
@@ -206,6 +225,14 @@ export const DREAD_MOVES: Record<string, Move> = {
     FORTRESS,
     [FIGHT(40)],
     [beat(ACT.RISE, RISE, { phase: CORE }), beat(ACT.FIGHT, 90, { phase: CORE })],
+  ),
+  // By a xeno's teeth.
+  dreadbite: killed(
+    FORTRESS,
+    [FIGHT(40)],
+    [beat(ACT.RISE, RISE, { phase: CORE }), beat(ACT.FIGHT, 90, { phase: CORE })],
+    false,
+    true,
   ),
   dreaddeath: killed(CORE, [FIGHT(40)], [beat(ACT.BROKEN, 200, { untold: true })], true),
 };

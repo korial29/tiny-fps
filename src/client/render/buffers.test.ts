@@ -199,6 +199,23 @@ describe('the frame’s buffer', () => {
     expect(calls.filter(c => c[0] === 'bufferData')).toEqual([]);
   });
 
+  // 2027-01-01: the Jarl's four guards at arm's length, a ninja among them, were up to 9.07 MB a frame: 8 MB of room grew.
+  it('has room from the start for the Jarl’s guards up close', () => {
+    const { gl, calls } = fakeGl();
+    const B = createBuffers(gl, [0, 0, 0], tailOf(DEN));
+    B.setup();
+    B.upload(new Verts());
+    calls.length = 0;
+    const v = new Verts();
+    // A quarter more than was seen.
+    v.length = (1.25 * 9.07e6) / 4;
+    v.room(0);
+    for (let k = 0; k < 3; k++) {
+      B.upload(v);
+    }
+    expect(calls.filter(c => c[0] === 'bufferData' || c[0] === 'copyBufferSubData')).toEqual([]);
+  });
+
   // 2026-12-29: a close fight on Landfall sent over 4 MB; the 82 MB level was copied into each of the
   // three buffers made again, and a frame soon after waited for the GPU.
   it('has room from the start for a close fight on Landfall and its landing', () => {

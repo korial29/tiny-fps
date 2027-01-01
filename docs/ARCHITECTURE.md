@@ -312,11 +312,10 @@ at hand. Some notes are dated. Verify current behaviour in the code and tests.
     `SOUND.SMASH`, a head bursting),
   - the xenomorph's glory kill as drawn (`xeno/feast/`: it climbs a little on its
     prey, its feet on his thighs and its claws on his shoulders, and bites his
-    head from above, he bends back under it, poses alone), with the executions'
-    poses: `xeno.ts`, `maul.ts`, `throes.ts`, `wrestle.ts` and `glare.ts` the
-    xenomorph's and its prey's, `pummel.ts` and `sway.ts` the fists', `lunge.ts` the
-    katana's, `prey.ts` and `suffer.ts` their victim's, `back.ts` the killers' backs
-    and `flex.ts` the small motions over them all,
+    head from above, he bends back under it, poses alone): `xeno.ts`, `maul.ts`,
+    `throes.ts`, `wrestle.ts` and `glare.ts` the xenomorph's and its prey's, `prey.ts`
+    an executed man on his knee, `back.ts` the killer's back, `flex.ts` the small
+    motions over them, `eyes/` its own view of it,
   - the flags and bases as meshes (`flag/flag.ts`),
   - the HUD (`hud.ts`: score, clock, flag states, markers, banner, end screen)
     with the markers' places (`hud/marks.ts`) and the events read off snapshot
@@ -1114,10 +1113,8 @@ fists' for everyone else (the user, 2026-11-17: a glory kill for everyone,
 `WEAPON.md`): anyone but the xenomorph without the katana in hand sees the same
 enemies flash and executes one on E the same way and over the same lock, `wield`
 false all through it (`execute()` keeps the killer's `wield` from the lock's
-start), dashing to `EXEC.FIST`; no swing on the host, the blows drawn
-(`pummel()`, `PUMMEL`, `pummeling()` in `xeno/feast/`: a bound in, not a slide, a
-punch in the belly on the katana's cut down's strike so the victim kneels the
-same, a hand on his head, a punch down on it on the last tick), the gun put away
+start), dashing to `EXEC.FIST`; no swing on the host, the blows drawn (the moves of
+`src/client/glory/`, a boss's in `glory/boss/`), the gun put away
 meanwhile; his head bursts (`LIMB.BURST`, drawn as `EATEN` with a burst of
 blood), no sparks. Its swings read `TAILS` by `cut` (`beast()` in
 `gun/melee.ts`, `swingOf(p, TAILS)`): FIRE swipes the claws left then right

@@ -45,6 +45,14 @@ The reactor is bare, in its chest and its back: damage is whole from both, a hal
 
 Its death: the last execution, then the reactor blows (light and wave, harmless).
 
+## Before the fight (the user, 2027-01-01)
+
+It sends four marines first (`ORDER`, then `WATCH`, out of reach), then wakes: the three capital bosses' wave, in
+[JARL.md](JARL.md#the-start-and-the-end-2026-12-25). Bar: "IT SENDS ITS GUARD · BEAT THEM".
+
+In motion (`src/client/dread/acts/command.ts`): dozing low on its legs, it hauls its left arm up in goes that catch and points a
+claw at red, then sinks back and follows the fight with its head, its hull a little after. Moves `dreadorder`, `dreadwatch`.
+
 ## Telling the player
 
 Bar of two segments, "THE DREADNOUGHT". A line by act: "ARMOURED · HIT ITS BACK", "CORE BARE · HIT CHEST OR BACK", "OVERHEATED · STRIKE", "JUMP THE WAVE",
@@ -73,6 +81,7 @@ sounds then its music rendered in the page's idle time. A machine: iron, servos,
 
 - **Music** (`dread/songs.ts`): a brass march in C minor over a piston, an anvil and gears, 8-bit. FORTRESS at 105 bpm; CORE half as fast
   again, a tone up, with a klaxon of two tones that fall.
+- **Its order** to its guards (`DREAD_ORDER`, 2027-01-01): two short blasts of its horn as its finger points; the charge's is one long note.
 - **Its tells** (`dread/fight.ts`, sounds in `dread/data.ts`), each another kind of sound, once, at its hull: a whirr that climbs (gun),
   two doors and three pips (missiles), a breath of pressure (stomp), a ship's horn (charge), a ratchet (slam), a clean whine up two
   octaves (laser). Overheated: steam, and twice three bright tones that climb: strike.

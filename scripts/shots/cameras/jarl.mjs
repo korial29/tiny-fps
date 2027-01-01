@@ -13,6 +13,14 @@ const views = (name, jarl) => ({
   // A player on the floor 6 m off, his eyes at 1.6 m, his own field of view.
   [`${name}player`]: { orbit: { away: 6, fov: 70, deg: 16, eye: 1.6, at: 1.6 }, jarl },
 });
+/** His head close, in a look. */
+const portraits = (name, jarl) => ({
+  [`${name}front`]: { orbit: { away: 1.9, fov: 17, deg: 0, eye: 2.25, at: 2.33 }, jarl },
+  [`${name}q`]: { orbit: { away: 1.9, fov: 17, deg: 40, eye: 2.28, at: 2.33, aside: 0.28 }, jarl },
+  [`${name}side`]: { orbit: { away: 1.9, fov: 28, deg: 90, eye: 2.3, at: 2.33 }, jarl },
+  [`${name}top`]: { orbit: { away: 2.2, fov: 17, deg: 30, eye: 3.1, at: 2.38 }, jarl },
+  [`${name}bust`]: { orbit: { away: 3.2, fov: 25, deg: 14, eye: 2, at: 2.03 }, jarl },
+});
 
 export default {
   kind: 'scene',
@@ -32,6 +40,15 @@ export default {
     // The whole of him at the close level: from 3.8 m, ahead on his left.
     axeclose: { orbit: { away: 3.8, fov: 50, deg: 30, eye: 1.6, at: 1.4 }, jarl: 0 },
     rageclose: { orbit: { away: 3.8, fov: 50, deg: 30, eye: 1.6, at: 1.4 }, jarl: 2 },
+    // His helmet and his bare face at the close level: square, three-quarters, side, behind; the bust.
+    ...portraits('helm', 0),
+    ...portraits('bald', 2),
+    // His head alone at the near level, from a player's 6 m, and at the far one, from 14 m.
+    helm6: { orbit: { away: 6, fov: 6, deg: 20, eye: 1.7, at: 2.33 }, jarl: 0 },
+    bald6: { orbit: { away: 6, fov: 6, deg: 20, eye: 1.7, at: 2.33 }, jarl: 2 },
+    helm14: { orbit: { away: 14, fov: 4, deg: 20, eye: 1.6, at: 2.3 }, jarl: 0 },
+    // The whole of him from 6 m, framed.
+    whole6: { orbit: { away: 6, fov: 29, deg: 24, eye: 1.6, at: 1.3 }, jarl: 0 },
     // In his fight (--move jarl*, src/client/pose/report/jarl.ts), on the floor's level as he leaps: from
     // his left ahead, from his right, square on his side, and as a player sees him 10 m off.
     fight: { orbit: { away: 6, fov: 45, deg: 32, eye: 1.5, at: 1.4, level: true } },

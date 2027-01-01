@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { BOSS_DOWNS } from '../../shared/boss/data';
 import { BOSSES } from '../../shared/boss/kinds';
+import { GUARDS } from '../../shared/boss/wave';
 import { ROLE } from '../../shared/kit';
 import { MAPS, mapOf } from '../../shared/maps';
 import { Room } from '../../shared/room';
@@ -43,7 +44,7 @@ describe('the attack on Driftwood Cove', () => {
     expect(rules.botRoles).not.toHaveProperty('foes');
   });
 
-  it('opens a room of his den with him and three bots beside the player', () => {
+  it('opens a room of his den with him, his guards and three bots beside the player', () => {
     const rules = rulesOf(fight())!;
     const room = new Room(rules);
     expect(room.world).not.toBe(MAPS.landfall);
@@ -55,7 +56,11 @@ describe('the attack on Driftwood Cove', () => {
     room.tick();
     const players = room.players();
     expect(players.filter(p => p.info.team == 0)).toHaveLength(4);
-    expect(players.filter(p => p.info.team == 1).map(p => p.info.name)).toEqual(['The Jarl']);
+    const theirs = players.filter(p => p.info.team == 1).map(p => p.info.name);
+    expect(theirs[0]).toBe('The Jarl');
+    expect(theirs.slice(1).map(n => n.slice(0, 5))).toEqual(
+      GUARDS.flatMap(n => Array(n).fill('Guard')),
+    );
   });
 
   it('takes the cove and the Krigare surrender on a win; a defeat or a quit spends the turn', () => {

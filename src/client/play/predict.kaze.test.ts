@@ -2,6 +2,7 @@
 // inputs late, as a gust carries him, against a cover and a wall too, and as an updraft lifts him.
 import { describe, expect, it } from 'vitest';
 import { STEP } from '../../../test/predict';
+import { relieve } from '../../../test/relieve';
 import { join, peer, roster } from '../../../test/room';
 import { ALTAR_AT, COVERS, DECK, FLOOR } from '../../shared/altar/data';
 import { ACT, PHASE } from '../../shared/boss/data';
@@ -40,6 +41,7 @@ const run = (
   room.tick();
   const me = room['peers'].get(conn)!;
   const throne = room.ctf.boss!;
+  relieve(room);
   for (let k = 0; k < SUMMON + 1; k++) {
     room.tick();
   }

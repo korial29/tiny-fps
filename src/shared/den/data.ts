@@ -62,6 +62,14 @@ export const RED_AT: readonly (readonly [x: number, z: number])[] = [
   [66.8, 54],
 ];
 
+/** Where the guards he sends first wait for his order, either side of him, each with a clear way to red. */
+export const GUARDS_AT: readonly (readonly [x: number, z: number])[] = [
+  [57.6, 25.2],
+  [64.4, 25.2],
+  [55, 27.4],
+  [67, 27.4],
+];
+
 /** Pick-ups, x and z: health and ammunition by turns behind the covers and along the fence. */
 export const PACKS: readonly (readonly [number, number])[] = [
   [45, 30],

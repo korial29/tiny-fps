@@ -44,19 +44,21 @@ export const EYE_CORE: Vec3 = [0.42, 0.74, 0.86];
 
 /**
  * The skull's rings from under the jaw to the crown: height, half width, depth ahead and behind of
- * the head's axis, and the rows from the ring before at the near level (half as many far).
+ * the head's axis, and the rows from the ring before at the near level (half as many far). A finer oval
+ * from the cheekbones down to a slim chin (the user, 2027-01-01: "un visage plus fin et bouche plus fine
+ * aussi"; 0.1235 wide at the cheekbones, 0.098 at the jaw before), the skull the same from 1.86 up.
  */
 export const RINGS: [number, number, number, number, number][] = [
-  [1.632, 0.066, 0.05, 0.07, 0],
-  [1.604, 0.066, 0.105, 0.076, 2],
-  [1.586, 0.044, 0.148, 0.078, 2],
-  [1.592, 0.055, 0.166, 0.08, 2],
-  [1.615, 0.074, 0.173, 0.09, 4],
-  [1.645, 0.098, 0.174, 0.108, 6],
-  [1.68, 0.113, 0.172, 0.126, 8],
-  [1.72, 0.121, 0.168, 0.152, 7],
-  [1.77, 0.1235, 0.164, 0.178, 6],
-  [1.82, 0.124, 0.163, 0.2, 8],
+  [1.632, 0.056, 0.05, 0.07, 0],
+  [1.604, 0.054, 0.105, 0.076, 2],
+  [1.586, 0.034, 0.148, 0.078, 2],
+  [1.592, 0.042, 0.166, 0.08, 2],
+  [1.615, 0.058, 0.173, 0.09, 4],
+  [1.645, 0.082, 0.174, 0.108, 6],
+  [1.68, 0.1, 0.172, 0.126, 8],
+  [1.72, 0.108, 0.168, 0.152, 7],
+  [1.77, 0.1125, 0.164, 0.178, 6],
+  [1.82, 0.119, 0.163, 0.2, 8],
   [1.86, 0.121, 0.156, 0.2, 5],
   [1.9, 0.113, 0.139, 0.188, 4],
   [1.931, 0.095, 0.116, 0.157, 3],
@@ -72,38 +74,42 @@ export const COLUMNS: [number, number][] = [
   [9, 0.2],
 ];
 
-/** The eyes: their inner and outer corners (x, y), how high they open, how far in the socket they sit and bulge. */
+/** The eyes: their inner and outer corners (x, y), how high they open, how far in the socket they sit and bulge. Less slanted and a little more open (the user, 2027-01-01: "adoucir le regard, un peu moins froncé"). */
 export const EYE = {
-  inner: [0.036, 1.801],
-  outer: [0.088, 1.827],
-  open: 0.0115,
+  inner: [0.034, 1.8045],
+  outer: [0.085, 1.822],
+  open: 0.0122,
   in: 0.013,
   bulge: 0.007,
 };
 /** The socket round the eye: how much longer and higher than it, how deep, and how far its blue reaches. */
-export const HOLLOW = { long: 1.4, high: 2.3, deep: 0.029 };
-/** The brow ridge over each socket, in the hide: its points (x, y), its half thickness there, how far it stands out. */
+export const HOLLOW = { long: 1.32, high: 1.95, deep: 0.029 };
+/**
+ * The brow ridge over each socket, in the hide: its points (x, y), its half thickness there, how far it stands out.
+ * Fine (the user, 2027-01-01: "affiner arcades sourcils"; 0.022 thick at most before, a roll over the
+ * face), its slant softer since (the user, the same day: a little less of a frown).
+ */
 export const BROW: [number, number, number, number][] = [
-  [0.002, 1.822, 0.012, 0.012],
-  [0.03, 1.827, 0.019, 0.01],
-  [0.06, 1.843, 0.022, 0.004],
-  [0.092, 1.856, 0.018, -0.003],
-  [0.118, 1.852, 0.007, -0.006],
+  [0.002, 1.824, 0.0075, 0.007],
+  [0.03, 1.8265, 0.0118, 0.0065],
+  [0.06, 1.8375, 0.0132, 0.0045],
+  [0.089, 1.8455, 0.011, -0.0015],
+  [0.111, 1.8445, 0.003, -0.0065],
 ];
 
 /** The nose: its bridge's and its tip's heights, its half width, how far out the tip stands. */
-export const NOSE = { top: 1.835, tip: 1.777, wide: 0.021, out: 0.029 };
+export const NOSE = { top: 1.835, tip: 1.777, wide: 0.019, out: 0.029 };
 /** Its two slits: the ends (x, y) and the half width. */
 export const SLIT: [number, number, number, number, number] = [0.006, 1.768, 0.017, 1.781, 0.0036];
 
 /** The muzzle round the mouth, the cheekbones, the hollows under them, the jaw's corners: middle (x, y), reach (x, y), how far out. */
 export const BUMPS: [number, number, number, number, number][] = [
-  [0, 1.695, 0.058, 0.045, 0.026],
-  [0.117, 1.768, 0.024, 0.018, 0.015],
-  [0.096, 1.716, 0.022, 0.026, -0.018],
-  [0.112, 1.664, 0.022, 0.02, 0.003],
-  [0, 1.655, 0.05, 0.012, 0.006],
-  [0, 1.607, 0.035, 0.02, 0.02],
+  [0, 1.692, 0.05, 0.036, 0.018],
+  [0.104, 1.768, 0.022, 0.018, 0.014],
+  [0.086, 1.716, 0.02, 0.026, -0.018],
+  [0.096, 1.664, 0.02, 0.02, 0.002],
+  [0, 1.662, 0.042, 0.01, 0.004],
+  [0, 1.607, 0.029, 0.02, 0.018],
   [0.05, 1.883, 0.035, 0.02, 0.004],
 ];
 
@@ -113,29 +119,30 @@ export const BUMPS: [number, number, number, number, number][] = [
  * to (x, y), the half width, how deep.
  */
 export const FURROWS: [number, number, number, number, number, number][] = [
-  [0.026, 1.768, 0.072, 1.716, 0.0065, 0.006],
-  [0.072, 1.716, 0.076, 1.672, 0.0065, 0.005],
-  [0.07, 1.752, 0.112, 1.724, 0.006, 0.0055],
-  [0.09, 1.708, 0.118, 1.69, 0.006, 0.0045],
-  [0.05, 1.648, 0.034, 1.612, 0.006, 0.0045],
+  [0.023, 1.768, 0.062, 1.712, 0.0085, 0.0045],
+  [0.062, 1.712, 0.064, 1.672, 0.0075, 0.004],
+  [0.062, 1.752, 0.1, 1.724, 0.0075, 0.005],
+  [0.08, 1.708, 0.103, 1.69, 0.006, 0.0045],
+  [0.042, 1.648, 0.029, 1.612, 0.0055, 0.004],
   [0, 1.872, 0.06, 1.884, 0.0055, 0.0045],
 ];
 
-/** The mouth: its middle's height, half width and half height, how deep it opens, its corners' droop. */
-export const MOUTH = { y: 1.686, wide: 0.054, high: 0.0246, deep: 0.045, droop: 0.01 };
+/** The mouth: its middle's height, half width and half height, how deep it opens, its corners' droop. Fine (the user, 2027-01-01; 0.054 by 0.0246 before, gaping). */
+export const MOUTH = { y: 1.686, wide: 0.046, high: 0.0145, deep: 0.036, droop: 0.008 };
 /**
  * Its teeth: x, the root's and the tip's heights, the half width, how far behind the lips' surface the
  * root and the tip are: rooted in the gums, inside the opening (the user, 2026-12-23: the fangs
- * stuck out past the lips). The canines first.
+ * stuck out past the lips). The canines first, out by the mouth's corners and short (the user, 2027-01-01;
+ * at 0.0216 and 0.026 long before).
  */
 export const TEETH: [number, number, number, number, number, number][] = [
-  [0.0254, 1.7114, 1.6704, 0.009, 0.017, 0.012],
-  [0.0152, 1.6606, 1.6835, 0.0064, 0.02, 0.015],
-  [0.0056, 1.7147, 1.6991, 0.0057, 0.018, 0.015],
-  [0.0154, 1.7131, 1.6958, 0.0053, 0.018, 0.014],
-  [0.0389, 1.7032, 1.6876, 0.0053, 0.014, 0.01],
-  [0.0045, 1.6598, 1.6721, 0.0047, 0.022, 0.018],
-  [0.0344, 1.663, 1.677, 0.0048, 0.016, 0.012],
+  [0.0302, 1.698, 1.6795, 0.006, 0.017, 0.012],
+  [0.013, 1.6708, 1.6815, 0.0045, 0.02, 0.015],
+  [0.0048, 1.703, 1.6955, 0.0044, 0.018, 0.015],
+  [0.0131, 1.702, 1.694, 0.0041, 0.018, 0.014],
+  [0.0212, 1.7, 1.692, 0.0041, 0.014, 0.01],
+  [0.0038, 1.6705, 1.676, 0.0037, 0.022, 0.018],
+  [0.0215, 1.6715, 1.678, 0.0038, 0.016, 0.012],
 ];
 
 /**

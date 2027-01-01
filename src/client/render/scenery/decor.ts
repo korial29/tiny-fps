@@ -1,6 +1,5 @@
 import { twice } from '../../../shared/twice';
 import type { World, WorldDef } from '../../../shared/world';
-import type { RevoltDef } from '../../../shared/uprising/types';
 import { CREST_ROLES } from '../../emblem/crests';
 import type { Crests } from '../../emblem/crests';
 import { BARE } from '../scene';
@@ -17,10 +16,13 @@ const decors = new Map<WorldDef, { key: string; made: Decor }>();
 /** Those on their way: a page that asked ahead (demo/rts/mount.ts) and its game share one build. */
 const coming = new Map<WorldDef, { key: string; on: Promise<Decor> }>();
 
-/** `made` with an uprising's relays and gate (uprising/relays.ts), whatever scenery draws its city. */
-const relayed = async (def: RevoltDef, made: Decor): Promise<Decor> => {
-  const { createRelays } = await twice(() => import('../../uprising/relays'));
-  return { ...made, weak: createRelays(def) };
+/** `made` with an uprising's relays and gate, or the masts alone of a city without one (uprising/relays.ts), whatever scenery draws it. */
+const relayed = async ({ revolt, masts }: WorldDef, made: Decor): Promise<Decor> => {
+  if (!revolt && !masts) {
+    return made;
+  }
+  const { createMasts, createRelays } = await twice(() => import('../../uprising/relays'));
+  return { ...made, weak: revolt ? createRelays(revolt) : createMasts(masts!) };
 };
 
 /**
@@ -41,7 +43,7 @@ export const decor = (def: WorldDef, crests: Crests = CREST_ROLES): Decor | Prom
   // A build overtaken by another pair's still answers those who asked for it, and is not kept.
   const last = () => coming.get(def)?.on === on;
   const on: Promise<Decor> = twice(() => scenery.load(def, crests))
-    .then(made => (def.revolt ? relayed(def.revolt, made) : made))
+    .then(made => (def.revolt || def.masts ? relayed(def, made) : made))
     .then(made => {
       if (last()) {
         decors.set(def, { key, made });

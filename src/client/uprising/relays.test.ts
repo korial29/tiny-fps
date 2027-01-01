@@ -11,7 +11,8 @@ import { ROLE } from '../../shared/kit';
 import { isUprising } from '../../shared/uprising';
 import { Verts } from '../verts';
 import { SINK } from './data';
-import { createRelays } from './relays';
+import { REVOLT_ARENA } from '../../shared/revolt/arena';
+import { createMasts, createRelays } from './relays';
 
 const scene = (...open: number[]): WeakScene => ({
   spots: build(REVOLT_WORLD).weak!.map((s, k): WeakState => ({ ...s, open: open.includes(k) })),
@@ -64,5 +65,18 @@ describe('the uprising’s rules', () => {
     expect(isUprising({ mode: rules.mode!, uprising: rules.uprising })).toBe(true);
     expect(rules).toMatchObject({ map: 'revolt', ranked: true });
     expect(rules.maxPlayers).toBeGreaterThanOrEqual(11);
+  });
+});
+
+describe('the masts as scenery', () => {
+  it('draws all three standing, and nothing that breaks', () => {
+    const draws = createMasts(REVOLT_ARENA.masts!);
+    const pieces: Pieces = [];
+    const v = new Verts();
+    draws.pieces(pieces, undefined, [0, 2, 40], 1);
+    draws.glow(v, 1);
+    expect(pieces.length).toBeGreaterThan(0);
+    expect(pieces.every(q => q.m.count > 0)).toBe(true);
+    expect(v.length).toBe(0);
   });
 });

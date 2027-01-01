@@ -6,6 +6,7 @@ import type { Vec3 } from '../mesh';
 import type { Weak } from '../../shared/infiltration/types';
 import { RELAYS } from '../../shared/uprising/data';
 import type { Relay, RevoltDef } from '../../shared/uprising/types';
+import type { WorldDef } from '../../shared/world';
 import { createBurst } from '../fort/weak/burst';
 import { BURST } from '../fort/weak/data';
 import type { WeakDraw } from '../render/scene';
@@ -21,9 +22,9 @@ const steel = (out: number[], light = 1, tex: number = TEX.STEEL): Ink => ({ out
 const middle = ({ min, max }: Weak): Vec3 => [0, 1, 2].map(i => (min[i] + max[i]) / 2) as Vec3;
 
 /** The mast and its light, lit or out. */
-const mast = (out: number[], { box, mast: top }: Relay, lit: boolean) => {
+const mast = (out: number[], foot: number, top: Vec3, lit: boolean) => {
   // Upright under its light: the box stands at its foot; the map's own there is solid and not drawn (Brush.ghost).
-  rod(steel(out, 0.8), [top[0], box.min[1], top[2]], top, MAST.foot, 6, MAST.top);
+  rod(steel(out, 0.8), [top[0], foot, top[2]], top, MAST.foot, 6, MAST.top);
   const min = top.map(v => v - BULB) as Vec3;
   const max = top.map(v => v + BULB) as Vec3;
   if (lit) {
@@ -71,7 +72,7 @@ const standing = (out: number[], r: Relay) => {
       lampBox(out, a, b, RED);
     }
   }
-  mast(out, r, true);
+  mast(out, min[1], r.mast, true);
 };
 
 /** What is left of it: a torn stub, its light out. */
@@ -87,7 +88,7 @@ const broken = (out: number[], r: Relay) => {
     [max[0] - 0.08, y * 0.6 + min[1] * 0.4, z + 0.1],
     0.1,
   );
-  mast(out, r, false);
+  mast(out, min[1], r.mast, false);
 };
 
 /** The gate: a slab of metal, ribs across its two faces. */
@@ -118,6 +119,21 @@ const piece = (key: string, make: (out: number[]) => void, t: Vec3 = ORIGIN): Dr
   t,
   k: 1,
 });
+
+/** What draws `masts` alone, lit (WorldDef.masts): the city where no uprising is played. */
+export const createMasts = (masts: NonNullable<WorldDef['masts']>): WeakDraw => {
+  const all = masts.map(({ foot, top }) =>
+    piece(`mast ${top.join()}`, out => mast(out, foot, top, true)),
+  );
+  return {
+    pieces: pieces => {
+      for (const m of all) {
+        pieces.push(m);
+      }
+    },
+    glow: () => {},
+  };
+};
 
 /** What draws the relays and the gate of `def`, whose weak spots are in that order (weak/state.ts). */
 export const createRelays = (def: RevoltDef): WeakDraw => {

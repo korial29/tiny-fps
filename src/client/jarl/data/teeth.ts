@@ -14,6 +14,8 @@ export interface Jaws {
   rise: [number, number];
   /** How far inside the upper row the lower one bites. */
   bite: number;
+  /** How white they are, of ivory: all of it without. */
+  shade?: number;
   /** The teeth of a side from the middle back. */
   rows: [Tooth[], Tooth[]];
   /** The roots' swellings in the steel beyond each tooth: how far on they go, how thick, how far out of the tooth's own middle. */
@@ -48,26 +50,27 @@ export const MASK_JAWS: Jaws = {
   ],
   roots: { long: 0.024, thick: 0.0062, out: 0.0008 },
 };
-/** His own, in a mouth that snarls open: a beast's canines. */
+/** His own, in a mouth that snarls open: a beast's, pointed but for the incisors. */
 export const OWN_JAWS: Jaws = {
   arc: { z: -0.1575, wide: 0.046, deep: 0.042 },
-  meet: [0.0865, 0.0785],
+  meet: [0.0905, 0.0755],
   rise: [-0.003, 0.006],
   bite: 0.0035,
+  shade: 0.62,
   rows: [
     [
-      [0.0115, 0.0048, 0.024, 0.001, 0],
-      [0.0095, 0.0045, 0.024, 0.0015, 0],
-      [0.0125, 0.0062, 0.026, -0.0135, 1],
-      [0.0095, 0.0055, 0.022, 0.0005, 2],
-      [0.0095, 0.0055, 0.02, 0.001, 2],
+      [0.0112, 0.0048, 0.022, 0.0005, 0],
+      [0.0095, 0.0048, 0.022, -0.001, 1],
+      [0.0145, 0.0068, 0.024, -0.0195, 1],
+      [0.0105, 0.0055, 0.022, -0.004, 1],
+      [0.01, 0.0055, 0.02, -0.002, 1],
     ],
     [
-      [0.0085, 0.0045, 0.018, 0.001, 0],
-      [0.0085, 0.0045, 0.018, 0.0005, 0],
-      [0.0115, 0.0058, 0.02, -0.0105, 1],
-      [0.0095, 0.0055, 0.017, 0.001, 2],
-      [0.0095, 0.0055, 0.015, 0.0015, 2],
+      [0.0088, 0.0045, 0.018, 0.001, 0],
+      [0.0085, 0.0045, 0.018, -0.0005, 1],
+      [0.013, 0.0062, 0.02, -0.0135, 1],
+      [0.0105, 0.0055, 0.017, -0.004, 1],
+      [0.01, 0.0055, 0.015, -0.002, 1],
     ],
   ],
 };

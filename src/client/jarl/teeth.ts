@@ -35,7 +35,7 @@ const RINGS = [
 
 /**
  * A tooth from `root` to `tip`, facing `out`, `w` half its width and `d` half its thickness, `tint` from its neck's colour
- * (0) to ivory (1).
+ * (0) to ivory (1), `shade` of it.
  */
 export const tooth = (
   o: number[],
@@ -45,6 +45,7 @@ export const tooth = (
   [w, d, kind]: [number, number, number],
   lod: number,
   tint = 1,
+  shade = 1,
 ) => {
   const way = unit(sub(tip, root));
   const side = unit([-out[2], 0, out[0]]);
@@ -80,7 +81,13 @@ export const tooth = (
         k => {
           const [a, b] = at[k];
           const t = Math.min(1, DOWN[rings[a]] / 0.5);
-          vertex(o, g[a][b], m[k], mix(NECK, IVORY, t * tint), -1);
+          vertex(
+            o,
+            g[a][b],
+            m[k],
+            mix(NECK, IVORY, t * tint).map(c => c * shade),
+            -1,
+          );
         },
       );
     }
@@ -123,6 +130,7 @@ export const rows = (o: number[], m: Jaws, lod: number) => {
           [wide * (0.54 + 0.04 * luck(4)), thick, kind],
           lod,
           1 + 0.14 * (luck(5) - 0.5),
+          m.shade,
         );
         if (m.roots && lod > 2) {
           // Its root, swelling in the dark steel of the gum.

@@ -31,6 +31,12 @@ one that falls calms its quarter: its rebels stop coming back. With the third, t
 - Each relay is reached by the street and by the roofs, at least, and the roofs link the three quarters in
   a loop. The masts' red lights show over the roofs from the garrison's gate: they are the guide.
   No arrow nor text explains the level (the user's rule for the solo levels, 2026-12-29).
+- Ways up (the user, 2027-01-01: "improve the parkour side, we can't climb on some scenery or buildings"): every
+  awning holds a man and gives its roof; six fire escapes (`shared/revolt/climbs.ts`), their rail open where one
+  climbs, by a ladder and a lamp; a builders' tower under the station's broken skylight. Easy ways are a jump and a
+  grab; the fast ones are leaps from the east roofs into the scaffolding and the two wall runs along the leader's
+  tower's sides to the market's roof. `routes.ts` lists them for the bots' mesh, and its test flies each with the
+  marine, the ninja and the Hunter. The towers stay out of reach: nothing over the scaffolding's 7.2 m holds a foot.
 - Top left, in place of the frags: a red lamp a relay, out once it is broken, and the leader's gold crown, dim
   until his gate opens. Once he is out, his gold bar shows at the top and a gold mark points to him. He wears
   the champions' gold (the user, 2027-01-01, who had not understood that there was a leader), and his cloth and

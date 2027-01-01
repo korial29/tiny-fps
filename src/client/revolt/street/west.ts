@@ -38,6 +38,7 @@ import { BINS, HYDRANTS, POSTS, SIGNALS, SIGNS, SKIPS, TREES } from '../../../sh
 import { BLADES, OUTSIDE, SACKS, TIPPED_TROLLEY, TROLLEYS } from '../../../shared/revolt/solids';
 import { bin, cables, hydrant, post, skip, tree } from './furniture';
 import { camp } from './camp';
+import { escapes, leavings, tower } from './escapes';
 import { feet } from './feet';
 import { gables } from './gables';
 import { garrison, lobby } from './gate';
@@ -100,6 +101,8 @@ export function* west(
   }
   yield* statue(cast(BASIN.x, BASIN.z), faction, 'shade');
   for (const on of [near, far]) {
+    escapes(on);
+    tower(on(1, -31.4));
     station(on(0, -33));
     stalls(on(0, -33));
     // Apart, so that the leader's tower hides the hall from the south though these reach out past it.
@@ -107,6 +110,7 @@ export function* west(
     stack(on(15.7, -25));
     yield;
   }
+  leavings(near(1, -31.4));
   for (const on of [near, far]) {
     site(on(31, -3));
     yield;

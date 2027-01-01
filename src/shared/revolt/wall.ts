@@ -19,3 +19,11 @@ export const on = (
     w: [at - o1, at - o0, y0, y1, a, b],
     e: [at + o0, at + o1, y0, y1, a, b],
   })[side] as Box;
+/** The place `u` along a wall, `o` metres out of it (inside under 0): x, z. */
+export const spot = ([side, at]: Wall, u: number, o: number): [number, number] =>
+  ({
+    n: [u, at - o],
+    s: [u, at + o],
+    w: [at - o, u],
+    e: [at + o, u],
+  })[side] as [number, number];

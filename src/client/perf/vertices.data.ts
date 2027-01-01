@@ -51,7 +51,9 @@ export const SCENERY: Record<string, { all: number; detail: number }> = {
   // the Hunter's (revolt/statue/), one faction's drawn at a time.
   // 11 106 more (the user, 2027-01-01: boxes that no longer stick out): the gables where an invisible wall stood, the
   // awnings' stays, rails to their ends (client/revolt/solid.test.ts).
-  revolt: { all: 4880631, detail: 0 },
+  // 109 884 more (the user, 2027-01-01: "improve the parkour side"): six fire escapes and the tower under the skylight,
+  // whole and from afar (client/revolt/street/escapes.ts).
+  revolt: { all: 4990515, detail: 0 },
   // The caves, the conquest's first level (docs/CAVES.md; the user, 2026-12-28: "work on the rendering of the cave
   // tunnels", "details"): about half the skin of rock, half what grows and lies on it, most of that drawn within
   // 26 m of the eye only (client/caves/data.ts NEAR). The puddles' fans gone, 9 222 for the stream and its fall (caves/rock/, 2026-12-28).

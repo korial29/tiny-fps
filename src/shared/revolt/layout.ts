@@ -19,6 +19,7 @@ import {
   GARRISON,
   GROUND,
   HALL,
+  SIDE,
   HOUSES,
   MARKET_POSTS,
   MARQUEE,
@@ -32,7 +33,7 @@ import {
 import { CRANE, DECKS, HOIST, RAILS, RISERS, SITE_POSTS, SLABS, UPPER } from './site';
 import type { Box, Den, Flight, Vec3 } from './data';
 import { CARS, boxesOf } from './cars';
-import { SOLIDS } from './solids';
+import { PIERS, SOLIDS } from './solids';
 import { PROPS } from './street';
 import { TINT } from './tints';
 
@@ -84,6 +85,9 @@ export const steps = ({ x0, x1, z0, z1, from, to, dir, n, hung }: Flight): Box[]
           : [x0 + a, x0 + b, y0, y1, z0, z1];
   });
 
+/** Collided with here, drawn by the client alone. */
+const ghosts = (b: Brush): Brush => ({ ...b, ghost: true });
+
 /** A den: four walls, one pierced by its door, under a flat roof. */
 const den = ({ x0, x1, z0, z1, y, top, side, a, b }: Den): Box[] => {
   const ceil = top - T;
@@ -117,19 +121,25 @@ const den = ({ x0, x1, z0, z1, y, top, side, a, b }: Den): Box[] => {
 
 const { x, z0, z1, t, top, tower, gate, lintel } = HALL;
 const ceil = top - 0.5;
+const [X0, X1] = [-x + SIDE.t, x - SIDE.t];
 const hall: Brush[] = all(
   [
-    [-x, x, 0, ceil, z0, z0 + t],
-    [-x, -x + t, 0, ceil, z0 + t, z1 - t],
-    [x - t, x, 0, ceil, z0 + t, z1 - t],
-    [-x, -gate, 0, ceil, z1 - t, z1],
-    [gate, x, 0, ceil, z1 - t, z1],
+    [X0, X1, 0, ceil, z0, z0 + t],
+    [X0, -x + t, 0, ceil, z0 + t, z1 - t],
+    [x - t, X1, 0, ceil, z0 + t, z1 - t],
+    [X0, -gate, 0, ceil, z1 - t, z1],
+    [gate, X1, 0, ceil, z1 - t, z1],
     [-gate, gate, lintel, ceil, z1 - t, z1],
-    [-x, x, ceil, top, z0, z1],
-    [-x + 0.6, x - 0.6, top, tower, z0 + 0.6, z1 - 0.6],
+    [X0, X1, ceil, top, z0, z1],
+    [X0, X1, top, tower, z0 + 0.6, z1 - 0.6],
   ],
   SKIN.hall,
 ).map(bound);
+/** Its two sides, one piece each, and its corners' piers, which one runs along (no bound is run along): their tops are out of every reach. */
+const sides = all(
+  [[-x, X0, 0, SIDE.top, z0, z1], [X1, x, 0, SIDE.top, z0, z1], ...PIERS],
+  SKIN.hall,
+).map(b => ghosts({ ...b, slick: true }));
 
 /** The shop one runs through: its two fronts pierced, its side walls, its roof. */
 const shop = ({ x0, x1, z0, z1, t, top, ceil, sill, head, door, windows }: typeof SHOP): Box[] => {
@@ -150,9 +160,6 @@ const shop = ({ x0, x1, z0, z1, t, top, ceil, sill, head, door, windows }: typeo
     [x0, x1, ceil, top, z0, z1],
   ];
 };
-
-/** Collided with here, drawn by the client alone. */
-const ghosts = (b: Brush): Brush => ({ ...b, ghost: true });
 
 const { w1, w3, sw1, sw2, n1, n2, se1, se2, e1, e2 } = HOUSES;
 
@@ -193,6 +200,7 @@ export const BRUSHES: Brush[] = [
   ...all([...CARS.flatMap(boxesOf), ...PROPS, ...PLAZA, ...SOLIDS, ...PILLARS], SKIN.scrap).map(
     ghosts,
   ),
+  ...sides,
   ...all([...UPPER, ...RISERS, ...HOIST], SKIN.east)
     .map(bound)
     .map(ghosts),

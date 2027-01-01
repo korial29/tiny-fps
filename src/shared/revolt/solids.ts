@@ -2,11 +2,12 @@
 // drawn had none (the user, 2027-01-01: "another pass on the collision boxes, which sometimes stick out"). Each
 // follows its piece to 10 cm where a player touches it or stands on it: client/revolt/solid.test.ts measures it.
 // Boxes are data.ts's: [x0, x1, y0, y1, z0, z1].
-import { CAMP, FLIGHTS, FOOTBRIDGE, HALL, LOBBY, STATION } from './data';
+import { CAMP, FLIGHTS, FOOTBRIDGE, HALL, LOBBY, SIDE, STATION } from './data';
 import type { Box } from './data';
 import { MACHINES } from './site';
 import { on } from './wall';
 import type { Wall } from './wall';
+import { CLIMBS } from './climbs';
 
 /** The garrison's yard: its stretchers and its drums, each row apart; the rest as its plan says. */
 const camp: Box[] = [
@@ -135,8 +136,8 @@ export const AWNINGS: readonly (readonly [Wall, number, number])[] = [
   [['e', 18.5], 5.2, 8.6],
   [['w', 12], -4.3, -0.6],
 ];
-/** Their cloth: from the wall to its fall, then its fall; how far out. */
-export const CLOTH = { top: 3.39, low: 3.2, under: 2.9, hem: 2.71, bend: 0.44, out: 1.06 };
+/** Their cloth: from the wall to its fall, then its fall; how far out. Low enough to hang from a roof's edge over it (HANG_H). */
+export const CLOTH = { top: 3.15, low: 2.96, under: 2.66, hem: 2.47, bend: 0.44, out: 1.06 };
 const awnings = AWNINGS.flatMap(([w, a, b]): Box[] => [
   on(w, a + 0.05, b - 0.05, CLOTH.under, CLOTH.top, 0, CLOTH.bend),
   on(w, a + 0.05, b - 0.05, CLOTH.hem, CLOTH.low, CLOTH.bend, CLOTH.out),
@@ -221,10 +222,11 @@ const rails: Box[] = [
   ...banister(stair.x1 - 0.05, 10),
 ];
 
-/** The leader's tower: a round pier on each of its corners, and a pillar on each side of its gate. */
+/** The leader's tower: a pillar on each side of its gate, and a round pier on each of its corners. */
 const { x: X, z0: Z0, z1: Z1, gate: GAP, lintel: LINTEL } = HALL;
-const piers = [-1, 1].flatMap((s): Box[] => {
-  const on = (a: number, b: number, y: number, z0: number, z1: number): Box => [
+const side =
+  (s: number) =>
+  (a: number, b: number, y: number, z0: number, z1: number): Box => [
     Math.min(s * a, s * b),
     Math.max(s * a, s * b),
     0,
@@ -232,14 +234,13 @@ const piers = [-1, 1].flatMap((s): Box[] => {
     z0,
     z1,
   ];
-  return [
-    on(X - 0.3, X + 0.28, HALL.top, Z0 - 0.3, Z0),
-    on(X, X + 0.28, HALL.top, Z0, Z0 + 0.35),
-    on(X - 0.3, X + 0.28, HALL.top, Z1, Z1 + 0.3),
-    on(X, X + 0.28, HALL.top, Z1 - 0.55, Z1),
-    on(GAP + 0.35, GAP + 0.75, LINTEL, Z1, Z1 + 0.48),
-  ];
-});
+const pillars = [-1, 1].map(s => side(s)(GAP + 0.35, GAP + 0.75, LINTEL, Z1, Z1 + 0.48));
+export const PIERS: Box[] = [-1, 1].flatMap(s => [
+  side(s)(X - 0.3, X + 0.28, SIDE.top, Z0 - 0.3, Z0),
+  side(s)(X, X + 0.28, SIDE.top, Z0, Z0 + 0.35),
+  side(s)(X - 0.3, X + 0.28, SIDE.top, Z1, Z1 + 0.3),
+  side(s)(X, X + 0.28, SIDE.top, Z1 - 0.55, Z1),
+]);
 /** The floodlights' stands in the yard, and the net's outer pole. */
 const stands = [
   [7.9, 41.4],
@@ -256,10 +257,11 @@ export const SOLIDS: Box[] = [
   ...heaps,
   ...dummies,
   ...awnings,
+  ...CLIMBS,
   ...units,
   ...blades,
   ...rails,
   ...stands,
   [7.05, 7.35, 0, 2.3, 33.62, 34.02],
-  ...piers,
+  ...pillars,
 ];

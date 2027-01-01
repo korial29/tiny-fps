@@ -89,6 +89,15 @@ const revolt = {
     siteTop: free([24.5, 7.6, -22.5], [33, 6, -8], 85),
     yard: free([42.6, 1.6, 9], [30, 3.5, -2], 90),
     cars: free([-31.6, 2.2, -11.5], [-34, 0.5, -6], 70),
+    // The ways up (the user, 2027-01-01: "improve the parkour side"): the fire escapes of the relay's court, of the
+    // leader's lane, of the site's and of the back lane; the awnings; the tower under the skylight; the east roofs.
+    upCourt: free([-36.6, 1.6, 1.2], [-39.6, 3.6, 6], 80),
+    upLane: free([-9.9, 1.6, -20.4], [-12, 3.4, -14.6], 80),
+    upSite: free([21, 1.6, -5], [18.6, 3.6, -9.6], 80),
+    upBack: free([4.6, 1.6, 11.6], [8.2, 3.3, 13.4], 80),
+    upAvenue: free([-35.6, 1.6, 22.6], [-37.6, 3, 17], 80),
+    upStation: free([-3.4, 1.6, -34.6], [1.6, 3.2, -31], 80),
+    upRoofs: free([16.6, 6.2, 7.6], [22.5, 4.4, -2], 85),
   },
 };
 

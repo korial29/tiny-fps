@@ -9,16 +9,16 @@ import { cracks, overlaps } from '../mapcheck/geometry';
 import { mapOf } from '../maps';
 import { navOf, path } from '../nav';
 import { canStand, floorAt } from '../physics/collision';
-import { KEY } from '../types';
+import { EV, KEY } from '../types';
 import type { PlayerState } from '../types';
 import { REBELS_EACH, RELAYS } from '../uprising/data';
 import { setWeak } from '../weak';
 import { build, hidden } from '../world';
-import { ROAD_LOW } from './data';
+import { ROAD_LOW, SITE } from './data';
 import type { Vec3 } from './data';
 import { REVOLT, REVOLT_KEY } from './level';
 import { AMMO, PACKS, PLACES, SOLDIERS } from './places';
-import { HOPS, LOOP, SPURS, across, back, hop } from './routes';
+import { HOPS, LOOP, RUNS, SPURS, across, back, hop } from './routes';
 
 const w = build(REVOLT);
 const { start, relays, gate, leader, square } = PLACES;
@@ -165,6 +165,27 @@ describe('the insurgent city: the roofs', () => {
     l.map((h, i) => [`${n} ${i}`, hop(h)] as const),
   );
 
+  it('have nothing to stand on over the scaffolding’s top deck', () => {
+    const over = REVOLT.brushes.filter(({ min, max, sheer }) => {
+      const [x, z] = [(min[0] + max[0]) / 2, (min[2] + max[2]) / 2];
+      return (
+        !sheer &&
+        max[1] > SITE.second &&
+        max[1] < 12 &&
+        canStand({ x, y: max[1], z } as PlayerState, w)
+      );
+    });
+    expect(over).toEqual([]);
+  });
+
+  it.each(Object.entries(CLASSES))('let a %s run along the leader’s tower', (_, role) => {
+    for (const { from, legs } of Object.values(RUNS)) {
+      const s = at(from, role);
+      expect(fly(s, legs).ok).toBe(true);
+      expect(s.ev & EV.WALLRUN_START).toBeTruthy();
+    }
+  });
+
   it.each(Object.entries(CLASSES))(
     'let a %s over every gap, both ways, and up every step',
     (_, role) => {
@@ -301,6 +322,9 @@ describe('the insurgent city: the rebels', () => {
         [-32, 3.2, 8.85],
         [-21, 4.2, 7],
         [-21, 5.2, -3],
+        // The court's fire escapes and the roofs over them.
+        [-38.8, 3.1, 5.3],
+        [-38.8, 3.1, -3.8],
       ],
       [
         [-20, 5.4, -24],
@@ -308,6 +332,10 @@ describe('the insurgent city: the rebels', () => {
         [0, 6.2, -27],
         [8, 4.8, -30],
         [22, 5.8, -26],
+        // Off the fire escape by the tower, the awning on the station's street, under its skylight.
+        [-11.3, 2.78, -16.2],
+        [-16.9, 3.15, -28.95],
+        [1.7, 3.54, -31.4],
       ],
       [
         [26, 5.8, -15.5],
@@ -315,6 +343,12 @@ describe('the insurgent city: the rebels', () => {
         [31, 7.2, -4],
         [26, 4.4, 12],
         [24, 5.2, 18],
+        // The fire escape on the lane, the leaps into the scaffolding.
+        [19.1, 3.3, -8.2],
+        [18.2, 6, -5.6],
+        [22, 7.2, -5.6],
+        [18.2, 4.6, 4.5],
+        [22, 3.6, 2.2],
       ],
     ];
     const seen = relays.flatMap(({ spawns }, k) => {

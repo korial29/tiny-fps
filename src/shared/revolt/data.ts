@@ -300,6 +300,8 @@ export const SITE = { first: 3.6, second: 7.2 };
 
 /** The leader's hall: shut walls, the tallest tower over it, seen from everywhere, one opening to the square (its gate). */
 export const HALL = { x: 9, z0: -20, z1: -6, t: 0.8, top: 8, tower: 96, gate: 2, lintel: 3.4 };
+/** Its two sides: how thick, how high they stop a body. */
+export const SIDE = { t: 0.6, top: 14 };
 
 /** Planks over the south street: the loop's south side. */
 export const BRIDGE: Box = [-3.5, 3.5, 3.7, 4, 15.4, 17];

@@ -17,9 +17,9 @@ import { worn } from '../shops/front';
 import { plate, rods, column, rust, PINE } from './plates';
 
 const YELLOW: Rgb = [0.55, 0.34, 0.03];
-const tubing = (s: Site) => paint(s.out, [0.27, 0.28, 0.29], CHROME);
+export const tubing = (s: Site) => paint(s.out, [0.27, 0.28, 0.29], CHROME);
 /** A scaffold's standard: a tube on its plate, couplers at each ledger. */
-const standard = (s: Site, x: number, z: number, y0: number, y1: number) => {
+export const standard = (s: Site, x: number, z: number, y0: number, y1: number) => {
   const k = tubing(s);
   rod(k, [x, y0, z], [x, y1, z], 0.05, s.coarse ? 5 : 9);
   if (s.coarse) {
@@ -33,7 +33,7 @@ const standard = (s: Site, x: number, z: number, y0: number, y1: number) => {
 };
 
 /** Boards side by side on tubes, from end to end of a box the long way, their ends banded in yellow. */
-const boards = (s: Site, [x0, x1, , y, z0, z1]: Box, along: 0 | 2, seed: number) => {
+export const boards = (s: Site, [x0, x1, , y, z0, z1]: Box, along: 0 | 2, seed: number) => {
   const d = dice(seed + 90);
   const [a0, a1, b0, b1] = along ? [z0, z1, x0, x1] : [x0, x1, z0, z1];
   const n = Math.round((b1 - b0) / (s.coarse ? 0.5 : 0.25));

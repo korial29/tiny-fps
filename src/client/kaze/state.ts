@@ -1,6 +1,7 @@
 // Which runner is Kazehime, which are her shrines, and how each is seen (docs/KAZEHIME.md): what the fight tells
 // their models.
 import { ACT, PHASE } from '../../shared/boss/data';
+import { waving } from '../../shared/boss/wave';
 import { SHRINE } from '../../shared/boss/kaze/data';
 import type { BossState, Draft } from '../../shared/types';
 import type { KazePose, Posed } from './pose';
@@ -90,7 +91,14 @@ export const tellKaze = (
     }
   }
   // What she is drawn as before her acts say better (acts/deed.ts).
-  look = LOOKS[boss.phase === PHASE.EYE ? 2 : boss.act === ACT.SUMMON || shrines.size > 0 ? 0 : 1];
+  look =
+    LOOKS[
+      boss.phase === PHASE.EYE
+        ? 2
+        : waving(boss.act) || boss.act === ACT.SUMMON || shrines.size > 0
+          ? 0
+          : 1
+    ];
   const { phase, act, t: left, hp, kaze } = boss;
   fight = { phase, act, left, hp, kaze, spirit: look.spirit };
 };

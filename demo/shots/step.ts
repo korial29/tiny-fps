@@ -3,7 +3,7 @@ import type { Pieces } from '../../src/client/render/store';
 import { park } from '../../src/shared/rover/park';
 import { cutFor } from '../shots-squad';
 import { machineAt, machineTold } from '../shots-machine';
-import { raidOf } from '../shots-raid';
+import { filmAt, raidOf } from '../shots-raid';
 import { shellOf } from '../shots-shell';
 import { dreadSeen } from '../shots-dread';
 import { kazeSeen } from '../shots-kaze';
@@ -343,7 +343,7 @@ export const step = (cam: Cam & Fly) => {
       const [up, nod, lean] = shaken(world, rode!, st.dt, firstLanes(), on);
       [eye[1], pitch, roll] = [eye[1] + up, pitch + nod, lean];
     }
-    const own = cam.scene?.own && scene?.view;
+    const own = (cam.scene?.own && scene?.view) || filmAt(cam.raid, st.elapsed);
     if (own) {
       [eye, look, pitch, roll, fov] = [own.at, own.yaw, own.pitch, own.roll, 70 + own.fov];
     } else if (cam.scene?.own && scene) {

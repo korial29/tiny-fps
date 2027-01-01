@@ -140,6 +140,8 @@ export type Fly = {
     out?: number;
     cuts?: number[];
     rage?: boolean;
+    /** Seen from his cinematic's own camera (src/client/boss/intro/), played from its first tick. */
+    film?: boolean;
   };
   /**
    * Kazehime's acts (shots-goddess.ts): the page's first fighter is she, over `at` on the floor, turned `yaw`

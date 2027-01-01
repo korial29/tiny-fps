@@ -175,13 +175,31 @@ In a lazy chunk of his own (`src/client/sfx/boss/jarl-fight.ts`), loaded on the 
 ## The start and the end (2026-12-25)
 
 - **He waits for a first person in play** (`awaits()`, `src/shared/room/boss.ts`): the room stands still, clock and bots too, until
-  a person's first input, which a page sends once its scene runs; 15 s at most (`WAIT_MOST`). Then he roars. So for
+  a person's first input, which a page sends once its scene runs; 15 s at most (`WAIT_MOST`). Then the cinematic. So for
   every boss who starts in his arena, not for the Dictator on his throne.
+- **The cinematic** (`ACT.INTRO`, the user, 2027-01-01): 9 s (`INTRO`, `src/shared/boss/wave.ts`), once a match. The host owns
+  its time, as the caves' scenes (`src/shared/room/boss/intro.ts`): the room stands still, nobody moves, shoots or is hurt, the
+  clock holds, the predictor moves nobody (`filmed()`). A fresh key of any person ends it after half a second (`SKIP_AFTER`).
+  On the page (`src/client/boss/intro/`, in his chunk): black bars, no HUD, the look held and given back, a camera on the keyed
+  track of `data.ts`, a plain push till it is staged; `now()` is its time in seconds. Shots: `npm run shots -- --target jarl-intro`.
+- **Then his guards** (the user, 2027-01-01: "the boss sends his guards"). The same wave for the three capital bosses
+  (`src/shared/boss/wave.ts`, `src/shared/room/boss/guards.ts`), on the Dictator's waves' own counters:
+  - Four bots of his faction's class (Hunters; the Dreadnought's marines; Kazehime's ninjas) beside him (`GUARDS_AT` of each
+    arena), from the first tick. They hit for 0.4 of their class's damage and have 1.4 times the health of the Dictator's guards
+    (28, a ninja 22 when the first person is one).
+  - `ACT.ORDER`, 1.5 s, he sends them: they set off 0.6 s into it. The Jarl has none, the cinematic is his order: they set off
+    as it ends or is skipped. Then `ACT.WATCH`: he stands at his place, out of reach, no bot's target. Both act ids are on the
+    wire.
+  - The last one down, they leave the room and his opening act comes (ROAR, WAKE, SUMMON), then his first phase, as before.
+  - The fight's clock holds from the first tick to the opening act, 180 s at most (`HELD_MOST`), so the time limit and the star
+    for half the clock mean what they did.
+  - Bench, 6 fights, before and after: the guards take 42, 36 and 32 s (the Jarl's with the cinematic); wins 6/6 to 5/6, 6/6
+    and 6/6; mean end 295 to 353 s, 299 to 340 s, 321 to 402 s; red's downs 5.7 to 9.8, 11.2 to 12.7, 8.2 to 14.5.
 - **His death is seen** for 3 s, the clock still, before the end screen (`Boss.farewell`; the Dictator's is 0).
 
 ## Telling the player
 
-The bar shows two segments and the name "THE JARL". One line by act, as the Dictator's: "THE AXE IS
+The bar shows two segments and the name "THE JARL". Before the fight: "HE SENDS HIS GUARD · BEAT THEM". One line by act, as the Dictator's: "THE AXE IS
 OUT · STRIKE", "HE HOLDS <name> · FREE THEM", "OUT OF BREATH · STRIKE", and so on.
 
 ## Lots

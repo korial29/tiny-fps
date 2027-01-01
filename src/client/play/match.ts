@@ -33,6 +33,7 @@ import { createHud } from '../hud/create';
 import { createWatch } from './watch';
 import { ROLE } from '../../shared/kit';
 import { cavesKit } from '../caves/kit';
+import { jarlKit } from '../jarl/kit';
 import { denOf } from './den';
 import { createInput, WEAPON } from './input';
 import { createPredictor } from './predict';
@@ -459,6 +460,7 @@ export const play = (
           stage: cavesKit.createStage?.(world.caves!),
         }
       : {}),
+    intro: lookMode() === 'boss' && chief === 'jarl' ? jarlKit.createIntro?.() : undefined,
     team,
     crowd: crowdDriver(excite),
     rot,
@@ -619,6 +621,7 @@ export const play = (
       s.recast?.destroy();
       ctl.destroy();
       s.stage?.destroy();
+      s.intro?.destroy();
       audio.destroy();
       unpixel();
       rd?.destroy();

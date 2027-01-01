@@ -164,6 +164,7 @@ import { rtsSeraphSite, rtsSeraphSiteBare, rtsSeraphSiteGen } from './rts-seraph
 import shell from './shell.mjs';
 import storm from './storm.mjs';
 import jarl from './jarl.mjs';
+import jarlIntro from './jarl-intro.mjs';
 import jarlRaid from './jarl-raid.mjs';
 import seraphfall from './seraphfall.mjs';
 import tesla from './tesla.mjs';
@@ -246,6 +247,8 @@ export const TARGETS = {
   'kaze-scale': kazeScale,
   // What flies and marks the floor in his fight, in his den (src/client/boss/jarl/).
   'jarl-raid': jarlRaid,
+  // His cinematic before the fight, from its first tick (src/client/boss/intro/).
+  'jarl-intro': jarlIntro,
   'dictator-throne': dictatorThrone,
   ninja,
   marine,

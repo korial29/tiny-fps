@@ -1,5 +1,6 @@
 import type { PlayerState, Rover, Snapshot, SocketLike } from '../../shared/types';
 import type { crowdDriver } from '../boss/crowd';
+import type { Intro } from '../boss/intro/intro';
 import type { build } from '../../shared/world';
 import type { createRot } from '../survival/rot';
 import type { createAudio } from '../sfx/audio';
@@ -68,6 +69,8 @@ export interface Match extends NetState {
   /** The caves' call to the ship, looked at each frame (caves/call.ts), and their scenes (caves/scene.ts); absent on every other map. */
   radioed?: (t: number, down: boolean) => void;
   stage?: Stage;
+  /** The Jarl's cinematic (boss/intro/); in his fight alone. */
+  intro?: Intro;
   /** A player's team, from the roster. */
   team: (id: number) => number | undefined;
   /** The palace crowd's driver (boss/crowd.ts): its excitement and wave, each frame drawn there. */

@@ -88,7 +88,10 @@ export const createHorde = (world: World) => {
         const role = r.look?.role;
         const hunter = role === ROLE.HUNTER;
         const at = hunter ? arms.hunterAt[JOINT.HEAD] : s.pos[JOINT.HEAD];
-        heads.set(p.id, [[...at], s.rot[JOINT.HEAD], fitOf(role, !!world.def.helmets)]);
+        // None yet when the first Hunter drawn is the Jarl, whose bones are his own (jarl/draw.ts).
+        if (at) {
+          heads.set(p.id, [[...at], s.rot[JOINT.HEAD], fitOf(role, !!world.def.helmets)]);
+        }
       }
       if (kindOf(p.id) === KIND.ZOMBIE ? !p.down : p.down && r.empty) {
         // Its crawler seated on its head, holding it as it held the man's face: on the body it

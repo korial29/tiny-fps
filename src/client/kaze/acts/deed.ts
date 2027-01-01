@@ -8,6 +8,7 @@ import { EXEC } from '../../../shared/constants/health';
 import type { PlayerState } from '../../../shared/types';
 import { chase, kick, mixed, plus, springs } from '../../boss/channels';
 import { starts, ticks } from '../../boss/clock';
+import { gaze, gazeOn } from '../../boss/gaze';
 import { drift } from '../../dictator/acts/life';
 import { sway } from '../../gait/spring';
 import type { Vec3 } from '../../mesh';
@@ -37,13 +38,14 @@ const THROWS: ReadonlySet<number> = new Set([ACT.FIGHT, ACT.CRESCENTS, ACT.FEATH
 const fresh = (p: PlayerState, stand: Stance, eye: boolean): Goddess => ({
   m: {
     ...{ t: 9, left: Infinity, early: 0, began: 0, T: 0, after: ACT.FIGHT, eye, sealed: true },
-    ...{ down: 0, stand, toward: 0, e: 0 },
+    ...{ down: 0, stand, toward: 0, e: 0, look: gaze().at },
   },
   ...{ scene: ACT.FIGHT, s: springs(KEYS, stand), at: [p.x, p.y, p.z], v: [0, 0, 0, 0, 0, 0] },
   ...{ yaw: p.yaw, floor: -Infinity, down: 0, wind: [0, 0, 0, 0], hoop: hoop(), cloth: cloth() },
   hung: { at: [0, 0, 0], rot: [0, 0, 0, 1], upon: true, ring: [0, 0, 0] },
   ...{ live: 1, hits: 0, since: 9, torn: eye, pose: { rot: [] }, deg: [] },
   look: { spirit: false, torn: eye, dead: false },
+  gaze: gaze(),
 });
 
 /** She has gone round: the same way again, counted from nought. */
@@ -188,12 +190,13 @@ const stage = (g: Goddess, p: PlayerState, told: Told, dt: number, first: boolea
   }
 };
 
-/** Her fight `dt` seconds on, as `p` and the last word on her say; `doom`: the execution's ticks. */
+/** Her fight `dt` seconds on, as `p` and the last word on her say; `doom`: the execution's ticks; `crowd`: everyone drawn, the fight she watches. */
 export const goddessOn = (
   was: Goddess | undefined,
   p: PlayerState,
   dt: number,
   doom?: number,
+  crowd?: readonly PlayerState[],
 ): Goddess => {
   const told: Told = toldOf() ?? { act: ACT.FIGHT, left: 0, phase: PHASE.SUMMONING };
   const eye = told.phase === PHASE.EYE;
@@ -204,6 +207,10 @@ export const goddessOn = (
   stage(g, p, told, dt, !was);
   const { scene } = g;
 
+  if (scene === ACT.WATCH) {
+    gazeOn(g.gaze, m.T, p, dt, crowd);
+    m.look = g.gaze.at;
+  }
   const o = sceneOf(scene)(m);
   EXEC.CUTS.forEach((at, i) => {
     if (scene === EXECUTION && e < at && m.e >= at) {

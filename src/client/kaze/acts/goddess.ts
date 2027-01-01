@@ -1,4 +1,5 @@
 // What Kazehime keeps from a frame to the next in her fight (deed.ts moves it on).
+import type { Gaze } from '../../boss/gaze';
 import type { Springs } from '../../boss/channels';
 import type { Vec3 } from '../../mesh';
 import type { KazePose } from '../pose';
@@ -41,4 +42,6 @@ export interface Goddess {
   /** Each joint's degrees, for the report. */
   deg: Degrees;
   look: KazeLook;
+  /** Whom she follows as her guards fight (boss/gaze.ts). */
+  gaze: Gaze;
 }

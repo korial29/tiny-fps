@@ -28,6 +28,10 @@ export interface Moment extends Clock {
   /** The execution's ticks, and whether by the fists. */
   e: number;
   fist: boolean;
+  /** Seconds into his order, below 0 before it, and into his watch (command.ts); whom he follows then: his head's, his neck's, his trunk's turn to them (boss/gaze.ts). */
+  order: number;
+  watch: number;
+  look: readonly (readonly [left: number, up: number])[];
 }
 export type Scene = (m: Moment) => Stance;
 

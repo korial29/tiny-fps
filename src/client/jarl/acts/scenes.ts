@@ -2,6 +2,7 @@
 // a scene in the file of its phase and its line here.
 import { ACT } from '../../../shared/boss/data';
 import { broken, dead, executed, kneel, rise } from './beaten';
+import { intro, order, watch } from './command';
 import { ready, roar, spent } from './fight';
 import {
   bare,
@@ -25,6 +26,9 @@ export const SCENES: Partial<Record<number, Scene>> = {
   [ACT.FIGHT]: ready,
   [ACT.REST]: rest,
   [ACT.ROAR]: roar,
+  [ACT.INTRO]: intro,
+  [ACT.ORDER]: order,
+  [ACT.WATCH]: watch,
   [ACT.KNEEL]: kneel,
   [ACT.BROKEN]: broken,
   [ACT.RISE]: rise,

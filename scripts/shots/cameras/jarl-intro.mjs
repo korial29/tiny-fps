@@ -43,6 +43,12 @@ export default {
     // For GIFs (--frames, --warmup 1).
     film: { ...own, raid: { him: HIM, yaw: 180, acts, film: true } },
     filmfront: { ...front, raid: { him: HIM, yaw: 180, acts } },
+    // His watch, 40 s of it and more: from where red fights, and close.
+    watch: { ...front, raid: { him: HIM, yaw: 180, acts: [[0, 50, 60]] } },
+    watchnear: {
+      ...{ eye: [63.4, 2.9, 31.6], at: [61, 2.5, 26.5], fov: 58 },
+      raid: { him: HIM, yaw: 180, acts: [[0, 50, 60]] },
+    },
     filmside: { ...side, raid: { him: HIM, yaw: 180, acts } },
   },
 };

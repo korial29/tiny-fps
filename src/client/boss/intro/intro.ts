@@ -9,7 +9,8 @@ import { createHold } from '../../caves/cast/hold';
 import { through } from '../../caves/cast/track';
 import type { View } from '../../caves/cast/types';
 import type { Frame } from '../../play/state';
-import { CAMERA } from './data';
+import { drift } from '../../dictator/acts/life';
+import { HELD, SHOTS } from './data';
 
 /** What it changes of the frame before it is drawn. */
 export type Seen = Pick<Frame, 'dt' | 'pov' | 'view' | 'pitch' | 'lens' | 'k' | 'third' | 'spy'>;
@@ -30,7 +31,9 @@ const [FOLLOW, OFF] = [4, 0.3];
 
 /** Where it is seen from, `t` seconds into it. */
 export const viewAt = (t: number): View => {
-  const [x, y, z, tx, ty, tz, fov] = through(CAMERA, t);
+  const shot = SHOTS[Math.max(0, SHOTS.filter(keys => keys[0][0] <= t).length - 1)];
+  const [ex, ey, ez, tx, ty, tz, fov] = through(shot, t);
+  const [x, y, z] = [ex, ey, ez].map((v, i) => v + HELD.by * drift(t, 520 + i, HELD.hz));
   const [dx, dy, dz] = [tx - x, ty - y, tz - z];
   const pitch = Math.atan2(dy, Math.hypot(dx, dz));
   return { at: [x, y, z], yaw: Math.atan2(-dx, -dz), pitch, roll: 0, fov };
@@ -57,7 +60,8 @@ export const createIntro = (): Intro => {
       const { at: pov, yaw, pitch, roll, fov } = viewAt(t);
       // Seen from outside, himself too, where he stands.
       Object.assign(fr, { pov, view: yaw, pitch, third: true, k: 1, spy: undefined });
-      fr.lens = { ...fr.lens, roll, fov };
+      // No coloured line round a foe: a cinematic's picture.
+      fr.lens = { ...fr.lens, roll, fov, plain: true };
       return true;
     },
     now: () => t,

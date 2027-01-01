@@ -439,7 +439,7 @@ export const step = (cam: Cam & Fly) => {
       ...(scene?.self ? [scene.self] : []),
     ],
     colors,
-    { fov: fov - 70, roll, lines: 0, hand } as never,
+    { fov: fov - 70, roll, lines: 0, hand, plain: !!cam.raid?.film } as never,
     cfg.zap || cfg.glory || burst || scene || bolts
       ? [...(scene?.lights ?? []), ...st.tracer.lights()]
       : [...specialLit(cam)],

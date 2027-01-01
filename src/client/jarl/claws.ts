@@ -10,6 +10,7 @@ import { tube } from '../shape/sweep';
 import { BLADES, CURLS, GAUNTLET } from './data/claws';
 import { BRONZE, DARK, EDGE, HIDE, IRON, METAL } from './data/paint';
 import { HAND } from './data/rest';
+import { scratch } from '../verts';
 import type { Tailor } from './skin';
 import { cellsOf, worn } from './wrap';
 import { downAt, section } from './edges';
@@ -37,12 +38,16 @@ const pair = (curls: number[], only?: number) => (t: Tailor, lod: number) => {
       return;
     }
     const s = i ? -1 : 1;
-    const o: number[] = [];
     const tint = HIDE;
-    hand(
-      o, [0, 0, 0], [0, -1, 0], [s, 0, 0], [0, 0, -1], curl, tint,
-      0, 0, undefined, tint, 0, lod < 3, false, 'short',
-    ); // prettier-ignore
+    // Into a Verts, never a plain array: hand() carries the own hands every frame, and one array through
+    // it slowed that loop for the whole fight (V8), some 5 ms a frame (2027-01-01, docs/PERFORMANCE.md rule 10).
+    const o = scratch(v => {
+      hand(
+        v, [0, 0, 0], [0, -1, 0], [s, 0, 0], [0, 0, -1], curl, tint,
+        0, 0, undefined, tint, 0, lod < 3, false, 'short',
+      ); // prettier-ignore
+      return v.slice(0, v.length);
+    });
     for (let k = 0; k < o.length; k += STRIDE) {
       for (let c = 0; c < 3; c++) {
         o[k + c] *= HAND;

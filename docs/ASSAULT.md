@@ -461,8 +461,9 @@ relief, `parapet.ts` walls them.
 - **Drawn** by `src/client/beachhead/trench/` (tuned numbers in its `data.ts`), modern, no stacked sandbags:
   turned earth over the banks and the floors on a 0.5 m lattice cut at the floors' edge (`spoil.ts`), clods,
   mud on the floors (`mud.ts`: trodden ruts and lumps, puddles that deepen from the mud's tone, boots' prints, a
-  skirt splashed up the walls' feet; the storm's wet sheen is the sand's own, `SAND`),
-  revetments that change every few metres (`revet.ts`: boards, corrugated sheets, cloth under mesh, gabion
+  skirt splashed up the walls' feet). Its texture is its own (`soil-texture.ts`, `glsl.ts`, numbers in `MUD_TEX`): its share rides
+  under the sand's layer (`MUD_BAND`), so it runs out into the sand; water fills the texture's height where the tone is soaked,
+  and the storm mirrors its sky and rings its drops there; revetments that change every few metres (`revet.ts`, textures in `panel-texture.ts`, on layers nothing else here draws, `WEAR`: boards, corrugated sheets, cloth under mesh, gabion
   cells), duckboards half sunk in the mud and timber fire steps (`boards.ts`).
 - **The rounds' equipment** is scenery: nobody uses or picks up any of it. Its large pieces are `GEAR` in
   `src/shared/beachhead/gear.ts`, solid where they are drawn (`solid.test.ts`), and leave a way 2 m wide

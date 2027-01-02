@@ -591,6 +591,18 @@ the roles once a tick (`landSquad()`):
   half as unsteady again (`GUN_SHAKE` 0.045 for 0.03), and the defenders on foot keep 60 % of the shots
   that would hit (`DEFEND_HITS`), their aim wandering half as much again (`DEFEND_SHAKE`).
 
+  **No bot left standing** (2027-01-02): on the landing's bench some attackers stood for good at the north
+  casemate, xenos that had run up the wall by its door and held still under the lintel (36 bot-seconds a
+  round): held so for `LET_GO` ticks one lets go (`landing()`). A defender sent to a nest's gun leaves it
+  once its bunker has fallen, and the passage behind a door counts as outside (`BACK`): a holder went round
+  in it.
+
+  **The wider, deeper trenches** (2027-01-02), 96 simulated rounds each: the summit is taken 56 times before them,
+  67 with them and the cliffs' new rocks; the first bunker falls at 191 s and 157 s (medians). On the old map
+  attackers stood jammed up there; freed by hand, they took it in 10 rounds of 16 for 2. A rally point moved into
+  the summit's sight, the rear's seats nearer, and the defender on foot kept up on the ground or by the door
+  changed nothing beyond the noise. The 48 % of 2026-12-23 is from before the easing above.
+
 ## Pull requests, in order
 
 1. Rules: the `assault` mode (phases, bunker and summit zones, rounds, swapped sides) on the host.

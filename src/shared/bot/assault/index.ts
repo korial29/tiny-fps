@@ -24,6 +24,7 @@ import { flat, toward, turn } from '../geometry';
 import type { Role, Seen, Squad } from '../types';
 import {
   ALARM_R,
+  BACK,
   COVER_GRID,
   COVER_LANE,
   COVER_MAX,
@@ -288,6 +289,7 @@ export const insideOf = (w: World, def: AssaultDef, v: Vec3): number =>
     return (
       Math.abs(v[1] - g[1]) <= DOOR_Y &&
       alongOf(b, v) >= FRONT &&
+      alongOf(b, v) <= BACK &&
       flat(v[0], v[2], g[0], g[2]) <= INSIDE_R &&
       flat(v[0], v[2], b.door[0], b.door[2]) >= DOOR_OUT &&
       !hidden(w, [v[0], v[1] + WAIST, v[2]], [g[0], g[1] + WAIST, g[2]])

@@ -312,7 +312,7 @@ const sheets = (o: Steps, p: Panel) => {
     // One of the texture's two sheets, one way round or the other, never the same as the last.
     const which = (p.s + i + +(h(1) < 0.3)) % 2;
     const back = h(2) < 0.5;
-    const light = 0.82 + 0.3 * h(3);
+    const light = 0.74 + 0.28 * h(3);
     const U = (j: number) => Math.min(i * w - 0.03 + ((w + 0.06) * j) / m, p.l);
     const at = (j: number, r: number): Vert => {
       const u = Math.max(U(j), 0);
@@ -366,12 +366,12 @@ const cloth = (o: Steps, p: Panel) => {
   for (let i = 0; i < n; i++) {
     const h = (k: number) => hash(p.s * 17 + i, k, 383);
     const out = (a: number, b: number) =>
-      0.005 +
+      0.008 +
       belly *
         (0.7 + 0.6 * h(0)) *
         Math.sin(Math.PI * a) ** 0.7 *
         Math.sin(Math.PI * Math.min(1.25 * b + 0.05, 1)) ** 0.6 +
-      sag * Math.sin(Math.PI * a) * Math.sin(7 * b + 5 * a * (h(2) - 0.5) + 6 * h(3));
+      sag * Math.sin(Math.PI * a) * (1 + Math.sin(7 * b + 5 * a * (h(2) - 0.5) + 6 * h(3)));
     const at = (a: number, b: number) => {
       const u = (i + a) * w;
       return on(p, u, -0.1 + (top(u) + 0.1) * b, out(a, b));
@@ -383,7 +383,7 @@ const cloth = (o: Steps, p: Panel) => {
       const l = Math.hypot(1, du, dv);
       const nn: Vec3 = [(p.n[0] - p.t[0] * du) / l, -dv / l, (p.n[2] - p.t[2] * du) / l];
       // Two tiles of the texture up the wall, the lower its muddy one; from its own place along it, one way round or the other.
-      const k = (0.72 + 0.28 * Math.min(1.6 * y, 1)) * (0.84 + 0.3 * h(1));
+      const k = (0.72 + 0.28 * Math.min(1.6 * y, 1)) * (0.74 + 0.26 * h(1));
       const along = (h(4) < 0.5 ? -1 : 1) * ((x * w) / WEAR.tile) + 2 * h(5) + 1;
       return [at(x, y), nn, [2 * along, 4 * y, k]];
     };
@@ -493,7 +493,7 @@ const cells = (o: Steps, ps: Panel[]) => {
         const u = (v[k] - p.a[0]) * p.t[0] + (v[k + 2] - p.a[1]) * p.t[2];
         const at = 2 * hash(p.s, v[k + 1] > foot + course ? 1 : 0, 387);
         const to = [(2 * u) / WEAR.tile + at, (2 * (v[k + 1] - foot)) / WEAR.tile, WEAR.cloth];
-        v.splice(k + 6, 4, ...to, ((1.9 * r) / GABION.cloth[0]) * 0.55);
+        v.splice(k + 6, 4, ...to, (0.92 * r) / GABION.cloth[0]);
       } else if (is(GABION.earth)) {
         v[k + 8] = mudLayer(1);
       }

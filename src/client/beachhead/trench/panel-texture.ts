@@ -12,13 +12,13 @@ import { WEAR } from './data';
 
 type Rgb = [number, number, number];
 const [TAN, STAIN, PALE, HOLE, MUDDY, ZINC, DULL, RUST, CRUST]: Rgb[] = [
-  [176, 160, 132],
-  [108, 92, 70],
-  [206, 194, 168],
+  [170, 149, 115],
+  [104, 86, 62],
+  [192, 175, 142],
   [44, 36, 28],
   [82, 64, 48],
-  [176, 181, 181],
-  [122, 128, 130],
+  [154, 161, 163],
+  [108, 116, 120],
   [146, 86, 50],
   [88, 52, 36],
 ];
@@ -45,8 +45,8 @@ const woven = (u: number, v: number, muddy: boolean): [Rgb, number] => {
   const fold = clamp(1 - crease * 11);
   let c = mix(TAN, STAIN, clamp(1.9 * (broad - 0.45) + 0.55 * rain + 0.4 * clamp(blot - 0.62) * 3));
   c = mix(c, PALE, clamp(0.9 * clamp(0.42 - broad) * 3 + 0.3 * fold));
-  let k = 0.8 + 0.2 * tape + 0.17 * over - 0.13 * edge;
-  let h = 0.3 + 0.16 * over + 0.1 * tape + 0.2 * fold;
+  let k = 0.84 + 0.18 * tape + 0.08 * over - 0.06 * edge;
+  let h = 0.3 + 0.03 * over + 0.03 * tape + 0.14 * fold;
   // A seam where two widths overlap, stitched beside it.
   if (x === 66) {
     k *= 0.55;
@@ -111,9 +111,9 @@ const galvanised = (u: number, v: number): [Rgb, number] => {
     mix(RUST, CRUST, clamp(1.6 * fine - 0.3)),
     clamp(1.25 * rust - 0.08 + 0.3 * (fine - 0.5) * clamp(rust * 4)),
   );
-  const climb = 0.04 + 0.2 * fbm(u * 10, 0.5, 583, 3, 10);
+  const climb = 0.05 + 0.34 * fbm(u * 10, 0.5, 583, 3, 10);
   const spot = noise(u * 40, v * 40, 585, 40) > 0.6 + 1.1 * v ? 0.7 : 0;
-  const mud = Math.max(clamp((climb - v) * 14), spot);
+  const mud = Math.max(clamp((climb - v) * 9), spot);
   c = mix(c, MUDDY, 0.88 * mud);
   const k = (0.92 + 0.14 * fine) * (1 - 0.15 * clamp(v < 0.3 ? 1 - v / 0.3 : 0));
   return [

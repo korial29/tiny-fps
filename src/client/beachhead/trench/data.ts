@@ -116,7 +116,7 @@ export const REVET = {
   /** How far out and over the lip a revetment turned away from the sun casts from. */
   proud: [0.03, 0.04],
   /** The rough walls' light, for the gaps, folds and posts they go without; their cloth's and sheets' too. */
-  rough: { wood: 0.62, rest: 0.8 },
+  rough: { wood: 0.62, rest: 0.7 },
 };
 /** The revetments' own layers of the landing's textures, which nothing else here draws (panel-texture.ts): the cloth, the cloth at a wall's foot, the sheets; the cloth's tile is `tile` m wide. */
 export const WEAR = { cloth: TEX.WALL, foot: TEX.HIDE, sheet: TEX.HULL, tile: 1.25 };

@@ -5,6 +5,7 @@ import { ORBIT } from '../../shared/constants/core';
 import { TEX } from '../../shared/types';
 import { PANE } from '../mesh';
 import { CRATER_MIN } from './data';
+import { MARK_GLSL } from './mark';
 import { MOON_R } from '../render/constants';
 import { PIXEL_GROUND } from '../render/shader/pieces';
 
@@ -48,11 +49,14 @@ o.xyz+=v/max(d,1e-3)*cp(d);o.w*=ca(d);
 if(h.z>.95)o.w*=1.+.3*exp(-1.2*max(d-1.,0.))*hs(floor(vec3(v*4.))).x;}
 return o;}
 bool gh(vec3 d,out vec3 p){vec3 o=vec3(0,1.+Ob.x,0);float b=dot(o,d),q=b*b-dot(o,o)+1.;p=normalize(o+d*(-b-sqrt(max(q,0.))));return q>0.&&b<0.;}
+#endif
+${MARK_GLSL}#ifdef MOON
 vec3 mg(vec3 d,float px,out bool t){vec3 p;t=gh(d,p);if(!t)return vec3(0);
 vec3 a=p+vec3(E.x,0,E.z)/${MOON_R}.;float T=length(p-vec3(0,1.+Ob.x,0)),fp=px*T,ma=smoothstep(.42,.6,n3(a*3.)+.5*n3(a*9.)-.25);
 vec3 z=mat3(.8,.36,-.48,-.6,.48,-.64,0.,.8,.6)*a*4e3;float al=mix(1.9,.9,ma)*(.8+.4*n3(a*60.))*(.85+.3*n3(z+.35*sin(z.yzx*1.7)));vec3 g=vec3(0),G=g;
 for(int i=0;i<8;i++){float s=12.*exp(1.22*float(i));if(s*fp>.4)break;if(s*T<.05)continue;vec4 c=cr(a,s);float w=1.-smoothstep(.15,.4,s*fp);g+=c.xyz*w*(.3+.14*float(i));al*=mix(1.,c.w,w);}
 float m=T*${MOON_R}.;vec2 q=(E+d*m).xz;if(m<2740.&&(Ob.y>0.||length((q-Cb.xy)*Cb.zw)>1.)){vec3 c=cs(q,m);G=vec3(c.x,0,c.y);al*=c.z;}
+if(Ob.y>0.)al*=MARK(q,fp*${MOON_R}.);
 vec3 n=normalize(p-(g-p*dot(g,p))-G);
 return textureLod(S,vec3(.5,.5,${TEX.STONE}.),12.).rgb*al*(e(X*max(dot(n,O),0.))+.04)*smoothstep(-.05,.1,dot(p,O));}
 vec3 sk(vec3 d,float px){vec3 c=vec3(0);

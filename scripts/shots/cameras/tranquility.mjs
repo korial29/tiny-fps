@@ -83,9 +83,16 @@ export default {
         free([80, y, 420], [80, 0, 200]),
       ]),
     ),
+    // From 900 m, clear of the station, straight down: the base's speck in the middle.
+    climb_speck: free([300, 900, 142], [300, 0, 140], 40),
     climb: {
       ...free([80, 250, 420], [80, 0, 200]),
       move: { eye: [80, 650, 420], at: [80, 400, 200] },
+    },
+    // And back down.
+    descent: {
+      ...free([80, 650, 420], [80, 400, 200]),
+      move: { eye: [80, 250, 420], at: [80, 0, 200] },
     },
     // The open field between the bases (z 150..200, boulders, the ramps and a rover), on the middle line.
     field: free([80, 1.7, 175], [80, 3, 140]),

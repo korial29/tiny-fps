@@ -1,6 +1,7 @@
 // What Tranquility brings to the scene's shaders (render/scenery/types.ts SceneryShader), with its
 // chunk (tranquility.ts, Decor.shader): its define, its globe, footprints and stars, and its GLSL
 // at each place of frag.ts (glsl.ts).
+import { marked } from './mark';
 import { regolith } from './regolith';
 import type { SceneryShader, ShaderDef } from '../render/scenery/types';
 import {
@@ -20,7 +21,7 @@ const moonly = (def: ShaderDef) =>
   def.scenery === 'moon' || def.seam !== undefined || (!!def.relief && def.scenery !== 'beach');
 
 export const MOON_SHADER: SceneryShader = {
-  defines: def => (moonly(def) ? '#define MOON\n' : ''),
+  defines: def => (moonly(def) ? `#define MOON\n${marked(def)}` : ''),
   orb: moonly,
   prints: def => !!def.relief && def.scenery === 'moon',
   stars: def => def.scenery === 'moon',

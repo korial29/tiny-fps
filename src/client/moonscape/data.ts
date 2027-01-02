@@ -120,3 +120,21 @@ export const REGOLITH = {
   fade: [8, 35],
   swell: [0.3, 0.34],
 } as const;
+
+// --- mark.ts ---
+
+/**
+ * What is left of the base on the globe once the crater has faded into it (the user, 2027-01-02: a vague
+ * shape of it on the orbit's image): how much lighter or darker than the ground its domes, its pads, its
+ * rille and rift and the crater's wall are, and how soft (metres). A shape is `least` pixels wide at
+ * least, and dims as it stays so while the globe recedes: from high orbit a faint pale speck, its domes `speck` of their tone.
+ */
+export const MARK = {
+  dome: 0.55,
+  pad: -0.16,
+  line: -0.2,
+  wall: 0.22,
+  soft: 7,
+  least: 2.5,
+  speck: 0.6,
+} as const;

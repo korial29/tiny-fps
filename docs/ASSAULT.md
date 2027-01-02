@@ -468,6 +468,15 @@ relief, `parapet.ts` walls them.
   under the sand's layer (`MUD_BAND`), so it runs out into the sand; water fills the texture's height where the tone is soaked,
   and the storm mirrors its sky and rings its drops there; revetments that change every few metres (`revet.ts`, textures in `panel-texture.ts`, on layers nothing else here draws, `WEAR`: boards, corrugated sheets, cloth under mesh, gabion
   cells), duckboards half sunk in the mud and timber fire steps (`boards.ts`).
+- **The hill's ground** (the user, 2027-01-02: "review the textures outside too: hill, grass and mud";
+  `src/client/beachhead/hill/`). One function, `ground()`, says what the ground is at (x, z): dug earth round the
+  trenches and in patches, grass (`turfAt()`), the dune's sand between. The relief, the spoil banks, the ramps' mouths
+  and the sand over the bunkers' roofs all take it, so they meet with no line. The earth's share rides under the sand's layer
+  up to `ROUGH.share` of the mud's band (the whole band is the trenches' trodden mud), the grass's over it; `trench/glsl.ts`
+  paints them from two layers of their own (`ROUGH`, `TURF_TEX`) and breaks their edges by the textures' height. Three
+  texture reads at most, in place of the sand's grain and the cove's noises (`landfall/turf.ts`, which the other maps keep).
+  The relief is a bump of the painted height: `MUD_TEX.high` 0.16 (0.1 read soft), times `ROUGH.high` on the earth. Tufts
+  stand 15 cm at most (`TUFT`). Cameras: `turfedge`, `turfnear`.
 - **The rounds' equipment** is scenery: nobody uses or picks up any of it. Its large pieces are `GEAR` in
   `src/shared/beachhead/gear.ts`, solid where they are drawn (`solid.test.ts`), and leave a way 2 m wide
   between any two mouths of a round (`trenches.test.ts`). `trench/gear/` draws them and the small pieces on

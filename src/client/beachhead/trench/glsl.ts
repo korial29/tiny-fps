@@ -25,7 +25,7 @@ const DOWN = [
 ].map(m => `mat2(${list(m)})`);
 
 /** Where the hill's own ground is, up to the headlands: the sand's grain is the beach's alone, and the far shore's. */
-export const HILL = `P.x>${glf(EARTHEN.from)}&&abs(P.z-${glf(FRAME.wide / 2)})<${glf(FRAME.wide / 2 + EARTHEN.beside)}`;
+export const HILL = `P.x>${glf(EARTHEN.grit)}&&abs(P.z-${glf(FRAME.wide / 2)})<${glf(FRAME.wide / 2 + EARTHEN.beside)}`;
 
 export const MUD_GLSL = `float mk=bs?clamp((${glf(SAND)}-L)*${glf(1 / MUD_BAND)},0.,1.):0.,mq=0.,gm=0.;
 if(mk>.01||bs&&(L>${glf(SAND + 0.01 * TURF_BAND)}||${HILL})){if(mk>.98)mk=1.;float er=smoothstep(.97,.83,mk),tg=clamp((L-(${glf(SAND)}))*${glf(1 / TURF_BAND)},0.,1.);

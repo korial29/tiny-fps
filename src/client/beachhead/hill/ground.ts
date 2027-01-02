@@ -56,7 +56,7 @@ export const ground = (
 /** Lays it on the sand's vertices `v` (landfall/shore.ts), in place, past EARTHEN.from: the beach under the cliffs keeps its own. */
 export const overHill = (v: number[]): number[] => {
   for (let i = 0; i < v.length; i += STRIDE) {
-    if (v[i] > E.from) {
+    if (v[i] > E.from && Math.abs(v[i + 8] - SAND) < 0.005) {
       const p = ground(v[i], v[i + 2], [v[i + 6], v[i + 7], v[i + 9]], v[i + 4]);
       p.forEach((c, k) => (v[i + 6 + k] = c));
     }

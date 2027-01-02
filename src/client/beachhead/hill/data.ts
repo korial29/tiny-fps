@@ -15,6 +15,8 @@ export const EARTHEN = {
   patch: 7,
   cut: 0.56,
   from: 103,
+  /** The bare sand's own grit starts at this x, in the cliffs' rock: over the bunkers' lips too. */
+  grit: 99,
   over: 5,
   /** Metres past the sides of the hill, under the headlands, where its ground ends. */
   beside: 7,
@@ -36,7 +38,7 @@ export const ROUGH = {
   tile: 1.9,
   long: 0.85,
   share: 0.8,
-  high: 1.5,
+  high: 1.2,
   wet: [0.54, 0.52, 0.5],
   under: [0.57, 0.53, 0.44],
   grit: 0.45,
@@ -49,7 +51,7 @@ export const ROUGH = {
 export const TURF_TEX = {
   layer: TEX.GLASS,
   tile: 1.45,
-  high: 0.05,
+  high: 0.028,
   dry: [0.95, 0.82, 0.62],
   lush: [0.62, 0.72, 0.58],
   soil: [0.2, 0.14, 0.088],

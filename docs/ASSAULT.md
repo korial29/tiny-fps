@@ -317,13 +317,16 @@ and `KNOCKS`, two of the hull struck. The chunk banks them; the first barge's ef
 ## The leader's words (the user, 2026-12-31)
 
 On the round's first barge the own class's leader speaks: the Terran for the marine, the Krigare for the Hunter, the Hyōkō
-for the ninja, nobody for a xeno. `scripts/leaders.py` reads the words in the briefings' own voices, whole band, firm and raised to
+for the ninja, nobody for a xeno. `scripts/leaders.py` reads the Krigare's and the Hyōkō's words in the briefings' own voices, whole band, firm and raised to
 carry (the user, 2026-12-31: a first shout, thinned and pressed, "sounds filtered as in a radio message"; of three clean takes he
 chose the firm one). `scripts/drive.py` gives Kokoro's own decoder the higher pitch and the held vowels; no low cut, no press
-after it. It writes one sprite a faction and `voice/leader/words.ts` (length and phrase times). `play/leader.ts` fetches
+after it. The marine's leader no longer has the mentor's timbre (the user, 2027-01-01: "artificial acting, the timbre to change, too loud
+against the war"): his words are a recording the user supplied, 2027-01-02, not read by Kokoro, which `leaders.py --given <recording>`
+cuts, levels by a gain alone, encodes and times; it stays out of the repo. `leaders.py` writes one sprite a faction and `voice/leader/words.ts` (length and phrase times). `play/leader.ts` fetches
 the own faction's on this map as soon as the roster tells the class. `chief.ts` has `say(at, eye)`.
 
-While his words are heard the rest makes way, `under` dB lower (-8, `chief.ts`): the bursts and knocks as they are played, the storm
+While his words are heard the rest makes way, `under` dB lower (`MIX` in `chief.ts`, a level and an `under` each: 14 and -6 for the
+marine, about level with the storm and the engine instead of 7 dB over; 18 and -8 for the two others): the bursts and knocks as they are played, the storm
 (its thunders too) and the engines by a factor, `Crew.duck(now)`, which `play/frame/feel.ts` hands to `createStorm().frame` and
 `createBargeSound().frame`. It goes down over 0.2 s and back over 0.5 s (`HUSH`) when he ends, is cut or a new round starts. The mix
 stays under the limiter's threshold, so nothing colours him but the placing.
@@ -333,7 +336,7 @@ way to the ramp: decoration on the client alone (`src/client/assault/leader/`), 
 the wire. `crew.ts` shows him to whoever crosses on the round's first barge, and has him speak from 1.5 s to those aboard in
 time for all of it. The match's first barges wait at sea, everyone aboard, until a first person has loaded and entered the game (`waits()`
 in `room/assault.ts`, `FIRST_WAIT`: 60 s at most); dying or leaving the barge cuts him. `gestures.ts` writes his keys in the score of the phrases (2 is the third
-phrase's start, 2.8 its end), so a new recording changes nothing there; `pose.ts` adds the swell, the breath and the shout.
+phrase's start, 2.8 its end), so a new recording changes nothing there but the syllables' `beats`, when it rests elsewhere inside a phrase; `pose.ts` adds the swell, the breath and the shout.
 At 12.3 s he turns to the ramp and braces, waves them out at the grounding and leaves with the barge. `play/leader.ts` builds his
 body while the match loads. `Crew.burst(spot, aboard)` makes him duck from a shell in the water.
 Render him with `npm run shots -- --target leader` (`scripts/shots/cameras/leader.mjs`).

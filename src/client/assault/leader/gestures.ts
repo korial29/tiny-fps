@@ -1,5 +1,5 @@
 // What each leader does with his words (voice/leader/words.ts): keys in the score of the phrases, not in seconds, so that a new
-// recording needs nothing here: 2 is the third phrase's first sound, 2.8 its last, 2.8 to 3 the breath before the fourth; under 0
+// recording needs nothing here but its beats looked at: 2 is the third phrase's first sound, 2.8 its last, 2.8 to 3 the breath before the fourth; under 0
 // and past the last phrase's end, seconds (timed()).
 // The body's: his hips' turn off his stance, his spine's and his chest's, toward his rail hand (degrees); his bow, his lean to his
 // free side; where he looks, degrees from the bow as FACING, and up; his weight, metres to his free side, up and ahead.
@@ -81,21 +81,22 @@ export const GESTURES: Readonly<Record<Leader, Gestures>> = {
       [7.06, 0.27, -0.14, 0.38, -6, 44, 0.14],
       [7.6, ...LOW],
     ],
+    // On the syllables of his recording (2027-01-02): a new one that rests elsewhere inside a phrase moves them.
     beats: [
       [0.05, 0.5],
       [0.2, 0.4],
       [0.38, 0.9],
       [0.65, 0.8],
       [1.07, 0.6],
-      [1.28, 0.4],
-      [1.45, 0.8],
-      [1.64, 0.5],
+      [1.35, 0.4],
+      [1.61, 0.8],
+      [1.72, 0.5],
       [2.03, 0.7],
       [2.13, 0.9],
-      [2.33, 0.4],
-      [2.43, 0.9],
+      [2.28, 0.4],
+      [2.35, 0.9],
       [2.55, 0.5],
-      [2.66, 0.9],
+      [2.63, 0.9],
       [2.75, 0.7],
       [3.06, 0.9],
       [3.26, 0.9],

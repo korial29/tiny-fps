@@ -1,10 +1,11 @@
 """The three leaders on the round's first barge (docs/ASSAULT.md "The leader's words"; the user, 2026-12-31): each faction's own
-sends its troops off, in the voice he has in the briefings (scripts/advisors.py, scripts/narrator.py), raised to carry over the deck. The
-words were approved by the user the same day.
+sends its troops off. The Krigare's and the Hyoko's words are read here, in the voices of the briefings (scripts/advisors.py,
+scripts/narrator.py), raised to carry over the deck. The Terran's are a recording the user supplied, 2027-01-02, not read by Kokoro: of
+the clip made here before he had said "artificial acting, the timbre to change". The words were approved by the user on 2026-12-31.
 
 A first take was shouted, its weight moved to 1 to 4 kHz and pressed: "the voice sounds filtered as in a radio message; keep the same
 timbre as the mentor" (the user, 2026-12-31). Of three takes made again in the mentors' own voices, he chose the firm one over the two
-shouted. So the voice is made as the briefings are, whole band, and all the rest is in how it is said: scripts/drive.py gives Kokoro's
+shouted. So their voices are made as the briefings are, whole band, and all the rest is in how it is said: scripts/drive.py gives Kokoro's
 decoder a higher pitch, thrown up on the words that carry and falling, their vowels held, a breath snatched between the phrases. After it,
 a touch of growl and a tilt of 1 dB on those vowels. No low cut, no press, no slap.
 
@@ -13,9 +14,15 @@ and ends (what the figure's mouth and gestures are timed on).
 
     ~/.venvs/kokoro/bin/python scripts/leaders.py ~/models/kokoro [directory for .wav copies]
 
+    ~/.venvs/kokoro/bin/python scripts/leaders.py --given <recording.wav or .mp3> [directory]
+
+makes the Terran's files from the recording of his words: cut to them, brought to the same loudness by a gain alone, encoded, and his
+phrases timed by its silences. In the directory, else in the game. The recording itself stays out of the repo, and the first command
+leaves his files as they are.
+
 A clip whose MP3 comes out as it was keeps its files (opusenc numbers each stream at random).
 """
-import base64, os, sys
+import base64, os, re, subprocess, sys, tempfile
 import numpy as np
 import soundfile as sf
 import advisors
@@ -27,12 +34,8 @@ from throat import RATE, breath, compress, deepen, eq, growl, whisper
 # with: its takes, the best kept by what a recogniser hears and by the numbers[, its pace]). In the phonemes, * comes before a vowel said
 # with all he has, + before one leant on. A question goes on up at its end, the rest falls.
 WORDS = {
-    "terran": [
-        ("See that light on the hill?", "s*ˈi ðˈæt l+ˈIt ˌɔn ðə h*ˈɪl?", 0, 0.28, 30),
-        ("That's where we're going.", "ð*ˈæts wˌɛɹ wɪɹ ɡ+ˈOɪŋ!", 0, 0.26, 30),
-        ("Ramp drops, you run, and you don't stop.", "ɹ+ˈæmp dɹ*ˈɑps, jˌu ɹ*ˈʌn, ænd jˌu d+ˈOnt st*ˈɑp!", 1, 0.28, 45),
-        ("Good luck, marines!", "ɡ+ˈʊd lˈʌk, məɹ*ˈinz!", 1.5, 0, 30),
-    ],
+    # As written alone: he is a recording.
+    "terran": [("See that light on the hill?",), ("That's where we're going.",), ("Ramp drops, you run, and you don't stop.",), ("Good luck, marines!",)],
     "krigare": [
         ("You smell it?", "jˈuː sm*ˈɛl ɪt?", 0, 0.17, 12),
         ("Fear!", "f*ˈɪə!", 1.5, 0.2, 110),
@@ -47,7 +50,7 @@ WORDS = {
         ("Follow the light upon the hill.", "f*ˈɒlQ ðə l+ˈIt əpˌɒn ðə h*ˈɪl!", 1, 0, 45),
     ],
 }
-# Each leader is his mentor of the briefings (scripts/advisors.py VOICES, or narrator.py's advisor for the Hyoko): the same timbre, the
+# These two are their mentors of the briefings (scripts/advisors.py VOICES, or narrator.py's advisor for the Hyoko): the same timbre, the
 # same throat, the same growl, the same equaliser. What is his own here is how he raises it:
 # speed   of what is not held;
 # calm    his pitch in the briefings, Hz, and `up` the semitones his melody's middle sits over it;
@@ -58,7 +61,6 @@ WORDS = {
 # stand   the dB a stressed vowel stands over the words between, `even` how far those are brought up to it, 0 to 1;
 # seed    the take of all that is left to chance.
 VOICES = {
-    "terran": dict(speed=1, calm=110, up=2, wide=1.2, throw=3.5, top=360, hold=1.4, rough=0.05, lift=1, stand=2, even=0.5, seed=7),
     "krigare": dict(speed=1.2, calm=70, up=6, wide=1.1, throw=2.5, top=250, hold=1.2, rough=0.05, lift=1, stand=2, even=0.5, seed=3),
     "hyoko": dict(speed=1.2, calm=187, up=-0.5, wide=1.2, throw=2, top=430, hold=1.25, rough=0, lift=0, stand=2, even=0.5, seed=7),
 }  # fmt: skip
@@ -69,7 +71,7 @@ BREATH = (0.11, 0.1, 0.05)
 HEAD = 0.05
 OUT = os.path.join(narrator.HERE, "..", "src", "client", "voice", "leader")
 # The peak and the level of a clip once decoded, LUFS: 3 dB under the caves' calls (scripts/evac.py), for no wave to be
-# bent; chief.ts LEADER_DB gives them back.
+# bent; chief.ts MIX gives them back.
 PEAK, HEARD = 0.8, -18
 LONGEST = 9
 
@@ -201,28 +203,110 @@ def read(kokoro, model, faction):
     return a, times
 
 
+HEADER = "// Generated by scripts/leaders.py: do not edit.\n"
+# Whose words are a recording, and what its files say of it.
+RECORDED = "terran"
+GIVEN = "// From a recording the user supplied, 2027-01-02 (--given).\n"
+# A recording's silences and its words' edges, dB under its loudest 10 ms; the seconds kept after its last word, and by how many its
+# shortest silence between phrases must outlast the longest inside one.
+SILENT, EDGE, AFTER, CLEAR = -35, -26, 0.12, 0.05
+# The highest peak a gain alone may bring it to.
+CEILING = 0.95
+
+
+def row(faction, secs, times):
+    said = "".join(f"      [{s!r}, {e!r}], // {w[0]}\n" for w, (s, e) in zip(WORDS[faction], times))
+    return f"  {faction}: {{\n    secs: {secs},\n    phrases: [\n{said}    ],\n  }},\n"
+
+
+def row_kept(faction):
+    """Its row of the game's words.ts as it is."""
+    with open(os.path.join(OUT, "words.ts")) as f:
+        return re.search(rf"  {faction}: {{\n.*?\n  }},\n", f.read(), re.S)[0]
+
+
+def write_sprite(out, faction, ext, data, note=""):
+    with open(os.path.join(out, f"{faction}-leader-{ext}.ts"), "w") as f:
+        f.write(HEADER + note + f"/** The {faction} leader's words, {ext.upper()} as base64 ({len(data)} B). */\n")
+        f.write(f"export default '{base64.b64encode(data).decode()}';\n")
+
+
+def write_words(out, rows):
+    with open(os.path.join(out, "words.ts"), "w") as f:
+        f.write(HEADER + "/** How long each leader's words last, and when each phrase starts and ends, seconds. */\n")
+        f.write("export const WORDS = {\n" + "".join(rows) + "} as const;\n")
+
+
+def recording(path):
+    """A recording as mono floats at RATE."""
+    with tempfile.TemporaryDirectory() as tmp:
+        if path.lower().endswith(".mp3"):
+            wav = os.path.join(tmp, "given.wav")
+            subprocess.run(["lame", "--quiet", "--decode", path, wav], check=True)
+            path = wav
+        a, sr = sf.read(path, always_2d=True)
+    a = a.mean(1)
+    n = round(len(a) * RATE / sr)
+    return np.fft.irfft(np.fft.rfft(a)[: n // 2 + 1], n) * n / len(a)
+
+
+def timed(a, count):
+    """`a` cut to its words, and the start and end of its `count` phrases, seconds: its longest silences part them."""
+    hop = RATE // 100
+    e = np.sqrt((a[: len(a) // hop * hop].reshape(-1, hop) ** 2).mean(1))
+    db = 20 * np.log10(e / e.max() + 1e-9)
+    sounds = np.nonzero(db > SILENT)[0]
+    rest = np.diff(sounds)
+    longest = np.argsort(rest)[::-1]
+    parts = np.sort(longest[: count - 1])
+    assert rest[parts].min() - rest[longest[count - 1]] >= CLEAR * 100, "its phrases are not told apart by their silences"
+    loud = np.nonzero(db > EDGE)[0]
+    ends = [0, *(sounds[parts] + rest[parts] // 2), len(e)]
+    spans = [loud[(loud >= b) & (loud < c)][[0, -1]] for b, c in zip(ends, ends[1:])]
+    start = max(spans[0][0] * hop - int(HEAD * RATE), 0)
+    a = a[start : (spans[-1][1] + 1) * hop + int(AFTER * RATE)].copy()
+    ramp = RATE // 200
+    a[:ramp] *= np.linspace(0, 1, ramp)
+    a[-int(AFTER * RATE) :] *= np.linspace(1, 0, int(AFTER * RATE))
+    return a, [(round(float(b * hop - start) / RATE, 2), round(float((c + 1) * hop - start) / RATE, 2)) for b, c in spans]
+
+
+def given(path, out, faction=RECORDED):
+    a, times = timed(recording(path), len(WORDS[faction]))
+    secs = round(len(a) / RATE, 2)
+    assert secs <= LONGEST, f"{faction}: {secs} s"
+    a = a * min(10 ** ((HEARD - narrator.loudness(a)) / 20), CEILING / np.abs(a).max())
+    os.makedirs(out, exist_ok=True)
+    for ext, data in narrator.encode(a).items():
+        write_sprite(out, faction, ext, data, GIVEN)
+        b = narrator.decode(data, ext)
+        print(faction, ext, len(data), "B", f"{secs} s {narrator.loudness(b):.1f} LUFS peak {np.abs(b).max():.2f}", times)
+    write_words(out, [row(f, secs, times) if f == faction else row_kept(f) for f in WORDS])
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "--given":
+        given(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else OUT)
+        sys.exit()
     models, copies = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None
     kokoro, model = narrator.load(models), Driven(models)
-    head = "// Generated by scripts/leaders.py: do not edit.\n"
     os.makedirs(OUT, exist_ok=True)
     rows = []
-    for faction, words in WORDS.items():
+    for faction in WORDS:
+        kept = os.path.join(OUT, f"{faction}-leader-mp3.ts")
+        if faction == RECORDED:
+            print(faction, "is a recording: left as it is")
+            rows.append(row_kept(faction))
+            continue
         a, times = read(kokoro, model, faction)
         files = narrator.encode(a)
-        kept = os.path.join(OUT, f"{faction}-leader-mp3.ts")
         same = os.path.exists(kept) and base64.b64encode(files["mp3"]).decode() in open(kept).read()
         for ext, data in files.items():
             if not same:
-                with open(os.path.join(OUT, f"{faction}-leader-{ext}.ts"), "w") as f:
-                    f.write(head + f"/** The {faction} leader's words, {ext.upper()} as base64 ({len(data)} B). */\n")
-                    f.write(f"export default '{base64.b64encode(data).decode()}';\n")
+                write_sprite(OUT, faction, ext, data)
             b = narrator.decode(data, ext)
             print(faction, ext, len(data), "B", f"{len(a) / RATE:.2f} s {narrator.loudness(b):.1f} LUFS peak {np.abs(b).max():.2f}", times)
             if ext == "opus" and copies:
                 sf.write(os.path.join(copies, f"leader-{faction}.wav"), b, RATE)
-        said = "".join(f"      [{s!r}, {e!r}], // {w[0]}\n" for w, (s, e) in zip(words, times))
-        rows.append(f"  {faction}: {{\n    secs: {round(len(a) / RATE, 2)},\n    phrases: [\n{said}    ],\n  }},\n")
-    with open(os.path.join(OUT, "words.ts"), "w") as f:
-        f.write(head + "/** How long each leader's words last, and when each phrase starts and ends, seconds. */\n")
-        f.write("export const WORDS = {\n" + "".join(rows) + "} as const;\n")
+        rows.append(row(faction, round(len(a) / RATE, 2), times))
+    write_words(OUT, rows)

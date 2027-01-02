@@ -71,22 +71,25 @@ export const COUNTERS: Record<'pixel', Record<string, Counts>> = {
   // The marine's softer jaw (2027-01-01), a ninja seen close: 8 triangles more of his face are behind his guard and left
   // out (vertices.data.ts), 24 vertices each time he is drawn: -96 over the 4 frames at the three .close, -288 at
   // seraphfall.hot. Values of the CI's run on master (147349f73).
+  // Tranquility's craters, rims and pads (the user, 2027-01-02): 58,887 more scenery vertices
+  // (vertices.data.ts), drawn in the view and the shadow passes, so at its five spots up to +301,812
+  // vertices and +40 draws over the 4 frames; programs, bytes and textures do not move.
   pixel: {
     'highline.base': { draws: 2904, verts: 2153940, programs: 48, bytes: 8899200, textures: 0 },
     'highline.busy': { draws: 2448, verts: 2952906, programs: 48, bytes: 10109040, textures: 0 },
     'highline.heavy': { draws: 2864, verts: 2599818, programs: 48, bytes: 10045680, textures: 0 },
     'highline.close': { draws: 3568, verts: 8521836, programs: 48, bytes: 20424960, textures: 0 },
-    'tranquility.base': { draws: 1377, verts: 5202380, programs: 57, bytes: 10216352, textures: 0 },
-    'tranquility.busy': { draws: 1036, verts: 4294656, programs: 44, bytes: 11762400, textures: 0 },
-    'tranquility.heavy': { draws: 858, verts: 3703838, programs: 54, bytes: 11475632, textures: 0 },
+    'tranquility.base': { draws: 1417, verts: 5504192, programs: 57, bytes: 10216352, textures: 0 },
+    'tranquility.busy': { draws: 1072, verts: 4409124, programs: 44, bytes: 11762400, textures: 0 },
+    'tranquility.heavy': { draws: 870, verts: 3898730, programs: 54, bytes: 11475632, textures: 0 },
     'tranquility.close': {
-      draws: 2328,
-      verts: 13067484,
+      draws: 2368,
+      verts: 13369296,
       programs: 56,
       bytes: 26485440,
       textures: 0,
     },
-    'tranquility.hot': { draws: 1093, verts: 8377108, programs: 53, bytes: 27348016, textures: 0 },
+    'tranquility.hot': { draws: 1109, verts: 8498632, programs: 53, bytes: 27348016, textures: 0 },
     // landfall.base, .busy and .hot: the living fauna in view (src/client/fauna/, 2026-12-30): per frame, up to
     // 4 draws, 16,050 vertices and 5 program changes more.
     'landfall.base': { draws: 1141, verts: 3412756, programs: 93, bytes: 9803408, textures: 0 },

@@ -176,16 +176,17 @@
       #next:hover {
         filter: brightness(1.08);
       }
-      /* The maps: a card each, its picture, its name and a line of lore; the checked one lit. */
+      /* The maps: every card in one row, a picture and a name each, and the chosen one's words under
+         them, so that five maps and the way on hold on the screen (the user, 2027-01-02). */
       .maps {
         display: grid;
-        /* 220px: the four in a row on a wide page, two by two on a narrower one. */
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        gap: 16px;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        gap: 14px;
       }
       /* The landing offers one map (modes.ts offersMap()): its card keeps a card's size. */
       .maps:not(:has(.map:not([hidden]) ~ .map:not([hidden]))) {
-        grid-template-columns: minmax(220px, 480px);
+        grid-auto-columns: minmax(0, 360px);
         justify-content: center;
       }
       .map {
@@ -240,29 +241,34 @@
       .map:hover img {
         filter: none;
       }
-      .map div {
-        display: grid;
-        align-content: start;
-        gap: 4px;
-        padding: 12px 16px 16px;
-      }
       .map strong {
-        font-size: 20px;
+        padding: 10px 12px 12px;
+        font-size: clamp(14px, 1.4vw, 18px);
         font-weight: 800;
-        letter-spacing: 0.02em;
+        line-height: 1.2;
       }
-      .map em {
+      /* Two lines kept, so that the buttons under it do not move from a map to the next. */
+      .map-info {
+        min-height: 3em;
+        box-sizing: content-box;
+        margin: 14px 0 0;
+        padding: 10px 16px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--card);
+        color: var(--muted);
+        font-size: 14px;
+        text-align: center;
+        text-wrap: balance;
+      }
+      .map-info em {
+        margin-right: 10px;
         font-style: normal;
         font-size: 12px;
         font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
         color: var(--hot);
-      }
-      .map p {
-        margin: 2px 0 0;
-        color: var(--muted);
-        font-size: 14px;
       }
       /* The check mark on the chosen map. */
       .map i {
@@ -1145,30 +1151,24 @@
         }
         /* The maps in a row each, picture beside the name, so Play is not three screens down. */
         .maps {
-          gap: 10px;
+          grid-auto-flow: row;
+          gap: 8px;
         }
         .map {
           grid-template-columns: 112px 1fr;
           grid-template-rows: none;
+          align-items: center;
         }
-        .map img {
-          height: 100%;
-          aspect-ratio: auto;
-        }
-        .map div {
-          align-content: center;
-          padding: 12px 40px 12px 14px;
-        }
-        .map p {
-          display: none;
+        .map strong {
+          padding: 8px 40px 8px 14px;
+          font-size: 17px;
         }
         .map i {
-          top: 8px;
-          left: 8px;
-          right: auto;
+          top: calc(50% - 13px);
         }
-        .map div {
-          padding-right: 14px;
+        /* The longest words' lines at a phone's width. */
+        .map-info {
+          min-height: 9em;
         }
         .steps {
           gap: 6px;
@@ -1291,11 +1291,7 @@
                 alt="The red base on Highline's tower roof, its flag, racks and runners, the city in the haze"
               />
               <i>✓</i>
-              <div>
-                <em></em>
-                <strong></strong>
-                <p></p>
-              </div>
+              <strong></strong>
             </label>
             <label class="map">
               <input type="radio" name="map" value="tranquility" />
@@ -1304,11 +1300,7 @@
                 alt="Two combat ships on their pad at Tranquility, the dome and the base across the crater under a starry black sky"
               />
               <i>✓</i>
-              <div>
-                <em></em>
-                <strong></strong>
-                <p></p>
-              </div>
+              <strong></strong>
             </label>
             <label class="map">
               <input type="radio" name="map" value="landfall" />
@@ -1325,11 +1317,7 @@
                 hidden
               />
               <i>✓</i>
-              <div>
-                <em></em>
-                <strong></strong>
-                <p></p>
-              </div>
+              <strong></strong>
             </label>
             <label class="map">
               <input type="radio" name="map" value="seraphfall" />
@@ -1338,11 +1326,7 @@
                 alt="Seraphfall from afar: the fallen seraph's wings, ribs and chains hung over the red glow of Hell, a camp at each wing tip"
               />
               <i>✓</i>
-              <div>
-                <em></em>
-                <strong></strong>
-                <p></p>
-              </div>
+              <strong></strong>
             </label>
             <label class="map">
               <input type="radio" name="map" value="revolt" />
@@ -1351,13 +1335,10 @@
                 alt="The Insurgent City by night: a burning wreck and a bus across an avenue of looted shops, skyscrapers over it"
               />
               <i>✓</i>
-              <div>
-                <em></em>
-                <strong></strong>
-                <p></p>
-              </div>
+              <strong></strong>
             </label>
           </div>
+          <p id="map-info" class="map-info" aria-live="polite"><em></em><span></span></p>
         </fieldset>
         <section class="panel" aria-label="Game settings">
           <fieldset id="games" hidden>

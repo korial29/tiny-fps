@@ -15,7 +15,7 @@ import type { Vec3 } from '../../nav';
 import type { PlayerState } from '../../types';
 import type { World } from '../../world';
 import { norm } from '../../physics';
-import { KEY, NOBODY } from '../../types';
+import { KEY, MODE, NOBODY } from '../../types';
 import { BotVip } from '../vip/goal';
 import { REPLAN } from '../constants';
 import { flat, toward, turn } from '../geometry';
@@ -65,6 +65,7 @@ import {
   RALLY_R,
   WAIT_MAX,
   LEAVE_FAR,
+  LET_GO,
   WIRE_OFF,
 } from './data';
 
@@ -117,6 +118,9 @@ export class BotLand extends BotVip {
 
   private freed = 0;
 
+  /** The ticks it has held still on a wall on its way (landing()). */
+  private stuckUp = 0;
+
   /** The way out of the bunker it is inside, by the door, straight (goalOf(), exitOf()). */
   private leaving: { k: number; way: [Vec3, Vec3, Vec3] } | undefined;
 
@@ -150,9 +154,20 @@ export class BotLand extends BotVip {
     if (k >= 0) {
       return this.gunning(s, a, k);
     }
+    // A xeno that ran at a door's side went up the wall and held still under the lintel, over the way out, for good
+    // (the north casemate, 2027-01-02): held so, and not in ambush there, it lets go and walks out.
+    const held = p.mode === MODE.CLING && !this.lurk.busy && Math.hypot(p.vx, p.vy, p.vz) < 0.1;
+    this.stuckUp = held ? this.stuckUp + 1 : 0;
+    if (this.stuckUp > LET_GO) {
+      this.goal = undefined;
+      return { keys: CROUCH, yaw: p.yaw, pitch: 0 };
+    }
     // At the gun it goes to man: a press of USE, released between two.
-    const seat = gunsOf(a.def)[this.gunPost]?.gun;
-    if (this.why === 'gun' && seat && a.guns[this.gunPost].by === NOBODY && p.ground) {
+    const place = gunsOf(a.def)[this.gunPost];
+    const seat = place?.gun;
+    // Its team's still: a defender went on pressing at a nest's gun whose bunker had fallen, there for good (2027-01-02).
+    const ours = place && holderOf(a.attack, a.fallen[place.of]) === s.me.team;
+    if (this.why === 'gun' && seat && ours && a.guns[this.gunPost].by === NOBODY && p.ground) {
       const g = gunSpot(seat);
       if (Math.hypot(p.x - g.x, p.y - g.y, p.z - g.z) < GUN_REACH - 0.2) {
         this.look = this.aim = seat[3];

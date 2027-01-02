@@ -89,6 +89,11 @@ export const NEST_SIDE = 1.2;
  */
 export const INSIDE_R = 9.5;
 export const FRONT = -0.1;
+/**
+ * The share past which it is out by the door, in the passage: a holder whose spot lay there went out by
+ * the door to come in again, for good (25 s a round at the south bunker, 2027-01-02).
+ */
+export const BACK = 0.76;
 export const DOOR_INNER = 0.55;
 
 /** Metres past a bunker's door, along the line from its gun, a bot going out walks to (exitOf()). */
@@ -186,3 +191,6 @@ export const WIRE_OFF = 0.7;
 
 /** Ticks a bot in a fight strafes against a wall before it keeps to its way instead, and for how long. */
 export const PINNED = 45;
+
+/** Ticks a xeno on its way holds still on a wall before it lets go of it. */
+export const LET_GO = 20;

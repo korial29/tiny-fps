@@ -1,0 +1,1 @@
+var e=`stack`,t={ROOF:0,AVENUE:1,PLAZA:2,DECK:3,BRIDGE:4,GARDEN:5},n={FREE:0,WALL:1,SITE:2,LOW:3,TALL:4};export{e as n,t as r,n as t};

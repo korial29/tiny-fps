@@ -1,0 +1,1 @@
+import{Zl as e}from"./index-qifp-sn6.js";var[t,n,r]=[.012,.09,.12],i=(i,a)=>{let o=new Float32Array(i.length),[s,c]=[Math.exp(-1/(t*e)),Math.exp(-1/(n*e))],l=r;for(let e=0;e<i.length;e++)o[e]=l=Math.max(r,Math.abs(i[e]),l*c);for(let e=i.length-1;e>=0;e--)o[e]=l=Math.max(o[e],l*s);return i.map((e,t)=>e*o[t]**-a)};export{i as t};

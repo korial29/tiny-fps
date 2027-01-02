@@ -1,0 +1,1 @@
+var e=(e,t)=>{let n=e.slice();for(let r=0;r<e.length;r+=30)for(let i=0;i<3;i++){let[a,o]=[r+i*10,r+(3-i)%3*10];for(let t=0;t<10;t++)n[a+t]=e[o+t];n[a+2]=t-n[a+2],n[a+5]=-n[a+5]}return n},t=e=>{let t=e.slice();for(let n=0;n<e.length;n+=30)for(let r=0;r<3;r++){let[i,a]=[n+r*10,n+(3-r)%3*10];for(let n=0;n<10;n++)t[i+n]=e[a+n];t[i]=-t[i],t[i+3]=-t[i+3]}return t};export{e as n,t};

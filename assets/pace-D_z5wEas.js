@@ -1,0 +1,1 @@
+var e={hears:1.35,glances:[1.7,2.2],turns:[2.55,4.85],treads:[3.05,3.5,3.95,4.42,4.82],hefts:[4,5.05],looks:[5.15,6.6],winds:6.95,throws:7.95,ordered:8.13,alone:.42,cuts:[3.3,6.55]},t,n=e=>{t=e},r=e=>t?.(e),i=[[0,.8],[1.5,1.8],[5.4,3.5]],a=.94,o=1.4;export{r as a,n as i,a as n,e as o,i as r,o as t};

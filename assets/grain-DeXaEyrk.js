@@ -1,0 +1,1 @@
+import{O_ as e}from"./index-GaygXD8c.js";var t=()=>{let t=e(7);return Uint8Array.from({length:32**3*4},()=>t()>>16)};export{t};

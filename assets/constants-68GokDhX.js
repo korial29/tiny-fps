@@ -1,0 +1,1 @@
+var e={VENT:-2,TRAIL:-1,SMOKE:0,FIRE:1,GLOW:2},t=[2048,384],n={step:.2,life:1.15,from:.13,to:.46,thick:.85},r={step:.22,life:.6,from:.03,to:.13,thick:.26},i=2.1,a=2.7,o={long:.6,wide:.1,range:7},s={life:.52,r:1.35,puffs:10,smoke:5,range:11,glow:.4},c={life:.09,wide:.34};export{e as a,n as c,c as i,r as l,a as n,t as o,o as r,i as s,s as t};

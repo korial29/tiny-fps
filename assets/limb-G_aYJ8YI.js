@@ -1,0 +1,1 @@
+var e=([e,t])=>{let n=Math.hypot(e,t),r=[-t/n,e/n];return(n,i,a,o)=>{let s=(i,a)=>[n*e+i*r[0],n*t+i*r[1],a];return[s(i,o),s(a,o),s(a,-o),s(i,-o)]}};export{e as t};

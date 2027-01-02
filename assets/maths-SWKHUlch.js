@@ -1,0 +1,1 @@
+import{B as e,P as t,R as n}from"./reach-T7CFuuVW.js";import{rl as r}from"./index-oCXNeLgX.js";var i=(...e)=>[0,1,2].map(t=>e.reduce((e,[n,r])=>e+n[t]*r,0)),a=e=>r(e*78.233),o=r=>n*((r-t)/(e-t))**2;export{a as n,i as r,o as t};

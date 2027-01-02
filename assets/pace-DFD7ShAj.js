@@ -1,0 +1,1 @@
+var e=[[0,.7],[2.5,1.2],[4,1.1],[12,1.95]],t={long:1.16,short:.74,low:.45},n=.44,r={from:.3,gap:8/60,n:6},i=[.02,.2,.44],a=.55;export{e as a,n as i,r as n,i as o,t as r,a as t};

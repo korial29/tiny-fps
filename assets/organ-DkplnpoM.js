@@ -1,0 +1,1 @@
+var e=(e,t)=>[...e].map((e,n)=>({pattern:e.padEnd(16,`.`),wave:0,duty:.25,vol:t,cents:(n-1)*9,gate:.5,fall:16,rest:.7}));export{e as t};

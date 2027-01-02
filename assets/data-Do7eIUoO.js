@@ -1,0 +1,1 @@
+var e={LEAP:.1,LATCH:.2,DEATH:1.2,RISE:1.3,UP:.4,BURST:.4},t=[2,20],n=Array.from({length:15},(e,t)=>(20-t)/20),r=Array.from({length:8},(e,t)=>t/7);export{n as i,t as n,r,e as t};

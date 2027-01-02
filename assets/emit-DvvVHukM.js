@@ -1,0 +1,1 @@
+import{o as e,t}from"./emit-CHaVY4ze.js";var n=(n,r,i,a,o=-1)=>{let s=t(r[0],r[1],r[2],i)?[...r].reverse():r;for(let t=1;t<s.length-1;t++)for(let r of[s[0],s[t],s[t+1]])e(n,r,i,a,o)};export{n as t};

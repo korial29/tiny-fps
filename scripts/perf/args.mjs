@@ -40,7 +40,7 @@ export const USAGE = `usage: npm run perf -- [options]       (a real match, head
   --defend              the monkey defends the landing's first round (--game assault): behind the bunkers, in
                         the trenches; without it he comes by barge
   --orbit               the monkey boards a ship and goes up to orbit and back all along (Tranquility): the
-                        figures apart under the edge of space, in the fade and in orbit, a picture at each
+                        figures by height (ground, fade, orbit), pictures of the moon on the first way down
   --role <class>        the class the monkey's own player plays (marine, ninja, hunter, xeno; default: the map's
                         first): the xeno's and the Hunter's visions are drawn for them alone
   --holder <faction>    who holds the fort (terran, hyoko, krigare; default terran): its dress and its garrison's class;

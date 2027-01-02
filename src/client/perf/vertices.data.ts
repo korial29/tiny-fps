@@ -16,11 +16,11 @@
  * Highline 648,258 -> 660,006 (+11,748, a banner and a statue on its building at each base, the factions' emblems, highline/crest.ts, the user, 2026-12-23).
  * Landfall 2,037,873 -> 2,049,585 (+11,712, a banner on a mast and a statue on a rock at each camp, the factions' emblems, landfall/crest.ts, the user, 2026-12-23).
  * Seraphfall 445,794 -> 469,890 (+24,096, a banner and a statue at each camp, the factions' emblems, 9,588 of them, and the statues' shrines with their chains, 14,508; seraph/crest/, the user, 2026-12-23).
- * Tranquility 727,659 -> 745,911 (+18,252, the large craters' walls and crests in seven rows, no longer a four-row ribbon, moonscape/rims.ts, the user, 2027-01-02).
+ * Tranquility 727,659 -> 742,482 (+14,823, the large craters' walls and crests in five strips cut along the lattice's creases, no longer a four-strip ribbon, moonscape/rims.ts, the user, 2027-01-02).
  */
 export const SCENERY: Record<string, { all: number; detail: number }> = {
   highline: { all: 660006, detail: 418212 },
-  tranquility: { all: 745911, detail: 0 },
+  tranquility: { all: 742482, detail: 0 },
   landfall: { all: 2049585, detail: 0 },
   seraphfall: { all: 469890, detail: 0 },
   // The Dictator's palace, the boss mode's arena (the user, 2026-12-19: a new throne room, no

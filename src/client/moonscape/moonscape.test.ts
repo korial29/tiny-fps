@@ -580,12 +580,12 @@ describe('moonscape', () => {
       off(p) > 0,
   );
 
-  it('lays a band of detail on the rim of every crater of 12 m and more: on the relief, 3 to 43 cm proud, the crest raised, light and broken, the wall dark', () => {
+  it('lays a band of detail on the rim of every crater of 12 m and more: on the relief, 1 to 26 cm proud, the crest raised, light and broken, the wall dark', () => {
     expect(band.length).toBeGreaterThan(25000);
     for (const p of band) {
       const up = p[1] - ground(world, p[0], p[2]);
-      expect(up).toBeGreaterThan(0.03);
-      expect(up).toBeLessThan(0.43);
+      expect(up).toBeGreaterThan(0.012);
+      expect(up).toBeLessThan(0.26);
     }
     for (const [x, z, r] of LAYOUT.bowls.filter(b => b[2] >= 12)) {
       const ring = band.filter(p => Math.abs(Math.hypot(p[0] - x, p[2] - z) / r - 1) < 0.35);
@@ -601,8 +601,8 @@ describe('moonscape', () => {
         .map(p => p[1] - ground(world, p[0], p[2]))
         .filter(up => up > 0.09);
       expect(crest.length).toBeGreaterThan(r);
-      expect(Math.max(...crest) - Math.min(...crest)).toBeGreaterThan(0.04);
-      expect(ring.some(p => p[9] < 0.9)).toBe(true);
+      expect(Math.max(...crest) - Math.min(...crest)).toBeGreaterThan(0.08);
+      expect(ring.some(p => p[9] < 0.8)).toBe(true);
     }
     // None on a crater under 12 m.
     for (const [x, z, r] of LAYOUT.bowls.filter(b => b[2] < 12)) {
@@ -903,13 +903,13 @@ describe('moonscape and the rovers', () => {
     expect(things.some(p => Math.hypot(p[0] - mx, p[2] - mz) < 2.5 && p[1] < 3)).toBe(true);
   });
 
-  it('is 499,179 vertices, the four static rovers, the two shuttles, the masts of the pads and the 3000 stars no longer among them', () => {
+  it('is 495,750 vertices, the four static rovers, the two shuttles, the masts of the pads and the 3000 stars no longer among them', () => {
     // 468,291 until the ramps' bands were laid in eight pieces along their edge (1,068 more), then
     // the dark rails and skirting on the base's walls (312 more, the hall's blocks being props now),
     // then the mezzanine's stairs drawn as a gangway with the props (576 fewer), then the hall's
     // windows round (6,432 more), then the rille's two spires with the power-ups (5,400 more).
-    // Then the large craters' bands from the wall's foot over the crest (18,252 more, 2027-01-02).
-    expect(verts.length).toBe(499179);
+    // Then the large craters' bands from the wall's foot over the crest (14,823 more, 2027-01-02).
+    expect(verts.length).toBe(495750);
   });
 
   it("keeps the small craters 6 m clear of the map's own rover spawns, wherever they are", () => {

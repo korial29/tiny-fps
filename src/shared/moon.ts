@@ -127,7 +127,9 @@ export const HOME: Brush[] = [
   // client/moonbase/dais.ts.
   ...DAIS.flatMap((_, i) => tier(DOME[0], FLAG, i, RED)).map(b => ({ ...b, ghost: true })),
   // The landing pads, their spaceships' (ship.ts: a solid body, not a brush), and masts by the tubes.
-  ...PADS.map(([x, z, r]) => box(x - r, 0, z - r, x + r, 0.25, z + r, METAL)),
+  // The pads are ghosts: client/moonscape/pad.ts draws the plate round its disc, not under it, where the
+  // two flickered from high up (the user, 2027-01-02).
+  ...PADS.map(([x, z, r]) => ({ ...box(x - r, 0, z - r, x + r, 0.25, z + r, METAL), ghost: true })),
   ...MASTS.map(([x, z]) => box(x - 0.2, 0, z - 0.2, x + 0.2, 10, z + 0.2, STEEL)),
 ];
 

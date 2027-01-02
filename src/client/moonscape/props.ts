@@ -1,9 +1,7 @@
 import { LAYOUT } from '../../shared/moon';
-import { TAU } from '../../shared/physics';
-import { UP, face, lit } from '../moonbase/brick';
-import { GLOW, ring } from '../flag/flag';
+import { UP, lit } from '../moonbase/brick';
+import { GLOW } from '../flag/flag';
 import { dress, place, smooth } from '../mesh';
-import type { Vec3 } from '../mesh';
 import { moonbase } from '../moonbase';
 import { hull } from '../moonbase/moonhull';
 
@@ -57,45 +55,6 @@ export const DISH = dress(
   ),
   [0.8, 0.82, 0.86],
 );
-/**
- * A landing pad (radius 13) with its painted rings and 24 lights; its ship is drawn by craft.ts.
- * The disc tops out 2 cm above the pad's metal brush (0.25): level with it, the two fought for the depth buffer.
- */
-const pad = (o: number[], px: number, pz: number) => {
-  place(
-    o,
-    dress(
-      smooth(
-        [
-          [13, 0],
-          [13, 0.27],
-          [0, 0.27],
-        ],
-        32,
-      ),
-      [0.13, 0.13, 0.15],
-    ),
-    [px, 0, pz],
-    UP,
-    [0, 0, 0],
-    1,
-  );
-  ring(o, [px, 0.29, pz], 7.6, 8, [0.8, 0.8, 0.82]);
-  for (let i = 0; i < 24; i++) {
-    const t = (i * TAU) / 24;
-    const [x, z] = [px + 11.6 * Math.cos(t), pz + 11.6 * Math.sin(t)];
-    const q = (a: number, b: number): Vec3 => [x + a, 0.31, z + b];
-    lit(o, 1.8, () =>
-      face(
-        o,
-        [q(-0.25, -0.25), q(0.25, -0.25), q(0.25, 0.25), q(-0.25, 0.25)],
-        i % 3 ? [1, 0.95, 0.8] : [1, 0.45, 0.1],
-        [x, -5, z],
-      ),
-    );
-  }
-};
-
 /** A light mast standing at height y: a pole h high, a foot, a glowing lamp. */
 export const mast = (
   o: number[],
@@ -110,13 +69,10 @@ export const mast = (
   lit(o, GLOW, () => place(o, BLOB, [x, y + h + 0.4, z], UP, [0, 0, 0], [0.55, 0.55, 0.45], rgb));
 };
 
-/** Red's half: everything but the crater, the stars and the Earth, on the map's LAYOUT. */
+/** Red's half: everything but the landing pads (pad.ts), the crater, the stars and the Earth, on the map's LAYOUT. */
 export const base = (o: number[]) => {
   moonbase(o);
   hull(o);
-  for (const [px, pz] of LAYOUT.pads.slice(0, LAYOUT.pads.length / 2)) {
-    pad(o, px, pz);
-  }
   for (const [x, z] of LAYOUT.masts.slice(0, LAYOUT.masts.length / 2)) {
     mast(o, x, z, 0);
   }

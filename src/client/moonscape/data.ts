@@ -104,6 +104,32 @@ export const COURSES = [
   [-30, 0.12],
 ];
 
+// --- pad.ts ---
+
+/**
+ * A landing pad: half its plate's side and its disc's radius, the heights of the plate (the brush's,
+ * shared/moon.ts) and of the disc on it, the disc's sides and colour; the painted ring's radii; the
+ * lamps' count, distance from the middle, half side, glow and colours (one in three the first).
+ */
+export const PAD = {
+  radius: 13,
+  deck: 0.25,
+  top: 0.27,
+  rim: 32,
+  dark: [0.13, 0.13, 0.15],
+  ring: { radii: [7.6, 8], sides: 28, paint: [0.8, 0.8, 0.82] },
+  lamps: {
+    count: 24,
+    at: 11.6,
+    half: 0.25,
+    glow: 1.8,
+    paint: [
+      [1, 0.45, 0.1],
+      [1, 0.95, 0.8],
+    ],
+  },
+} as const;
+
 // --- regolith.ts ---
 
 /**

@@ -1,5 +1,5 @@
 import { LOOSE } from '../render/shader/pieces';
-import { craterOf } from '../../shared/moon';
+import { LAYOUT, craterOf } from '../../shared/moon';
 import { Z } from './constants';
 import { TEX } from '../../shared/types';
 import { tints } from '../../shared/world';
@@ -7,6 +7,7 @@ import type { WorldDef } from '../../shared/world';
 import { STRIDE, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { mirrorZ } from '../shape/mirror';
+import { pad } from './pad';
 import { pebbles } from './pebbles';
 import { base } from './props';
 import { ranges } from './ranges';
@@ -38,6 +39,8 @@ export function* moonscaping(def: WorldDef): Generator<undefined, number[], unde
   const at = def.relief?.at ?? (() => 0);
   c.crags.forEach(k => crag(red, k, at));
   const o = red.concat(mirrorZ(red, Z));
+  // Not mirrored: their plates' texture lies by its place in the world.
+  LAYOUT.pads.forEach(([x, z]) => pad(o, x, z));
   yield;
   if (def.relief) {
     pebbles(o, def);

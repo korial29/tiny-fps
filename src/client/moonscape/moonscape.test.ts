@@ -950,14 +950,15 @@ describe('moonscape and the rovers', () => {
     expect(things.some(p => Math.hypot(p[0] - mx, p[2] - mz) < 2.5 && p[1] < 3)).toBe(true);
   });
 
-  it('is 537,030 vertices, the four static rovers, the two shuttles, the masts of the pads and the 3000 stars no longer among them', () => {
+  it('is 539,958 vertices, the four static rovers, the two shuttles, the masts of the pads and the 3000 stars no longer among them', () => {
     // 468,291 until the ramps' bands were laid in eight pieces along their edge (1,068 more), then
     // the dark rails and skirting on the base's walls (312 more, the hall's blocks being props now),
     // then the mezzanine's stairs drawn as a gangway with the props (576 fewer), then the hall's
     // windows round (6,432 more), then the rille's two spires with the power-ups (5,400 more).
     // Then the large craters' bands from the wall's foot over the crest (14,823 more, 2027-01-02).
     // Then the arena's craters, fewer, bigger and round (41,280 more, the user, 2027-01-02).
-    expect(verts.length).toBe(537030);
+    // Then the landing pads cut in parts that do not lie over one another (2,928 more, pad.ts, 2027-01-02).
+    expect(verts.length).toBe(539958);
   });
 
   it("keeps the small craters 6 m clear of the map's own rover spawns, wherever they are", () => {

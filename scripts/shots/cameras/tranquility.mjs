@@ -94,6 +94,30 @@ export default {
       ...free([80, 650, 420], [80, 400, 200]),
       move: { eye: [80, 250, 420], at: [80, 0, 200] },
     },
+    // Red's landing pads (x 40 and 13.5, z 220) straight and aslant from 30, 100, 180 and 280 m up, blue's
+    // from 180 m, in the crossfade to orbit, and from a player's eye beside one (2027-01-02: "the textures
+    // of the landing pads flicker"). pads_rise, pads_slide and pads_walk are played (--frames).
+    ...Object.fromEntries(
+      [30, 100, 180, 280].map(y => [
+        `pads_${y}`,
+        free([27, y, 220 + 0.35 * y], [27, 0, 220], Math.max(14, 75 - y / 4.6)),
+      ]),
+    ),
+    pads_blue: free([27, 180, -3], [27, 0, 60], 36),
+    pads_fade: free([27, 330, 335], [27, 0, 220], 14),
+    pads_eye: free([27, 1.95, 236], [37, 0.25, 222], 75),
+    pads_rise: {
+      ...free([27, 30, 231], [27, 0, 220], 40),
+      move: { eye: [27, 300, 325], at: [27, 0, 220] },
+    },
+    pads_slide: {
+      ...free([27, 180, 283], [27, 0, 220], 20),
+      move: { eye: [27, 183, 283], at: [27, 3, 220] },
+    },
+    pads_walk: {
+      ...free([27, 1.95, 236], [37, 0.25, 222], 75),
+      move: { eye: [30, 1.95, 236], at: [40, 0.25, 222] },
+    },
     // The open field between the bases (z 150..200, boulders, the ramps and a rover), on the middle line.
     field: free([80, 1.7, 175], [80, 3, 140]),
     // Level look from red's spawns: scripts/perf/ stands runners 3 m ahead of it.

@@ -128,6 +128,10 @@ export default {
     nestcells: free([107.6, 32.6, 73.4], [103.6, 30.4, 70], 70),
     ringcells: free([135, 39.4, 54], [143, 37.6, 60], 70),
     parados: free([121.5, 35.05, 45.7], [110, 31, 47], 80),
+    // The hill's ground (the user, 2027-01-02: "hill, grass and mud"): a standing eye on the grass before the command post,
+    // where it gives way to sand and to the trenches' earth; and its edge at one's feet.
+    turfedge: free([138, 39.03, 51], [128, 35.6, 54], 80),
+    turfnear: free([133.5, 38.5, 52], [131, 36.6, 53.2], 75),
     // The bunkers' passages: from the back door toward the front trench, and back from there.
     passsouth: free([111, 31.7, 36], [121, 31.5, 36], 85),
     passnorth: free([111, 31.7, 84], [119, 31, 84], 85),

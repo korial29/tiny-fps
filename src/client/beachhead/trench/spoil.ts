@@ -1,9 +1,10 @@
 // The turned earth thrown up along the trenches (the user, 2026-12-22; the main session: earth colours,
-// irregular rounded spoil, no green, no steps): one surface over the banks' boxes, on the sand's own layer so
-// that the shader grains it, clods and stones lying on it.
+// irregular rounded spoil, no green, no steps): one surface over the banks' boxes, the hill's own
+// ground (hill/ground.ts), which runs out into it with no line, clods and stones lying on it.
+import { gy } from '../../../shared/beachhead/ground';
+import { BEACHHEAD } from '../../../shared/beachhead/level';
 import { hash } from '../../../shared/maths/hash';
-import { fbm, noise } from '../../../shared/maths/noise';
-import { SAND } from '../../landfall/data';
+import { sandTone } from '../../landfall/shore';
 import { cross, sub, unit, type Vec3 } from '../../mesh';
 import { ease } from '../../shape/ease';
 import { quad } from '../../shape/emit';
@@ -12,25 +13,16 @@ import { blend } from '../../shape/vec';
 import { CLODS, SPOIL } from './data';
 import { cut, offFloor, spoilAt, type P } from './field';
 import { bed } from './mud';
+import { EARTH_LAYER, ground } from '../hill/ground';
 import type { Steps } from '../../render/detail/steps';
 
-/** A corner of the banks: its place, its normal, how much of a bank it is and how far from the wall. */
+/** A corner of the banks: its place, its normal, and how much of a bank it is. */
 interface Node {
   p: Vec3;
   n: Vec3;
   share: number;
-  d: number;
 }
 const nameOf = (p: P) => `${p[0].toFixed(4)} ${p[1].toFixed(4)}`;
-
-/** The earth's colour at (x, z), `share` of a bank and `d` m from the wall: damp by the wall and in the hollows, dry on the crests and the edge. */
-export const earth = (x: number, z: number, share: number, d: number): number[] => {
-  const n = fbm(x / 1.4 + 70, z / 1.4 + 70, 331, 3);
-  const wide = noise(x / 5 + 20, z / 5 + 20, 337);
-  const dry = ease(0.35 + 1.5 * (n - 0.5) + 0.9 * (wide - 0.5) + 0.5 * ease((d - 0.5) / 1.6));
-  const c = blend(SPOIL.fresh, SPOIL.dug, ease(2 * dry));
-  return blend(blend(c, SPOIL.dry, ease(2 * dry - 1)), SPOIL.edge, 1 - ease((share - 0.1) * 1.7));
-};
 
 /**
  * The banks and the floors' earth, at every distance. They cast nothing: no bank is as steep as the sun is high,
@@ -44,7 +36,7 @@ export const spoil = (o: Steps, edge: (a: P, b: P) => void) => {
     const k = nameOf(p);
     if (!made.has(k)) {
       const [y, share] = spoilAt(p[0], p[1]);
-      made.set(k, { p: [p[0], y, p[1]], n: [0, 0, 0], share, d: offFloor(p[0], p[1]) });
+      made.set(k, { p: [p[0], y, p[1]], n: [0, 0, 0], share });
     }
     return k;
   };
@@ -67,12 +59,14 @@ export const spoil = (o: Steps, edge: (a: P, b: P) => void) => {
   );
   let { bare } = o.at(0, 0);
   T.forEach((k, i) => {
-    const { p, n, share, d } = made.get(k)!;
+    const { p, n } = made.get(k)!;
     if (i % 3 === 0) {
       ({ bare } = o.at(p[0], p[2]));
     }
-    const [r, g, b] = earth(p[0], p[2], share, d);
-    bare.push(...p, ...unit(n), r, g, SAND, b);
+    const up = unit(n);
+    // Where it comes up through the ground it is what the ground is there.
+    const least = ease((p[1] - gy(p[0], p[2])) / SPOIL.meets);
+    bare.push(...p, ...up, ...ground(p[0], p[2], sandTone(BEACHHEAD, p[0], p[2]), up[1], least));
   });
 };
 
@@ -120,7 +114,7 @@ const heap = (o: number[], [x, y, z]: Vec3, r: number, turned: number, rgb: numb
     const [a, b] = [at(k + 1), at(k)];
     const n = unit(cross(sub(b, a), sub(top, a)));
     for (const p of [a, b, top]) {
-      o.push(...p, ...n, rgb[0], rgb[1], SAND, rgb[2]);
+      o.push(...p, ...n, rgb[0], rgb[1], EARTH_LAYER, rgb[2]);
     }
   }
 };
@@ -146,7 +140,7 @@ const clod = (o: number[], [x, y, z]: Vec3, r: number, turned: number, rgb: numb
     ]) {
       const m = q.reduce((s, p) => [s[0] + p[0] / q.length, 0, s[2] + p[2] / q.length], [0, 0, 0]);
       const n = unit([m[0] - x, q.length === 4 ? 0.5 * r : 1.2 * r, m[2] - z]);
-      const put = (p: Vec3) => o.push(...p, ...n, rgb[0], rgb[1], SAND, rgb[2]);
+      const put = (p: Vec3) => o.push(...p, ...n, rgb[0], rgb[1], EARTH_LAYER, rgb[2]);
       if (q.length === 4) {
         quad(
           q,

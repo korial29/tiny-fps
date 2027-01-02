@@ -124,6 +124,15 @@ const around = (o: number[], v: number[], [x0, z0, x1, z1]: number[], [a, b, c, 
   }
 };
 
+/** The bare sand's tone at (x, z): paler and darker in patches of ten metres; litter from the first trees on (a cove's own line: the landing's hill). */
+export const sandTone = (def: WorldDef, x: number, z: number): number[] => {
+  // A generated beach's palette (WorldDef.cove), else the hand-made map's sand.
+  const [pale, litter] = def.cove?.sand ?? [PALE, LITTER];
+  const k = 0.92 + 0.16 * noise(x / 11, z / 11, 5);
+  const t = clamp((x - (def.cove?.litter ?? FRAME.trees + 2)) / 14, 0, 1);
+  return pale.map((v, m) => (v + (litter[m] - v) * t) * k);
+};
+
 const made = new WeakMap<WorldDef, [number[], number[]]>();
 
 /**
@@ -142,8 +151,6 @@ const build = (def: WorldDef): [number[], number[]] => {
   const [x0, z0, cell, nx, nz] = r
     ? [r.x0, r.z0, r.cell, r.nx, r.nz]
     : [FRAME.sea, 0, 10, (FRAME.east - FRAME.sea) / 10 + 1, ZED / 10 + 1];
-  // A generated beach's palette (WorldDef.cove), else the hand-made map's sand.
-  const [pale, litter] = def.cove?.sand ?? [PALE, LITTER];
   const K = RINGS.length;
   const lines = (o: number, n: number) => [
     ...RINGS.map(d => o - d).reverse(),
@@ -177,10 +184,7 @@ const build = (def: WorldDef): [number[], number[]] => {
             (at(i, j0) - at(i, j1)) / (zs[j1] - zs[j0]),
           ])
         : [0, 1, 0];
-      // Paler and darker in patches of ten metres; litter from the first trees on (a cove's own line: the landing's hill).
-      const k = 0.92 + 0.16 * noise(x / 11, z / 11, 5);
-      const t = clamp((x - (def.cove?.litter ?? FRAME.trees + 2)) / 14, 0, 1);
-      const c = pale.map((v, m) => (v + (litter[m] - v) * t) * k);
+      const c = sandTone(def, x, z);
       // A cove's grass over its sand (WorldDef.cove.turf: the landing's dune's patches at its top),
       // its share on the sand's layer: the shader paints it (turf.ts).
       const turf = def.cove?.turf;

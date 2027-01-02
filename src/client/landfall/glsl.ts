@@ -65,10 +65,14 @@ export const BEACH_ROCK = `#ifdef BEACH
 #endif
 `;
 
-/** The sand's grain (none where the landing's mud is whole, beachhead/trench/glsl.ts), a cove's grass (turf.ts) and footprints, the tarps, the forest (Decor.forest at //FOREST), the grates and the hull's panels. */
-export const BEACH_SURFACE = `#ifdef BEACH
-float bw=0.,hk=0.,lc=0.;bool bs=abs(L-(${SAND}))<.005;if(bs&&L>${SAND - 0.98 * MUD_BAND})${GRAIN}
-${TURF_GLSL}if(abs(L-(${TARP}))<.001)${TARP_GLSL}
+/**
+ * The sand's grain (none where the landing's mud is whole, beachhead/trench/glsl.ts, nor where `own` holds), a cove's grass
+ * (`turf`: turf.ts, or none for the landing's storm, which lays its own) and footprints, the tarps, the forest (Decor.forest at //FOREST), the grates and the
+ * hull's panels.
+ */
+export const beachSurface = (turf: string, own?: string) => `#ifdef BEACH
+float bw=0.,hk=0.,lc=0.;bool bs=abs(L-(${SAND}))<.005;if(bs&&L>${SAND - 0.98 * MUD_BAND}${own ? `&&!(${own})` : ''})${GRAIN}
+${turf}if(abs(L-(${TARP}))<.001)${TARP_GLSL}
 //FOREST
 if(abs(L-${TEX.GRATE}.)<.5)h*=${GRATE_RELIEF}.;
 #ifdef PRINTS
@@ -77,6 +81,8 @@ if(bs){float pr=smoothstep(.1,.45,P.y-${FRAME.water}.);h+=prh*pr;c*=1.-.38*prk*p
 if(abs(L-(${HULL}))<.005)${PANEL}
 #endif
 `;
+
+export const BEACH_SURFACE = beachSurface(TURF_GLSL);
 
 /** The highlights of the wet sand, the metals and the grates. */
 export const BEACH_SPEC = `#ifdef BEACH

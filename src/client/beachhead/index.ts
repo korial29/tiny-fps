@@ -49,6 +49,9 @@ import { hedgehog } from './hedgehog';
 import { post } from './post';
 import { sandstone } from './rock/texture';
 import { seawall } from './seawall';
+import { overHill } from './hill/ground';
+import { mow } from './hill/turf-texture';
+import { tufts } from './hill/tufts';
 import { trenches } from './trench/index';
 import { wear } from './trench/panel-texture';
 import { churn } from './trench/soil-texture';
@@ -162,6 +165,7 @@ const undergrowth = (def: WorldDef) => {
   for (const [x, y, z, s] of bunkerTufts()) {
     marram(brush, low, x, y - 0.05, z, s);
   }
+  tufts(brush);
   const [far, distant] = [tiled(low, GRASS_TILE), tiled(stand, GRASS_TILE)];
   return {
     grass: distant.concat(far, tiled(brush, GRASS_TILE)),
@@ -191,13 +195,14 @@ export function* beachhead(
   const held = bannersOf(crests);
   yield;
   const { grass, grassFar, grassDistant } = undergrowth(def);
-  const sand = shore(def);
+  // A copy: shore.ts keeps its own, the beach's.
+  const sand = overHill(shore(def).slice());
   yield;
   return {
     land: land.concat(works, rocks, frigate()),
     dressing,
     sky: [],
-    layers: wear(churn(formwork(sandstone(drawnLayers())))),
+    layers: mow(wear(churn(formwork(sandstone(drawnLayers()))))),
     glass: [],
     rock: GRANITE,
     grass,

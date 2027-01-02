@@ -22,8 +22,8 @@ export const SPOIL = {
   fresh: [0.17, 0.11, 0.063],
   dug: [0.27, 0.185, 0.11],
   dry: [0.47, 0.365, 0.245],
-  /** Its outer edge, run out into the sand. */
-  edge: [0.54, 0.47, 0.36],
+  /** Metres over the ground round it at which it is all earth: none where it comes up through that. */
+  meets: 0.3,
 };
 /**
  * The mud down the floors (mud.ts, the user, 2027-01-01: "with mud at the bottom"): `tread` m over the sand, its
@@ -52,7 +52,8 @@ export const MUD = {
 /**
  * What the mud wears (the user, 2027-01-02: "improve the ground textures of the trenches, the mud"): a layer of the
  * landing's textures nothing else here draws (soil-texture.ts), laid twice every `tile` m, turned, one or the other by a third
- * laying every `broad` m, which also lifts and sinks it; `gain` brings its mean to 1; its relief `high` m. `soaked`: the
+ * laying every `broad` m, which also lifts and sinks it; `gain` brings its mean to 1; its relief `high` m, strong enough
+ * for a ridge, a clod or a sole to be lit on one side and dark on the other (the user, 2027-01-02: "use bump mapping?"). `soaked`: the
  * tones (linear red) between which the mud goes from soaked to stiff; `pool`: from a puddle to its shore.
  */
 export const MUD_TEX = {
@@ -60,7 +61,7 @@ export const MUD_TEX = {
   tile: 1.5,
   broad: 6.1,
   gain: 3.3,
-  high: 0.055,
+  high: 0.16,
   soaked: [0.08, 0.175],
   pool: [0.035, 0.06],
 };

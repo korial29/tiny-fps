@@ -6,6 +6,7 @@ import { hash } from '../../../shared/maths/hash';
 import { fbm, noise } from '../../../shared/maths/noise';
 import { mix } from '../../mesh';
 import { layered } from '../layers';
+import { ROUGH } from '../hill/data';
 import { MUD_TEX } from './data';
 
 type Rgb = [number, number, number];
@@ -49,13 +50,14 @@ const trodden = (u: number, v: number): [number, number] => {
   return [k, h];
 };
 
-const churned = (u: number, v: number): [Rgb, number] => {
+/** The texel at (u, v): the trenches' mud, or the hill's earth (`rough`): no sole, larger clods, runnels down v, more stones and roots. */
+const churned = (u: number, v: number, rough = false): [Rgb, number] => {
   const wu = u + 0.09 * (noise(u * 4, v * 4, 501, 4) - 0.5);
   const wv = v + 0.09 * (noise(u * 4, v * 4, 503, 4) - 0.5);
   const [pu, pv] = [(wu + 1) % 1, (wv + 1) % 1];
   const broad = fbm(pu * 3, pv * 3, 505, 3, 3);
   // Ridges where boots have pushed it up, smeared one way.
-  const ridge = 1 - 2 * Math.abs(fbm(pu * 7, pv * 4, 507, 3, 7) - 0.5) * 1.6;
+  const ridge = 1 - 2 * Math.abs(fbm(pu * 7, pv * (rough ? 7 : 4), 507, 3, 7) - 0.5) * 1.6;
   const fine = noise(u * 42, v * 42, 509, 42);
   // Clods: round lumps in the cells of a grid, some left out.
   let clod = 0;
@@ -79,13 +81,18 @@ const churned = (u: number, v: number): [Rgb, number] => {
     }
   }
   let h = 0.02 + 0.36 * broad + 0.3 * clamp(ridge) ** 2 + 0.36 * clod + 0.13 * fine;
-  const [k, lug] = trodden(u, v);
+  if (rough) {
+    // Runnels the rain has cut, washed smooth at the bottom.
+    const run = clamp(1 - 9 * Math.abs(fbm(pu * 6, pv * 3, 533, 2, 3) - 0.5));
+    h = 1.15 * h * (1 - 0.75 * run) + 0.05 * run;
+  }
+  const [k, lug] = rough ? [0, 0] : trodden(u, v);
   h = h * (1 - 0.8 * k) + 0.06 * k + lug;
   let c = mix(LOW, HIGH, clamp(1.5 * h - 0.3 + 0.25 * (fine - 0.5)));
   // Pebbles, washed clean.
   const P = 20;
   const [a, b] = [Math.floor(u * P), Math.floor(v * P)];
-  if (k < 0.1 && hash(a, b, 521) < 0.05) {
+  if (k < 0.1 && hash(a, b, 521) < (rough ? 0.13 : 0.05)) {
     const d = Math.hypot(u * P - a - 0.5, (v * P - b - 0.5) * 1.3);
     const r = 0.25 + 0.22 * hash(a, b, 523);
     if (d < r) {
@@ -94,7 +101,7 @@ const churned = (u: number, v: number): [Rgb, number] => {
     }
   }
   // Straw and root ends, a texel wide.
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < (rough ? 16 : 9); i++) {
     const q = (n: number) => hash(i, n, 527);
     const [x, y, way] = [off(u, q(0)), off(v, q(1)), 6.28 * q(2)];
     const f = x * Math.cos(way) + y * Math.sin(way);
@@ -107,8 +114,9 @@ const churned = (u: number, v: number): [Rgb, number] => {
   return [c, clamp(h)];
 };
 
-/** Paints the layer over `px`, every layer of the landing's textures. */
+/** Paints the two layers over `px`, every layer of the landing's textures. */
 export const churn = (px: Uint8ClampedArray): Uint8ClampedArray => {
-  layered(px, [[MUD_TEX.layer, 1]], churned);
+  layered(px, [[MUD_TEX.layer, 1]], (u, v) => churned(u, v));
+  layered(px, [[ROUGH.layer, 1]], (u, v) => churned(u, v, true));
   return px;
 };

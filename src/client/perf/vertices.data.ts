@@ -139,7 +139,8 @@ export const VARIANT_SCENERY: Record<string, { all: number; detail: number }> = 
   // bedded cliff and its columns, the scree, the wire in three steps (a tile draws one of them) with its tape and its
   // plates laid once, the casemates and the marram on them. 1,922,235 with both changes together.
   // +42,078 (2027-01-02): the wire over the trenches' banks wherever it still holds a body, fenced and taped on that side too.
-  'landfall:assault': { all: 1964313, detail: 0 },
+  // +19,062 (2027-01-02): short tufts on the hill's grass and banks, 15 cm at most, drawn near the eye alone (beachhead/hill/tufts.ts).
+  'landfall:assault': { all: 1983375, detail: 0 },
   'landfall:boss:jarl': { all: 2064561, detail: 0 },
   'highline:boss:dreadnought': { all: 785646, detail: 483915 },
   'seraphfall:boss:kazehime': { all: 761940, detail: 0 },

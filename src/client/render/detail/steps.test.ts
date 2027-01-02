@@ -68,3 +68,23 @@ describe('dressing in steps', () => {
     }
   });
 });
+
+describe('dressing out of sight', () => {
+  it('asks each step by its own points when they are `apart`, else the tiles once', () => {
+    for (const apart of [true, false]) {
+      const asked: number[] = [];
+      const { drawer } = laySteps(row(4, 5), { tile: 5, reach: 20, end: 55, apart }, (_, runs) => {
+        asked.push(runs.length);
+        return () => new Uint8Array(4);
+      });
+      let n = 0;
+      const gl = { TRIANGLES: 4, drawArrays: () => n++ } as unknown as Parameters<typeof drawer>[0];
+      drawer(gl, 0)(ALL, [0, 0, 1]);
+      expect(n).toBe(0);
+      // The shadow maps have them all the same.
+      drawer(gl, 0)(ALL, [0, 0, 1], true);
+      expect(n).toBeGreaterThan(0);
+      expect(asked).toEqual(apart ? [1, 1, 1, 1] : [5]);
+    }
+  });
+});

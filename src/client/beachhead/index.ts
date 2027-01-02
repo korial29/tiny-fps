@@ -50,6 +50,7 @@ import { post } from './post';
 import { sandstone } from './rock/texture';
 import { seawall } from './seawall';
 import { trenches } from './trench/index';
+import { overLip, sunFirst } from './unseen';
 import { together, wires } from './wire/index';
 
 /** The beach's cover: hedgehogs, concrete barriers, boulders; and the trench's gabion rims. */
@@ -188,6 +189,7 @@ export function* beachhead(
   const held = bannersOf(crests);
   yield;
   const { grass, grassFar, grassDistant } = undergrowth(def);
+  const [sand, lit] = sunFirst(shore(def), def.sun.dir);
   yield;
   return {
     land: land.concat(works, rocks, frigate()),
@@ -205,7 +207,10 @@ export function* beachhead(
     leaves: LEAVES,
     forest: FOREST_GLSL + BARK_PIXEL + FERN_VEINS,
     blazes: [],
-    sand: shore(def),
+    sand,
+    lit,
+    run: 24,
+    sight: overLip,
     sea: storm ? [] : lagoon(def),
     smoke: [],
     shader: BEACH_SHADER,

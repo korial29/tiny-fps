@@ -23,6 +23,8 @@ export interface StepsAt {
   tile: number;
   reach: number;
   end: number;
+  /** Its sight goes by each step's own points, not by the bounds its tile has for all: a low step is hidden where a tall one shows. */
+  apart?: boolean;
 }
 
 /** Dressing by the tile. */
@@ -65,7 +67,11 @@ export interface Dressing {
 }
 
 /** `sight`: what the map itself hides of them (Decor.sight). */
-export const laySteps = (steps: Steps, { reach, end }: StepsAt, sight?: SightOf): Dressing => {
+export const laySteps = (
+  steps: Steps,
+  { reach, end, apart }: StepsAt,
+  sight?: SightOf,
+): Dressing => {
   const tiles = steps.all();
   const n = tiles.length;
   const box = new Float32Array(n * 6);
@@ -101,7 +107,10 @@ export const laySteps = (steps: Steps, { reach, end }: StepsAt, sight?: SightOf)
     run,
   );
   const draws = new Int32Array(n * 2);
-  const look = sight?.(v, [near, far, rough, cast, bare]);
+  // Asked of each step by its own points, or of the tiles once.
+  const looks = apart
+    ? [near, far, rough, bare].map(s => sight?.(v, [s]))
+    : [sight?.(v, [near, far, rough, cast, bare])];
   return {
     v,
     drawer: (gl, from) => {
@@ -120,11 +129,12 @@ export const laySteps = (steps: Steps, { reach, end }: StepsAt, sight?: SightOf)
         }
         // No tile of another step's drawn through (gap 0).
         const [a, b] = [reach * scale, end * scale];
-        const on = look?.(m, eye);
-        draw(seen(near, m, draws, 0, eye, a, false, Infinity, on));
-        draw(seen(far, m, draws, 0, eye, a, true, b, on));
-        draw(seen(rough, m, draws, 0, eye, b, true, Infinity, on));
-        draw(seen(bare, m, draws, GAP, undefined, 0, false, Infinity, on));
+        const all = apart ? undefined : looks[0]?.(m, eye);
+        const on = (k: number) => (apart ? looks[k]?.(m, eye) : all);
+        draw(seen(near, m, draws, 0, eye, a, false, Infinity, on(0)));
+        draw(seen(far, m, draws, 0, eye, a, true, b, on(1)));
+        draw(seen(rough, m, draws, 0, eye, b, true, Infinity, on(2)));
+        draw(seen(bare, m, draws, GAP, undefined, 0, false, Infinity, on(3)));
       };
     },
   };

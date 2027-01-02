@@ -6,6 +6,7 @@
 // whole in the frame and in the sun's map, they cost a third of the frame more.
 import { createSteps, laySteps, type Dressing } from '../../render/detail/steps';
 import type { Vec3 } from '../../mesh';
+import { overLip } from '../unseen';
 import { duckboards, firesteps } from './boards';
 import { LEVEL } from './data';
 import type { P } from './field';
@@ -28,5 +29,5 @@ export const trenches = (sun: Vec3): Dressing => {
   firesteps(o);
   solids(o);
   loose(o);
-  return laySteps(o, LEVEL);
+  return laySteps(o, { ...LEVEL, apart: true }, overLip);
 };

@@ -14,6 +14,7 @@ import { tube } from '../../shape/sweep';
 import { along as move, blend } from '../../shape/vec';
 import { flat } from '../paint';
 import { face } from '../trench/kit';
+import { overLip } from '../unseen';
 import {
   BARB,
   BLACK,
@@ -294,7 +295,8 @@ export const wireSteps = (runs: readonly WireRun[]): Steps => {
 };
 
 /** The wire, laid out. */
-export const wires = (runs: readonly WireRun[]): Dressing => laySteps(wireSteps(runs), WIRE_LEVEL);
+export const wires = (runs: readonly WireRun[]): Dressing =>
+  laySteps(wireSteps(runs), { ...WIRE_LEVEL, apart: true }, overLip);
 
 /** Two dressings as one. */
 export const together = (a: Dressing, b: Dressing): Dressing => ({

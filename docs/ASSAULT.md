@@ -539,7 +539,7 @@ the roles once a tick (`landSquad()`):
   split between the standing bunkers' zones, then all hold the summit once it unlocks.
 - **Gunners** (`gunner.ts` Lay). A gunner stays on its man until another is 20 m nearer, leads him by the
   bolt's flight (up to 1 s), and finds its range by its bolts: wide on a man just come out, on him
-  after 4 s in sight (`GUN_HOME`). It keeps the range from one man to the next, and loses it with
+  after 2.8 s in sight (`GUN_HOME`). It keeps the range from one man to the next, and loses it with
   nobody in sight. So a dash between two covers is much safer than a run in the open. It looks for a
   crouched man at his own height, not over his cover.
 - **Bunkers.** The nav mesh runs under the casemates' walls. Bots therefore go in and out by the
@@ -603,6 +603,11 @@ the roles once a tick (`landSquad()`):
   attackers stood jammed up there; freed by hand, they took it in 10 rounds of 16 for 2. A rally point moved into
   the summit's sight, the rear's seats nearer, and the defender on foot kept up on the ground or by the door
   changed nothing beyond the noise. The 48 % of 2026-12-23 is from before the easing above.
+
+  **The guns' aim a fifth tighter** (the user, 2027-01-02): `GUN_SHAKE` 0.037 for 0.045, `GUN_COLD` 36 for 37, `GUN_HOME`
+  2.8 s for 3.5. In 96 simulated rounds each, the summit is taken 50 times for 68, the first bunker falls at 157 s for
+  138 (medians), and the guns down 15.7 attackers a round on the beach before it for 7.4. Tighter still (0.03, 2.3 s):
+  16 of 48, not kept.
 
 ## Pull requests, in order
 

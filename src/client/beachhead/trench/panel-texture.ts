@@ -31,11 +31,9 @@ const TEARS = [
 
 const woven = (u: number, v: number, muddy: boolean): [Rgb, number] => {
   const [x, y] = [Math.floor(u * SIZE), Math.floor(v * SIZE)];
-  // A tape over, a tape under, two texels each; some tapes paler from end to end.
-  const [i, j] = [x >> 1, y >> 1];
-  const over = (i + j) & 1;
-  const tape = over ? hash(i, 1, 541) : hash(j, 2, 541);
-  const edge = over ? x & 1 : y & 1;
+  // A thread over, a thread under, a texel each (two read as blocky knots up close); some paler from end to end.
+  const over = (x + y) & 1;
+  const tape = over ? hash(x, 1, 541) : hash(y, 2, 541);
   const broad = fbm(u * 3, v * 3, 543, 3, 3);
   const blot = noise(u * 7, v * 5, 545, 35);
   // Rain runs down it from the top: long along v.
@@ -45,8 +43,8 @@ const woven = (u: number, v: number, muddy: boolean): [Rgb, number] => {
   const fold = clamp(1 - crease * 11);
   let c = mix(TAN, STAIN, clamp(1.9 * (broad - 0.45) + 0.55 * rain + 0.4 * clamp(blot - 0.62) * 3));
   c = mix(c, PALE, clamp(0.9 * clamp(0.42 - broad) * 3 + 0.3 * fold));
-  let k = 0.84 + 0.18 * tape + 0.08 * over - 0.06 * edge;
-  let h = 0.3 + 0.03 * over + 0.03 * tape + 0.14 * fold;
+  let k = 0.82 + 0.13 * tape + 0.12 * over;
+  let h = 0.3 + 0.03 * over + 0.14 * fold;
   // A seam where two widths overlap, stitched beside it.
   if (x === 66) {
     k *= 0.55;

@@ -124,6 +124,9 @@ export default {
     // The walls' panels close by (the user, 2027-01-02: "no plain texture on the trenches' panels"): cloth and sheets, 1.5 m off.
     clothnear: free([124.2, 33.7, 43], [121.6, 33.2, 44.6], 80),
     sheetnear: free([124.2, 33.7, 47.6], [126.4, 33.2, 49.2], 80),
+    // The gabions outside the trenches, in the same cloth: round the north nest's gun and the command post.
+    nestcells: free([107.6, 32.6, 73.4], [103.6, 30.4, 70], 70),
+    ringcells: free([135, 39.4, 54], [143, 37.6, 60], 70),
     parados: free([121.5, 35.05, 45.7], [110, 31, 47], 80),
     // The bunkers' passages: from the back door toward the front trench, and back from there.
     passsouth: free([111, 31.7, 36], [121, 31.5, 36], 85),

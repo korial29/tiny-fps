@@ -9,10 +9,12 @@
 //   each joint.
 import { hash } from '../../shared/maths/hash';
 import type { Vec3 } from '../mesh';
-import { section, skin } from '../shape/sweep';
+import { section, skin, type Paint } from '../shape/sweep';
 import { BARRIER, CONCRETE, GABION } from './data';
 import { walk } from './line';
 import { concrete, flat } from './paint';
+import { WEAR } from './trench/data';
+import { mudLayer } from './trench/mud';
 
 type Ground = (x: number, z: number) => number;
 
@@ -123,8 +125,18 @@ export const gabion = (
     const at = (y: number, k2: number) =>
       section([cx, y, cz], T, X, a * k2, w * k2, plain ? 8 : GABION.sides, GABION.e);
     const shade = 1 + GABION.wander * (h(2) - 0.5);
-    const cloth = GABION.cloth.map(v => v * shade);
-    const base = o.length;
+    // The trenches' woven cloth (trench/panel-texture.ts), each cell from its own place in it, a little askew for the
+    // cells' ends; darker at the foot, where the wet earth stains the liner.
+    const cloth: Paint = ([x, y, z]) => {
+      const u = (x - cx) * (tx + 0.5 * X[0]) + (z - cz) * (tz + 0.5 * X[2]);
+      const t = Math.min(Math.max((y - g) / 0.4, 0), 1);
+      return [
+        (2 * u) / WEAR.tile + 2 * h(4),
+        (2 * (y - g)) / WEAR.tile + 2 * h(5),
+        WEAR.cloth,
+        GABION.light * shade * (0.72 + 0.28 * t),
+      ];
+    };
     skin(
       o,
       plain
@@ -135,23 +147,16 @@ export const gabion = (
             at(top - 0.03, 1),
             at(top, 0.97),
           ],
-      flat(cloth),
+      cloth,
     );
-    // Darker at the foot, where the wet earth stains the liner.
-    for (let i = base; i < o.length; i += 10) {
-      const t = Math.min(Math.max((o[i + 1] - g) / 0.4, 0), 1);
-      const kf = 0.72 + 0.28 * t;
-      o[i + 6] *= kf;
-      o[i + 7] *= kf;
-      o[i + 9] *= kf;
-    }
-    // The earth inside, a little under the rim, heaped at its middle.
+    // The earth inside, a little under the rim, heaped at its middle: the trenches' own.
+    const dry = 0.58 + 0.13 * h(3);
     skin(
       o,
       plain
         ? [at(top - 0.02, 0.97), [[cx, top - 0.03, cz]]]
         : [at(top - 0.02, 0.95), at(top - 0.06, 0.6), [[cx, top - 0.03, cz]]],
-      flat(GABION.earth.map(v => v * (0.9 + 0.2 * h(3)))),
+      () => [GABION.earth[0] * dry, GABION.earth[1] * dry, mudLayer(1), GABION.earth[2] * dry],
     );
     // The steel post at the cell's first joint (and at the last one's end).
     for (const [px, pz] of k === n - 1

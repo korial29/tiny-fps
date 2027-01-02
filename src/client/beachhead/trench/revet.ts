@@ -481,23 +481,6 @@ const cells = (o: Steps, ps: Panel[]) => {
       const y = v[k + 1];
       return out > -0.01 || (y > foot + high - 0.08 && y > spoilAt(v[k], v[k + 2])[0] - 0.01);
     };
-    // Their cloth is the walls', their earth the mud's.
-    const lined = (v: number[], k: number) => {
-      const [r, g, l, b] = v.slice(k + 6, k + 10);
-      if (l !== -1) {
-        return;
-      }
-      const is = (c: number[]) =>
-        Math.abs(g / r - c[1] / c[0]) + Math.abs(b / r - c[2] / c[0]) < 1e-6;
-      if (is(GABION.cloth)) {
-        const u = (v[k] - p.a[0]) * p.t[0] + (v[k + 2] - p.a[1]) * p.t[2];
-        const at = 2 * hash(p.s, v[k + 1] > foot + course ? 1 : 0, 387);
-        const to = [(2 * u) / WEAR.tile + at, (2 * (v[k + 1] - foot)) / WEAR.tile, WEAR.cloth];
-        v.splice(k + 6, 4, ...to, (0.92 * r) / GABION.cloth[0]);
-      } else if (is(GABION.earth)) {
-        v[k + 8] = mudLayer(1);
-      }
-    };
     for (const [to, plain] of [
       [near, false],
       [far, true],
@@ -507,7 +490,6 @@ const cells = (o: Steps, ps: Panel[]) => {
       gabion(v, line, course + 0.04, () => foot + course, 1700 + p.s, plain);
       for (let i = 0; i < v.length; i += 3 * STRIDE) {
         if ([0, 1, 2].some(k => shown(v, i + k * STRIDE))) {
-          [0, 1, 2].forEach(k => lined(v, i + k * STRIDE));
           to.push(...v.slice(i, i + 3 * STRIDE));
         }
       }

@@ -72,7 +72,8 @@ export const GABION = {
   sides: 12,
   e: 0.3,
   bulge: 0.04,
-  cloth: [0.46, 0.42, 0.31],
+  /** Of the trenches' woven cloth (trench/panel-texture.ts). */
+  light: 0.92,
   wander: 0.14,
   earth: [0.24, 0.19, 0.12],
   steel: [0.33, 0.34, 0.33],

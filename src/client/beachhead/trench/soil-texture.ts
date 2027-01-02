@@ -10,15 +10,15 @@ import { MUD_TEX } from './data';
 
 type Rgb = [number, number, number];
 const [LOW, HIGH, PEBBLE, STRAW]: Rgb[] = [
-  [60, 55, 50],
-  [222, 212, 196],
+  [74, 69, 64],
+  [196, 188, 176],
   [214, 212, 206],
   [226, 206, 156],
 ];
 /** The clods: how many a tile's side, how high. */
 const CLODS = [
-  [9, 0.75],
-  [21, 1],
+  [8, 0.8],
+  [19, 0.75],
 ];
 /** From `b` to `a` on a tile that repeats. */
 const off = (a: number, b: number) => a - b - Math.round(a - b);
@@ -59,26 +59,29 @@ const churned = (u: number, v: number): [Rgb, number] => {
   const fine = noise(u * 42, v * 42, 509, 42);
   // Clods: round lumps in the cells of a grid, some left out.
   let clod = 0;
+  // Out of round, and dragged one way.
+  const cu = u + 0.035 * (noise(u * 14, v * 14, 529, 14) - 0.5) + 0.05 * (broad - 0.5);
+  const cv = v + 0.05 * (noise(u * 14, v * 14, 531, 14) - 0.5);
   for (const [N, big] of CLODS) {
-    const [ci, cj] = [Math.floor(u * N), Math.floor(v * N)];
+    const [ci, cj] = [Math.floor(cu * N), Math.floor(cv * N)];
     for (let i = ci - 1; i <= ci + 1; i++) {
       for (let j = cj - 1; j <= cj + 1; j++) {
-        const [a, b] = [(i + N) % N, (j + N) % N];
-        if (hash(a, b, 511) < 0.5) {
+        const [a, b] = [(i + 2 * N) % N, (j + 2 * N) % N];
+        if (hash(a, b, 511) < 0.3) {
           const r = 0.35 + 0.55 * hash(a, b, 513);
           const d = Math.hypot(
-            u * N - i - hash(a, b, 515),
-            (v * N - j - hash(a, b, 517)) * (1 + 0.5 * hash(a, b, 519)),
+            cu * N - i - hash(a, b, 515),
+            (cv * N - j - hash(a, b, 517)) * (1 + 0.5 * hash(a, b, 519)),
           );
           clod = Math.max(clod, big * r * Math.sqrt(clamp(1 - (d / r) ** 2)));
         }
       }
     }
   }
-  let h = 0.03 + 0.26 * broad + 0.24 * clamp(ridge) ** 2 + 0.5 * clod + 0.12 * fine;
+  let h = 0.02 + 0.36 * broad + 0.3 * clamp(ridge) ** 2 + 0.36 * clod + 0.13 * fine;
   const [k, lug] = trodden(u, v);
   h = h * (1 - 0.8 * k) + 0.06 * k + lug;
-  let c = mix(LOW, HIGH, clamp(1.75 * h - 0.3 + 0.25 * (fine - 0.5)));
+  let c = mix(LOW, HIGH, clamp(1.5 * h - 0.3 + 0.25 * (fine - 0.5)));
   // Pebbles, washed clean.
   const P = 20;
   const [a, b] = [Math.floor(u * P), Math.floor(v * P)];

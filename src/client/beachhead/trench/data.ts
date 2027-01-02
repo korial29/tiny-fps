@@ -41,7 +41,7 @@ export const MUD = {
   ragged: 0.5,
   /** Soaked, in the hollows; stiffer, on the heaps and down the middle. */
   wet: [0.088, 0.064, 0.044],
-  stiff: [0.2, 0.147, 0.1],
+  stiff: [0.18, 0.137, 0.098],
   /** The puddles: one tried every `each` m, `r` m across its half, `high` m over the mud's bottom; at `deep` of its half the water is at its darkest. */
   pool: { each: 1.55, r: [0.45, 1.15], high: 0.014, deep: 0.66, rgb: [0.03, 0.026, 0.022] },
   /** The boots' prints, either side of the duckboards: a stride, how far off the middle, half a sole's length and width. */
@@ -59,9 +59,9 @@ export const MUD_TEX = {
   layer: TEX.LAVA,
   tile: 1.5,
   broad: 6.1,
-  gain: 3.4,
+  gain: 3.3,
   high: 0.055,
-  soaked: [0.075, 0.175],
+  soaked: [0.08, 0.175],
   pool: [0.035, 0.06],
 };
 /**

@@ -23,5 +23,5 @@ if(mw>0.){vec4 me=${read('mb', tile, '+.37')};mt=mw<1.?mix(mt,me,mw):me;}
 float mh=mt.a+.5*(md.a-.48),up=smoothstep(.6,.9,n.y),ms=1.-smoothstep(${soaked.map(glf).join(',')},c.r),ml=mix(.06,.4,ms)+.45*(1.-smoothstep(${pool.map(glf).join(',')},c.r)),mf=1.-smoothstep(.6,2.5,pw*${glf(SIZE / tile)}),mm=smoothstep(ml+.3,ml,mh);
 mq=mk*up*smoothstep(ml+.04,ml-.04,mh);
 c*=mix(vec3(1),mt.rgb*${glf(gain)}*(.76+.5*md.a)*(1.-.4*mm)*(1.-.35*mq),mk);
-h+=mk*mf*${glf(high)}*max(mh,ml*up);bw=max(bw,mk*up*(.2+.35*mm));}
+h+=mk*mf*${glf(high)}*max(mh,ml*up);bw=max(bw,mk*up*(.28+.35*mm));}
 `;

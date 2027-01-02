@@ -22,6 +22,8 @@ const share = (x: number, z: number) =>
 
 /** The sand's layer where there is `of` mud, 0 to 1 (glsl.ts). */
 export const mudLayer = (of: number) => SAND - MUD_BAND * of;
+/** How much of it shows at (x, z), its colour and its texture: none yet where it comes up through the sand, so that its edge there is the sand's tone. */
+const shown = (x: number, z: number) => ease((share(x, z) - 0.55) / 0.45);
 
 /** The mud at a node of the lattice: metres over the relief (under it where it has run out), and how wet, 0 to 1. */
 const node = (() => {
@@ -67,13 +69,13 @@ export const tone = (x: number, z: number): number[] => {
     MUD.stiff,
     Math.min(Math.max(0.35 * mid + 1.5 * (n - 0.3) - 0.6 * wet, 0), 1),
   );
-  return blend(SPOIL.edge, c, share(x, z));
+  return blend(SPOIL.edge, c, shown(x, z));
 };
 
 /** The paint of the mud at (x, z): its tone, on its own layer as far as there is mud. */
 export const muddy = (x: number, z: number): [number, number, number, number] => {
   const [r, g, b] = tone(x, z);
-  return [r, g, mudLayer(share(x, z)), b];
+  return [r, g, mudLayer(shown(x, z)), b];
 };
 
 /** The floors' mud: the lattice's triangle `t`, smooth from one to the next. */

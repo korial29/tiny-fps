@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ROLE } from '../../../shared/kit';
 import { leads } from '../../play/leader';
-import { LEADER_DB, createChief, leaderOf } from './chief';
+import { MIX, createChief, leaderOf } from './chief';
 import type { Chief } from './chief';
 import { WORDS } from './words';
 
@@ -38,9 +38,23 @@ describe('the leader on the first barge', () => {
     chief.say([0, 2, 0], [0, 2, 1]);
     chief.say([0, 2, 0], [0, 2, 4]);
     const [near, far] = audio.line.mock.calls.map(c => (c as unknown[])[3] as number);
-    expect(near).toBe(LEADER_DB);
+    expect(near).toBe(MIX.terran.level);
     // The panner takes 6 dB off at twice its near distance.
     expect(far - near).toBeCloseTo(6, 1);
+  });
+
+  it('has the marine in the war, and the two others over it (the user, 2027-01-01: he was too loud)', () => {
+    const told = (['terran', 'krigare', 'hyoko'] as const).map(faction => {
+      const audio = fake();
+      const chief = createChief(audio, faction);
+      chief.say([0, 2, 0], [0, 2, 1]);
+      return [(audio.line.mock.calls[0] as unknown[])[3], chief.under];
+    });
+    expect(told).toEqual([
+      [14, -6],
+      [18, -8],
+      [18, -8],
+    ]);
   });
 
   it('is fetched once a class, and changes with it', async () => {

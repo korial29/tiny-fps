@@ -2,12 +2,12 @@
 /** How long each leader's words last, and when each phrase starts and ends, seconds. */
 export const WORDS = {
   terran: {
-    secs: 7.62,
+    secs: 7.56,
     phrases: [
-      [0.05, 1.5], // See that light on the hill?
-      [1.88, 3.16], // That's where we're going.
-      [3.52, 5.86], // Ramp drops, you run, and you don't stop.
-      [6.24, 7.57], // Good luck, marines!
+      [0.05, 1.19], // See that light on the hill?
+      [1.61, 2.5], // That's where we're going.
+      [3.11, 5.89], // Ramp drops, you run, and you don't stop.
+      [6.47, 7.44], // Good luck, marines!
     ],
   },
   krigare: {

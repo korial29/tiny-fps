@@ -1,6 +1,7 @@
 // The leader on the round's first barge (docs/ASSAULT.md "The leader's words"; the user, 2026-12-31): his own side's words to the
-// troops, one sprite a faction (scripts/leaders.py), in the voice of his briefings, over the storm and the engine. A chunk of its own, fetched with
-// the faction's sprite once the own player's class is known on the landing (play/net.ts), never in the main bundle.
+// troops, one sprite a faction (scripts/leaders.py), over the storm and the engine: in the voice of his briefings, but for the
+// marine's, a recording the user supplied (2027-01-02). A chunk of its own, fetched with the faction's sprite once the own player's
+// class is known on the landing (play/net.ts), never in the main bundle.
 import { ROLE } from '../../../shared/kit';
 import type { Vec3 } from '../../mesh';
 import type { Audio, Sprite } from '../../sfx/audio';
@@ -36,14 +37,19 @@ export const leaderOf = (role: number): Leader | undefined =>
         : 'terran';
 
 /**
- * His level, dB over the voices' bus: over the engine and the rain on the deck taken down by UNDER, and still told apart under a
- * burst. The mix's peak with a burst stays under the limiter's threshold (sfx/limiter.ts), which so never colours him.
+ * Each leader's `level`, dB over the voices' bus, and what the storm, the engines, a burst in the water or a knock of the hull lose
+ * while he speaks, `under`, dB: they make way for his whole voice, which is not thinned to pierce them (the user, 2026-12-31). The
+ * mix's peak with a burst stays under the limiter's threshold (sfx/limiter.ts), which so never colours him.
+ * The marine's was "too loud against the war" (the user, 2027-01-01): he sits in it now, about level with what is left instead of 7 dB
+ * over it, and a speech recogniser still has each of his words on the three lanes. The Krigare, lower and rougher, loses words there.
  */
-export const LEADER_DB = 18;
+export const MIX: Readonly<Record<Leader, { level: number; under: number }>> = {
+  terran: { level: 14, under: -6 },
+  krigare: { level: 18, under: -8 },
+  hyoko: { level: 18, under: -8 },
+};
 /** Metres a placed sound is at its level within (audio.ts NEAR). */
 const NEAR = 2;
-/** What the storm, the engines, a burst in the water or a knock of the hull lose while he speaks, dB: they make way for his whole voice, which is not thinned to pierce them (the user, 2026-12-31). */
-const UNDER = -8;
 
 export interface Chief {
   readonly faction: Leader;
@@ -51,7 +57,7 @@ export interface Chief {
   readonly secs: number;
   /** When each phrase starts and ends, seconds since say(): his gestures and his mouth go by them. */
   readonly phrases: readonly (readonly [from: number, to: number])[];
-  /** What the storm, the engines, a burst or a knock of the hull is played down by while he speaks, dB (UNDER). */
+  /** What the storm, the engines, a burst or a knock of the hull is played down by while he speaks, dB (MIX). */
   readonly under: number;
   /** His words fetched and decoded: say() is silent before. */
   readonly ready: Promise<unknown> | void;
@@ -65,20 +71,16 @@ export interface Chief {
 export const createChief = (audio: Pick<Audio, 'load' | 'line'>, faction: Leader): Chief => {
   const { secs, phrases } = WORDS[faction];
   const sprite = SPRITES[faction];
+  const { level, under } = MIX[faction];
   return {
     faction,
     secs,
     phrases,
-    under: UNDER,
+    under,
     ready: audio.load(sprite),
     say(at, eye) {
       const d = Math.hypot(at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]);
-      return audio.line(
-        sprite,
-        [0, secs],
-        at,
-        LEADER_DB + 20 * Math.log10(Math.max(d, NEAR) / NEAR),
-      );
+      return audio.line(sprite, [0, secs], at, level + 20 * Math.log10(Math.max(d, NEAR) / NEAR));
     },
   };
 };

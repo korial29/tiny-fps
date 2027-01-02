@@ -29,8 +29,11 @@ describe('createRenderer', () => {
       const [globe, fade, edge] = ob(moon, 90) as number[];
       expect(globe * 1_737_400).toBeCloseTo(90, 0);
       expect([fade, edge]).toEqual([0, 1]);
+      // While the crater fades, the globe is seen from the true height: the two move as one (the user, 2027-01-02).
+      const fading = ob(moon, ORBIT.SEAM + ORBIT.FADE / 2) as number[];
+      expect(fading[0] * 1_737_400).toBeCloseTo(ORBIT.SEAM + ORBIT.FADE / 2, 0);
       // In orbit: seen from kilometres up, the crater gone into it.
-      const high = ob(moon, ORBIT.SEAM + 300) as number[];
+      const high = ob(moon, ORBIT.TOP - 60) as number[];
       expect(high[0] * 1_737_400).toBeGreaterThan(5_000);
       expect(high.slice(1, 3)).toEqual([1, 1]);
       // A map with no relief never has one.

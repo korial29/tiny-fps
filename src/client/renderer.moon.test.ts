@@ -67,7 +67,7 @@ describe('createRenderer', () => {
       // ground, 8 on the globe (the user's lag in orbit).
       expect(frag).toContain('if(fa>=1.&&C.z>-1.3){o=vec4(gk,1);return;}');
       expect(frag).toContain('if(fa>.002)o.rgb=mix(o.rgb,gk,fa)');
-      expect(frag).toMatch(/vec3 ct\(vec2 q,float s\)\{[^}]*for\(int j=0;j<4;j\+\+\)/);
+      expect(frag).toMatch(/vec3 ct\(vec2 q,float s,float D[^)]*\)\{[^}]*for\(int j=0;j<4;j\+\+\)/);
       expect(frag).toMatch(/vec4 cr\(vec3 p,float s\)\{[^}]*for\(int j=0;j<8;j\+\+\)/);
     });
 

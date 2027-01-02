@@ -23,6 +23,7 @@ export const MOON_SHADER: SceneryShader = {
   orb: moonly,
   prints: def => !!def.relief && def.scenery === 'moon',
   stars: def => def.scenery === 'moon',
+  bareGround: true,
   glsl: {
     head: MOON_HEAD,
     sky: MOON_SKY,

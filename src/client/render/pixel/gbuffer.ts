@@ -6,7 +6,7 @@
 // The edges pass (edges.ts) reads it. A pixel nothing drew on reads `w` under 1.5 (NOTHING): the
 // sky's early return writes 0, the frame's clear the clear colour's alpha, 1. One drawn without
 // reaching PIXEL_OUT reads KIND.REST (START).
-import { PIXEL_OUT } from '../shader/pieces';
+import { LOOSE, PIXEL_GROUND, PIXEL_OUT } from '../shader/pieces';
 import { FOES, FOE_REACH } from './data';
 
 /**
@@ -66,6 +66,16 @@ if(C.z<-1.5)pk=${KIND.REST}.;
 o1=vec4(oc(pn),length(P-E),pk+min(max(dot(pn,pv),0.),.99));}
 `;
 
+/** What a loose ground's pixel adds to o1.x, a normal's (-1 to 1) otherwise. */
+export const MARK = 4;
+
+/**
+ * After WRITE, in the shaders of a scenery with PIXEL_GROUND alone: the loose ground (its layer LOOSE
+ * over a texture's, or a quarter of it on the way to a lip that is not) marked in o1.x, which the lines' pass reads back (edgesFrag()'s `ground`).
+ */
+const GROUND = `if(Z<1.5&&C.z>0.&&fract(C.z)>${LOOSE / 4}&&fract(C.z)<.5)o1.x+=${MARK}.;
+`;
+
 /** The uniforms WRITE adds. */
 export const NAMES = ['Fe', 'Fn'];
 
@@ -88,5 +98,5 @@ export const twin = (frag: string) => {
   return frag
     .replace('out vec4 o;', DECLARE)
     .replaceAll('void main(){', START)
-    .replace(PIXEL_OUT, WRITE);
+    .replace(PIXEL_OUT, frag.includes(PIXEL_GROUND) ? WRITE + GROUND : WRITE);
 };

@@ -11,14 +11,16 @@ import { STRIDE } from '../mesh';
 import { PEBBLES, RANGES, RANGE_COLS, SKY, heavens, moonscape, strewn } from '.';
 import { craters, pocks } from './craters';
 import { CRATER_MIN } from './data';
-import { rifted } from './rift';
+import { rift, rifted } from './rift';
 import { FAR } from '../render';
+import { LOOSE } from '../render/shader/pieces';
 
 // The scenery as render.ts draws it: the stars and the Earth last.
 const v = moonscape(MOON).concat(heavens());
-const verts = Array.from({ length: v.length / STRIDE }, (_, i) =>
-  v.slice(i * STRIDE, (i + 1) * STRIDE),
-);
+/** The vertex `i` of `o`, its layer without the pixel mode's mark on loose ground (LOOSE). */
+const nth = (o: number[], i: number) =>
+  o.slice(i * STRIDE, (i + 1) * STRIDE).map((c, k) => (k === 8 && c > 0 ? Math.floor(c) : c));
+const verts = Array.from({ length: v.length / STRIDE }, (_, i) => nth(v, i));
 const C = [80, 0, 140];
 const dist = (p: number[], c: number[]) => Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2]);
 /** The ranges on the horizon: what glows with a level normal. */
@@ -107,6 +109,25 @@ describe('moonscape', () => {
         ),
       ).toBe(false);
     }
+  });
+
+  it('marks the craters, rims and crests for the pixel mode to draw without ink, not the rift nor the rocks', () => {
+    const loose = new Set(verts.filter((_, i) => v[i * STRIDE + 8] % 1 === LOOSE));
+    expect(verts.filter(pitted).every(p => loose.has(p))).toBe(true);
+    expect([...loose].every(p => p[8] === TEX.STONE)).toBe(true);
+    // The rift marks its own ground but for the cliffs' lips, where a wall starts.
+    const own: number[] = [];
+    rift(own, MOON);
+    const key = (p: number[]) => `${p[0]},${p[1].toFixed(2)},${p[2]}`;
+    const points = Array.from({ length: own.length / STRIDE }, (_, k) =>
+      own.slice(k * STRIDE, (k + 1) * STRIDE),
+    );
+    const stone = points.filter(p => Math.floor(p[8]) === TEX.STONE);
+    const tops = new Set(
+      points.filter(p => p[8] !== Math.floor(p[8]) + LOOSE && p[8] !== TEX.STONE).map(key),
+    );
+    expect(stone.some(p => p[8] % 1 === LOOSE)).toBe(true);
+    expect(stone.filter(p => p[8] % 1 === LOOSE && tops.has(key(p)))).toEqual([]);
   });
 
   it('stays within a vertex budget and is the same every time', () => {
@@ -951,8 +972,8 @@ describe('moonscape and the rovers', () => {
     expect(near(pits, x, z)).toBeGreaterThan(0);
     const moved = moonscape({ ...MOON, rovers: [[x, 0, z, 0]] });
     const again: number[][] = [];
-    for (let i = 0; i < moved.length; i += STRIDE) {
-      const p = moved.slice(i, i + STRIDE);
+    for (let i = 0; i < moved.length / STRIDE; i++) {
+      const p = nth(moved, i);
       if (pitted(p)) {
         again.push(p);
       }

@@ -110,6 +110,8 @@ export interface SceneryShader {
   defines?: (def: ShaderDef, land: boolean) => string;
   /** Whether the pixel mode draws no ink on the map's own things (pixel/edges.ts): the caves' rock (the user, 2026-12-28); fighters, arms and foliage keep theirs. */
   bareRock?: boolean;
+  /** Whether it draws none on the map's loose ground alone, whose vertices are marked (LOOSE) and whose GLSL holds PIXEL_GROUND: the moon's craters and crests (the user, 2027-01-02). */
+  bareGround?: boolean;
   /** Its defines after the program's others. */
   late?: (def: ShaderDef, land: boolean) => string;
   /** Whether the map has a globe in its sky, drawn by its own program (ORB) at half size. */

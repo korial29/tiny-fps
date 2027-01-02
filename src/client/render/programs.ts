@@ -103,6 +103,8 @@ export interface Programs {
   flag: (flag: number, on: boolean, later?: boolean) => void;
   /** The map's SceneryShader.bareRock: no line of the pixel mode on the map's own things. */
   bare: boolean;
+  /** Its bareGround: none on its loose ground. */
+  ground: boolean;
   /**
    * The PIXEL twins' code, handed in by the pixel mode's chunk (render/pixel/): the fragment
    * shader's source made into the twin's for the map `def` and the twin's `flags`, and the
@@ -351,6 +353,7 @@ export const createPrograms = (
   };
   const P = {
     bare: !!d.shader?.bareRock,
+    ground: !!d.shader?.bareGround,
     link,
     prime,
     primeLater: (f: number) => {

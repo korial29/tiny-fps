@@ -1,3 +1,4 @@
+import { LOOSE } from '../render/shader/pieces';
 import { craterOf } from '../../shared/moon';
 import { Z } from './constants';
 import { TEX } from '../../shared/types';
@@ -49,16 +50,22 @@ export function* moonscaping(def: WorldDef): Generator<undefined, number[], unde
   }
   // The spires with the power-ups, in the middle of the rille, each its own twin.
   c.spires.forEach(([x0, z0, x1, z1, y], i) => pillar(o, x0, z0, x1, z1, y, 402 + i));
+  // The ground of every crater, rim and crest takes no ink in the pixel mode (the user, 2027-01-02): its
+  // layer is marked at the end. The rift marks its own, but for its cliffs' lips, which keep theirs.
+  const loose = [o.length];
   craters(o, def);
+  loose.push(o.length);
   yield;
   if (def.relief) {
     rift(o, def);
     yield;
+    loose.push(o.length);
     const large = crests(def);
     const vert = soil(def, dressing(large));
     rims(o, def, large, vert);
     yield;
     terrain(o, def, vert);
+    loose.push(o.length);
     yield;
     sites(o, def);
   }
@@ -69,9 +76,14 @@ export function* moonscaping(def: WorldDef): Generator<undefined, number[], unde
     // whose basalt is dark already: tinted too, a dark palette drew them black.
     const k = tints(def).findIndex(t => `${t}` === `${c.regolith}`);
     for (let i = 0; k > 0 && i < o.length; i += STRIDE) {
-      if (o[i + 8] === TEX.STONE && o[i + 9] < 2) {
+      if (Math.floor(o[i + 8]) === TEX.STONE && o[i + 9] < 2) {
         o[i + 9] += 2 * k;
       }
+    }
+  }
+  for (let n = 0; n < loose.length; n += 2) {
+    for (let i = loose[n]; i < loose[n + 1]; i += STRIDE) {
+      o[i + 8] += LOOSE;
     }
   }
   return o;

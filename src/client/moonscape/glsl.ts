@@ -6,6 +6,7 @@ import { TEX } from '../../shared/types';
 import { PANE } from '../mesh';
 import { CRATER_MIN } from './data';
 import { MOON_R } from '../render/constants';
+import { PIXEL_GROUND } from '../render/shader/pieces';
 
 /**
  * The craters' relief (ct, cs, cr), the globe seen from orbit (gh, mg) and the stars (sk).
@@ -101,11 +102,11 @@ if(abs(L-(${PANE}))<.05){c=mix(c,mix(k,(.25+.75*X)*.56,smoothstep(.02,-.2,r.y))+
 #endif
 `;
 
-/** The globe laid over the pixel where the crater fades into it. */
+/** The globe laid over the pixel where the crater fades into it; the mark that the loose ground takes no ink. */
 export const MOON_OVER = `#ifdef MOON
 if(fa>.002)o.rgb=mix(o.rgb,gk,fa);
 #endif
-`;
+${PIXEL_GROUND}`;
 
 /** The stars in the clear sky (CLEAR_SKY), where the map shows them (Sn). */
 export const MOON_STARS = `#ifdef MOON

@@ -19,19 +19,24 @@ import { MOON_R } from '../render/constants';
  * under a pixel's. What looks at the sun is lightened in the tone as well: the light alone left
  * the worn ones a dark half with no lit one.
  *
+ * It runs on every pixel of the ground, so a cell is thrown out on its hash alone, before the wave's
+ * two sines: over the largest `k` (.33 + .42) or further than the largest crater reaches (1.75 * .39
+ * of a cell, .47 squared). cs() is 0 past 35 cells of the largest class, 2731 m: mg() stops there, and
+ * does without it over the crater (Cb) until the ground fades, for the relief hides the globe there.
+ *
  * mg() sees the globe from under the eye: `a` moves its pattern by where the eye is over the map, so
  * that it slides under a ship as the base does while the two fade into each other.
  */
 export const MOON_HEAD = `#ifdef MOON
-vec3 ct(vec2 q,float s,float D){q/=s;vec2 i=floor(q),b=i-step(q-i,vec2(.5)),m=2.*O.xz*O.y/max(dot(O.xz,O.xz),1e-3);vec3 o=vec3(0,0,1);
-for(int j=0;j<4;j++){vec2 c=b+vec2(j&1,j>>1);vec3 h=hs(vec3(c,s));float k=.33+.42*sin(c.x*.8+1.9*sin(c.y*.55+s));if(h.z>k)continue;
-h.z/=k;float r=mix(max(${CRATER_MIN.toFixed(2)}/s,.06),.39,h.z*h.z*h.z);vec2 v=(q-c-.2-.6*h.xy)/r;float d=length(v);if(d>1.75)continue;
+vec3 ct(vec2 q,float s,float D,vec2 m){q/=s;vec2 i=floor(q),b=i-step(q-i,vec2(.5));vec3 o=vec3(0,0,1);
+for(int j=0;j<4;j++){vec2 c=b+vec2(j&1,j>>1);vec3 h=hs(vec3(c,s));vec2 v=q-c-.2-.6*h.xy;if(h.z>.75||dot(v,v)>.47)continue;float k=.33+.42*sin(c.x*.8+1.9*sin(c.y*.55+s));if(h.z>k)continue;
+h.z/=k;float r=mix(max(${CRATER_MIN.toFixed(2)}/s,.06),.39,h.z*h.z*h.z);v/=r;float d=length(v);if(d>1.75)continue;
 vec2 u=v/max(d,1e-3);float f=fract(h.x*91.7);d*=1.+.28*(fract(h.y*57.3)-.5)*u.x*u.y+.1*(f-.5)*u.x*(4.*u.x*u.x-3.);
 f=smoothstep(.3,1.,f);float w=.06+.12*(1.-f)+.002*D/(r*s),e=clamp((1.6-d)/.6,0.,1.),S=smoothstep(1.-w,1.+w,d),a=(.3+.6*f)/(1.+.012*s);e*=e*e;
 u*=mix(a*d,-.8*a*e,S);o.xy+=u;
 o.z*=(1.-.5*(1.-S)*(1.-smoothstep(1.-w,1.+w,length(v-m/a))))*(1.+min(max(-dot(u,O.xz),0.),.4)+(.18+.22*f)*e*S-.1*f*(1.-S));}
 return o;}
-vec3 cs(vec2 q,float D){vec3 a=vec3(0,0,1);for(int i=0;i<3;i++){float s=9.*exp(1.08*float(i)),w=1.-smoothstep(s*12.,s*35.,D);if(w>0.){vec3 c=ct(q,s,D);a.xy+=c.xy*w;a.z*=mix(1.,c.z,w);}}return a;}
+vec3 cs(vec2 q,float D){vec3 a=vec3(0,0,1);vec2 m=2.*O.xz*O.y/max(dot(O.xz,O.xz),1e-3);for(int i=0;i<3;i++){float s=9.*exp(1.08*float(i)),w=1.-smoothstep(s*12.,s*35.,D);if(w>0.){vec3 c=ct(q,s,D,m);a.xy+=c.xy*w;a.z*=mix(1.,c.z,w);}}return a;}
 vec4 cr(vec3 p,float s){vec3 q=p*s,i=floor(q),b=i-step(q-i,vec3(.5));vec4 o=vec4(0,0,0,1);
 for(int j=0;j<8;j++){vec3 c=b+vec3(j&1,(j>>1)&1,j>>2),h=hs(c+s);if(h.x>.5)continue;
 float r=.06+.37*h.y*h.y*h.y;vec3 v=(q-c-.2-.6*h)/r;float d=length(v);if(d>1.6)continue;
@@ -43,7 +48,7 @@ vec3 mg(vec3 d,float px,out bool t){vec3 p;t=gh(d,p);if(!t)return vec3(0);
 vec3 a=p+vec3(E.x,0,E.z)/${MOON_R}.;float T=length(p-vec3(0,1.+Ob.x,0)),fp=px*T,ma=smoothstep(.42,.6,n3(a*3.)+.5*n3(a*9.)-.25);
 float al=mix(1.9,.9,ma)*(.8+.4*n3(a*60.))*(.85+.3*n3(a*4e3));vec3 g=vec3(0),G=g;
 for(int i=0;i<8;i++){float s=12.*exp(1.22*float(i));if(s*fp>.4)break;if(s*T<.05)continue;vec4 c=cr(a,s);float w=1.-smoothstep(.15,.4,s*fp);g+=c.xyz*w*(.3+.14*float(i));al*=mix(1.,c.w,w);}
-float m=T*${MOON_R}.;if(m<6e3){vec3 c=cs((E+d*m).xz,m);G=vec3(c.x,0,c.y);al*=c.z;}
+float m=T*${MOON_R}.;vec2 z=(E+d*m).xz;if(m<2740.&&(Ob.y>0.||length((z-Cb.xy)*Cb.zw)>1.)){vec3 c=cs(z,m);G=vec3(c.x,0,c.y);al*=c.z;}
 vec3 n=normalize(p-(g-p*dot(g,p))-G);
 return textureLod(S,vec3(.5,.5,${TEX.STONE}.),12.).rgb*al*(e(X*max(dot(n,O),0.))+.04)*smoothstep(-.05,.1,dot(p,O));}
 vec3 sk(vec3 d,float px){vec3 c=vec3(0);
@@ -73,7 +78,7 @@ if(Ob.w>.5&&Ob.x>0.){vec3 p;if(gh(normalize(P-E),p))discard;}}
 
 /** The craters on the regolith's tone and normal, and the footprints' darkening. */
 export const MOON_STONE = `#ifdef MOON
-if(Sn>0.){vec3 cq=cs(P.xz,length(P-E));float uw=smoothstep(.7,.95,normalize(N).y);t.rgb*=mix(1.,cq.z,uw);cg=-uw*vec3(cq.x,0,cq.y);}
+if(Sn>0.){float uw=smoothstep(.7,.95,normalize(N).y);if(uw>0.){vec3 cq=cs(P.xz,length(P-E));t.rgb*=mix(1.,cq.z,uw);cg=-uw*vec3(cq.x,0,cq.y);}}
 #ifdef PRINTS
 t.rgb*=1.-.3*prk;
 #endif

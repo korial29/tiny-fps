@@ -15,7 +15,7 @@ import { flat } from '../paint';
 import { GABION } from '../data';
 import { MUD, REVET, SHEET, SOIL, SPOIL, TIMBER, WEAR } from './data';
 import { dug, mudLayer, mudTop, muddy } from './mud';
-import { earth } from './spoil';
+import { earth } from '../hill/ground';
 import { bar, face, muddied, plank, timber, wire } from './kit';
 import type { Run } from './outline';
 import { offFloor, spoilAt } from './field';
@@ -221,7 +221,7 @@ const crumbled = (o: Steps, p: Panel, sun: Vec3) => {
   const n = unit([p.n[0], 0.5, p.n[2]]);
   backing(p, q =>
     face(bare, q, n, c => {
-      const [r, g, b] = earth(c[0], c[2], 1, 0.3);
+      const [r, g, b] = earth(c[0], c[2], 0.3);
       return [r, g, mudLayer(1), b];
     }),
   );

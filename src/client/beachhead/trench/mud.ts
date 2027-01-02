@@ -1,15 +1,18 @@
 // The mud at the bottom of the trenches (the user, 2027-01-01: "wider and deeper with mud at the bottom"): uneven,
 // on the earth's own lattice (field.ts), soaked in its hollows, with puddles and boots' prints on it. Looked at
 // alone: it slows nobody, the floor walked on is the relief a few centimetres under it.
+import { BEACHHEAD } from '../../../shared/beachhead/level';
 import { gy, surface } from '../../../shared/beachhead/ground';
 import { COMMS, FRONT } from '../../../shared/beachhead/trenches';
 import { hash } from '../../../shared/maths/hash';
 import { fbm, noise } from '../../../shared/maths/noise';
 import { MUD_BAND, SAND } from '../../landfall/data';
+import { sandTone } from '../../landfall/shore';
 import { cross, sub, unit, type Vec3 } from '../../mesh';
 import { ease } from '../../shape/ease';
 import { blend } from '../../shape/vec';
 import type { Steps } from '../../render/detail/steps';
+import { ground } from '../hill/ground';
 import { MUD, SPOIL } from './data';
 import { offFloor, type P } from './field';
 
@@ -59,7 +62,7 @@ export const mudAt = (x: number, z: number): [high: number, wet: number] => {
 /** The drawn floor's height at (x, z). */
 export const mudTop = (x: number, z: number) => gy(x, z) + mudAt(x, z)[0];
 
-/** Its colour: soaked in the hollows and by the walls, stiffer down the middle, the sand's where it runs out. */
+/** Its colour: soaked in the hollows and by the walls, stiffer down the middle. */
 export const tone = (x: number, z: number): number[] => {
   const n = fbm(x / 1.1 + 50, z / 1.1 + 50, 343, 3);
   const mid = ease(-offFloor(x, z) / 1.1);
@@ -69,13 +72,19 @@ export const tone = (x: number, z: number): number[] => {
     MUD.stiff,
     Math.min(Math.max(0.35 * mid + 1.5 * (n - 0.3) - 0.6 * wet, 0), 1),
   );
-  return blend(SPOIL.edge, c, shown(x, z));
+  return c;
 };
 
-/** The paint of the mud at (x, z): its tone, on its own layer as far as there is mud. */
+/** The paint of the mud at (x, z): its tone, on its own layer as far as there is mud, and the hill's ground where it runs out. */
 export const muddy = (x: number, z: number): [number, number, number, number] => {
-  const [r, g, b] = tone(x, z);
-  return [r, g, mudLayer(shown(x, z)), b];
+  const k = shown(x, z);
+  const c = tone(x, z);
+  if (k >= 1) {
+    return [c[0], c[1], mudLayer(1), c[2]];
+  }
+  const to = ground(x, z, sandTone(BEACHHEAD, x, z), 1);
+  const [r, g, b] = blend([to[0], to[1], to[3]], c, k);
+  return [r, g, to[2] + (mudLayer(1) - to[2]) * k, b];
 };
 
 /** The floors' mud: the lattice's triangle `t`, smooth from one to the next. */

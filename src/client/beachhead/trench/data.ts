@@ -22,8 +22,10 @@ export const SPOIL = {
   fresh: [0.17, 0.11, 0.063],
   dug: [0.27, 0.185, 0.11],
   dry: [0.47, 0.365, 0.245],
-  /** Its outer edge, run out into the sand. */
+  /** The sand's tone, where a ramp's mud runs out into it. */
   edge: [0.54, 0.47, 0.36],
+  /** Metres over the ground round it at which it is all earth: none where it comes up through that. */
+  meets: 0.3,
 };
 /**
  * The mud down the floors (mud.ts, the user, 2027-01-01: "with mud at the bottom"): `tread` m over the sand, its

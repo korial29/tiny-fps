@@ -7,6 +7,7 @@
 // door (fittings.ts; the user, 2027-01-01: "improve the rendering of the bunkers"). The gun on its
 // pivot, and its mount bolted to the sill, are the weapon's own model (assault/gun/, not here).
 import { BUNKERS, CASEMATE } from '../../../shared/beachhead/frame';
+import { BEACHHEAD } from '../../../shared/beachhead/level';
 import { FLOORS, gy } from '../../../shared/beachhead/ground';
 import { along, WING, wingTop, wingsOf } from '../../../shared/beachhead/works';
 import { clamp } from '../../../shared/maths/clamp';
@@ -16,7 +17,8 @@ import type { Vec3 } from '../../mesh';
 import { skin, type Paint } from '../../shape/sweep';
 import { pow } from '../../shape/vec';
 import { band } from '../band';
-import { SOD } from '../data';
+import { sandTone } from '../../landfall/shore';
+import { ground } from '../hill/ground';
 import { bury, cast } from './cast';
 import { COVER, FOOTING, ROUND, STEPS, TUFTS } from './data';
 import { fittings } from './fittings';
@@ -103,10 +105,9 @@ const cover = (o: number[], edge: [number, number][], c: [number, number], y1: n
       }
       return [px, y1 + 0.05 + lump + 0.22 * (1 - k * k), pz];
     });
-  const sand: Paint = ([x, , z]) => {
-    const k = 0.78 + 0.4 * noise(x / 1.1, z / 1.1, 365);
-    return [SOD[0] * k, SOD[1] * k, -1, SOD[2] * k];
-  };
+  // The dune's own sand blown back over it (the user, 2026-12-21: the hill a dune; it was the hill's grass), as the hill's
+  // ground is there (the user, 2027-01-02): no flat colour.
+  const sand: Paint = ([x, , z], n) => ground(x, z, sandTone(BEACHHEAD, x, z), n[1]);
   skin(o, [...[1, 0.95, 0.85, 0.65, 0.4, 0.18].map(ring), [[c[0], y1 + 0.28, c[1]]]], sand);
 };
 

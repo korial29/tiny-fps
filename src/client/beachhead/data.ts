@@ -121,12 +121,6 @@ export const PROFILE: [number, number][] = [
 export const WALL_RING = 0.8;
 export const WALL_END = 8;
 
-/**
- * The sand over a casemate's roof, the dune's own blown back over it (the user, 2026-12-21: the hill
- * a dune; it was the hill's grass).
- */
-export const SOD = [0.52, 0.48, 0.38];
-
 /** The flag on the command post's mast: its cloth, its size, its rows and columns. */
 export const FLAG = { rgb: [0.24, 0.27, 0.16], long: 1.6, high: 1, cols: 8, rows: 4 };
 /** The mast's and the dish's steel. */

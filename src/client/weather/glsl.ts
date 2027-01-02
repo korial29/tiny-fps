@@ -1,9 +1,9 @@
 // The storm in the landing's own fragment shader (render/shader/frag.ts), each piece at its place there
 // (render/scenery/types.ts FragHook), beside Landfall's (landfall/glsl.ts): the overcast and its lightning,
 // the swelling sea and the drops on it, what the rain wets. Under BEACH, so in the map's program alone.
-import { BEACH_HEAD, BEACH_REFLECT, BEACH_SPEC, BEACH_SURFACE, MIST } from '../landfall/glsl';
+import { BEACH_HEAD, BEACH_REFLECT, BEACH_SPEC, MIST, beachSurface } from '../landfall/glsl';
 import { SLOPE, SWASH, glf } from '../landfall/water';
-import { MUD_GLSL } from '../beachhead/trench/glsl';
+import { HILL, MUD_GLSL } from '../beachhead/trench/glsl';
 import { LIFT } from '../landfall/data';
 import { PIXEL_DEPTH, PIXEL_SEA, SEA_SHADE } from '../render/shader/pieces';
 import { BREATH, GAP, UP } from './beam';
@@ -106,13 +106,13 @@ if(L<-4.5)${SEA}
  * with pools on the sand (pd) where its grain drowns; on the mud, where its own water lies (mq). Then the sunbeam's light (BEAM) on the open ground round its
  * axis. Neither is on the runners (FLESH), as easy to make out as on a dry day.
  */
-const SOAKED = `${BEACH_SURFACE}#ifdef BEACH
+const SOAKED = `${beachSurface('', HILL)}#ifdef BEACH
 ${MUD_GLSL}float wt=0.,pd=0.;
 #ifndef FLESH
 {float wd=length(P-E),ot=wd<${glf(WET.shine[1])}?step(rf(P.xz+n.xz*.3)-.6,P.y):1.;
 float up=smoothstep(.3,.8,n.y);c*=mix(1.,mix(${glf(WET.side)},${glf(WET.up)},up),ot*(1.-bw));
 wt=ot*up*(1.-smoothstep(${pair(WET.shine)},wd));
-if(wt>0.){pd=mk<1.?(1.-mk)*smoothstep(.56,.72,vn(P.xz*.45+4.)*.75+.25*vn(P.xz*1.9))*smoothstep(.93,.99,n.y):0.;pd+=mq;h*=1.-.75*pd*wt;if(bs)bw=max(bw,wt*(.22+.6*pd));}
+if(wt>0.){pd=mk<1.?(1.-mk)*smoothstep(.56,.72,vn(P.xz*.45+4.)*.75+.25*vn(P.xz*1.9))*smoothstep(.93,.99,n.y):0.;pd=pd*(1.-.85*gm)+mq;h*=1.-.75*pd*wt;if(bs)bw=max(bw,wt*(.22+.6*pd));}
 float bl=smoothstep(${pair(BEAM.above)},P.y)*(1.-smoothstep(${pair(BEAM.wide)},length(cross(P-${vec(BEAM.foot)},${vec(UP)}))));
 if(bl>0.)c*=1.+bl*step(rf(P.xz+n.xz*.3)-.6,P.y)*mix(1.,${glf(BEAM.floor)},max(n.y,0.))*${BREATH}*${vec(BEAM.pool)};}
 #endif

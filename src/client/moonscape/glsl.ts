@@ -18,6 +18,9 @@ import { MOON_R } from '../render/constants';
  * sunward: a crescent, and none in a bowl flatter than the sun is high. `w` is the rim's width, never
  * under a pixel's. What looks at the sun is lightened in the tone as well: the light alone left
  * the worn ones a dark half with no lit one.
+ *
+ * mg() sees the globe from under the eye: `a` moves its pattern by where the eye is over the map, so
+ * that it slides under a ship as the base does while the two fade into each other.
  */
 export const MOON_HEAD = `#ifdef MOON
 vec3 ct(vec2 q,float s,float D){q/=s;vec2 i=floor(q),b=i-step(q-i,vec2(.5)),m=2.*O.xz*O.y/max(dot(O.xz,O.xz),1e-3);vec3 o=vec3(0,0,1);
@@ -37,9 +40,9 @@ if(h.z>.95)o.w*=1.+.3*exp(-1.2*max(d-1.,0.))*hs(floor(vec3(v*4.))).x;}
 return o;}
 bool gh(vec3 d,out vec3 p){vec3 o=vec3(0,1.+Ob.x,0);float b=dot(o,d),q=b*b-dot(o,o)+1.;p=normalize(o+d*(-b-sqrt(max(q,0.))));return q>0.&&b<0.;}
 vec3 mg(vec3 d,float px,out bool t){vec3 p;t=gh(d,p);if(!t)return vec3(0);
-float T=length(p-vec3(0,1.+Ob.x,0)),fp=px*T,ma=smoothstep(.42,.6,n3(p*3.)+.5*n3(p*9.)-.25);
-float al=mix(1.9,.9,ma)*(.8+.4*n3(p*60.))*(.85+.3*n3(p*4e3));vec3 g=vec3(0),G=g;
-for(int i=0;i<8;i++){float s=12.*exp(1.22*float(i));if(s*fp>.4)break;if(s*T<.05)continue;vec4 c=cr(p,s);float w=1.-smoothstep(.15,.4,s*fp);g+=c.xyz*w*(.3+.14*float(i));al*=mix(1.,c.w,w);}
+vec3 a=p+vec3(E.x,0,E.z)/${MOON_R}.;float T=length(p-vec3(0,1.+Ob.x,0)),fp=px*T,ma=smoothstep(.42,.6,n3(a*3.)+.5*n3(a*9.)-.25);
+float al=mix(1.9,.9,ma)*(.8+.4*n3(a*60.))*(.85+.3*n3(a*4e3));vec3 g=vec3(0),G=g;
+for(int i=0;i<8;i++){float s=12.*exp(1.22*float(i));if(s*fp>.4)break;if(s*T<.05)continue;vec4 c=cr(a,s);float w=1.-smoothstep(.15,.4,s*fp);g+=c.xyz*w*(.3+.14*float(i));al*=mix(1.,c.w,w);}
 float m=T*${MOON_R}.;if(m<6e3){vec3 c=cs((E+d*m).xz,m);G=vec3(c.x,0,c.y);al*=c.z;}
 vec3 n=normalize(p-(g-p*dot(g,p))-G);
 return textureLod(S,vec3(.5,.5,${TEX.STONE}.),12.).rgb*al*(e(X*max(dot(n,O),0.))+.04)*smoothstep(-.05,.1,dot(p,O));}

@@ -12,7 +12,8 @@ const pad = n => String(n).padStart(4, '0');
 /**
  * Renders `count` consecutive frames of `cam` at `fps` with the runner running at `speed` m/s,
  * after `warmup` frames so the gait is under way, into `dir/NNNN.png`. Returns the files and the ms.
- * A map's free cameras stand still and film what moves on its own (Landfall's water).
+ * A map's free cameras stand still and film what moves on its own (Landfall's water), or go to their
+ * `move` ({ eye, at }) at a constant speed over the frames.
  */
 export const renderFrames = async (browser, base, target, camName, opts, attempt = 0) => {
   const { count, fps, speed, warmup, size, set, keys, dir } = opts;
@@ -33,7 +34,19 @@ export const renderFrames = async (browser, base, target, camName, opts, attempt
   if (!['model', 'map', 'scene', 'standin'].includes(target.kind)) {
     throw new Error('motion is for the character, map and scene targets');
   }
-  const cam = JSON.stringify(target.cams[camName]);
+  const shot = target.cams[camName];
+  const way = (from, to, t) => from.map((v, k) => v + (to[k] - v) * t);
+  const at = i =>
+    JSON.stringify(
+      shot.move?.eye
+        ? {
+            ...shot,
+            eye: way(shot.eye, shot.move.eye, i / Math.max(count - 1, 1)),
+            at: way(shot.at, shot.move.at, i / Math.max(count - 1, 1)),
+          }
+        : shot,
+    );
+  const cam = at(0);
   await browser.load(pageUrl(base, target, size, set, keys));
   mkdirSync(dir, { recursive: true });
   await browser.eval(
@@ -47,7 +60,7 @@ export const renderFrames = async (browser, base, target, camName, opts, attempt
   const files = [];
   for (let i = 0; i < count; i++) {
     const file = join(dir, `${pad(i)}.png`);
-    const png = await browser.eval(`window.shots.render(${cam}, 1)`);
+    const png = await browser.eval(`window.shots.render(${at(i)}, 1)`);
     const retry = again();
     if (retry) {
       return retry;

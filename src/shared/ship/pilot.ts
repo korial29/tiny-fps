@@ -39,16 +39,25 @@ import {
 } from './constants';
 import type { Vec3 } from './constants';
 
+/** The height from which the globe is alone, and how steeply altitude() grows past it. */
+const FREE = ORBIT.SEAM + ORBIT.FADE;
+const GROWTH = Math.log(ORBIT.ALT / FREE);
+/** The share of the growth that leaves FREE at a metre a metre; the rest comes in by the power BEND. */
+const LINEAR = (ORBIT.TOP - FREE) / (FREE * GROWTH);
+const BEND = 2;
+
 /**
- * The height `y` as it is drawn and shown: itself up to the seam, then growing as a power of the
- * height over it, to ORBIT.ALT at ORBIT.TOP. Space is small to fly through and looks high.
+ * The height `y` as it is drawn and shown: itself until the ground has faded into the globe
+ * (ORBIT.FADE over the seam), then growing ever faster, with no jump in speed, to ORBIT.ALT at
+ * ORBIT.TOP. Space is small to fly through and looks high.
  */
-export const altitude = (y: number): number =>
-  y <= ORBIT.SEAM
-    ? y
-    : ORBIT.SEAM *
-      (ORBIT.ALT / ORBIT.SEAM) **
-        (Math.min(y - ORBIT.SEAM, ORBIT.TOP - ORBIT.SEAM) / (ORBIT.TOP - ORBIT.SEAM));
+export const altitude = (y: number): number => {
+  if (y <= FREE) {
+    return y;
+  }
+  const t = Math.min((y - FREE) / (ORBIT.TOP - FREE), 1);
+  return FREE * Math.exp(GROWTH * (LINEAR * t + (1 - LINEAR) * t ** BEND));
+};
 
 /**
  * How near the ship is to its limits, each 0 inside and 1 at the limit (more past it): the ceiling

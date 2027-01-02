@@ -116,13 +116,25 @@ describe('a ship in flight (pilot)', () => {
     expect(SHIP.CEIL).toBeGreaterThan(ORBIT.SEAM + 500);
   });
 
-  it('is drawn and shown higher in space: its own height to the seam, ORBIT.ALT at the top', () => {
-    expect(altitude(120)).toBe(120);
-    expect(altitude(ORBIT.SEAM)).toBe(ORBIT.SEAM);
-    expect(altitude(ORBIT.SEAM + 1)).toBeCloseTo(ORBIT.SEAM, -1);
+  it('is drawn and shown at its own height through the whole fade of the ground into the globe, at ORBIT.ALT at the top', () => {
+    // The user, 2027-01-02: the globe went faster than the base while both showed.
+    for (let y = 0; y <= ORBIT.SEAM + ORBIT.FADE; y += 0.5) {
+      expect(altitude(y)).toBe(y);
+    }
     expect(altitude(ORBIT.TOP)).toBeCloseTo(ORBIT.ALT, 0);
     expect(altitude(ORBIT.TOP + 12)).toBeCloseTo(ORBIT.ALT, 0);
-    expect(altitude(600)).toBeGreaterThan(altitude(500));
+  });
+
+  it('is drawn ever faster past the fade, with no jump in speed', () => {
+    const D = 0.01;
+    const speed = (y: number) => (altitude(y + D) - altitude(y)) / D;
+    const free = ORBIT.SEAM + ORBIT.FADE;
+    expect(speed(free)).toBeCloseTo(1, 1);
+    for (let y = free - 5; y < ORBIT.TOP - 1; y += 0.5) {
+      // Rising, and from one half metre to the next by a few per cent at most.
+      expect(speed(y + 0.5)).toBeGreaterThanOrEqual(speed(y) - 1e-6);
+      expect(speed(y + 0.5) / speed(y)).toBeLessThan(1.05);
+    }
   });
 
   it('never leaves the crater: the way out fades near its edge, a push brings it back in', () => {

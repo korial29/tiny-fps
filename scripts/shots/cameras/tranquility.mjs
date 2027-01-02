@@ -70,6 +70,18 @@ export default {
     eye_pock_far: free([101.5, 1.7, 11.8], [101.5, 0, 21]),
     eye_shade: free([110.1, 1.7, 14.6], [110.1, 0, 18.8]),
     eye_above: free([101, 26, 24], [101, 0, 24.5]),
+    // The climb into orbit (2027-01-02): looking down aslant on red's base from each height, then the same
+    // look from 250 to 650 m at a constant speed (--frames).
+    ...Object.fromEntries(
+      [290, 320, 360, 420, 500, 600, 750].map(y => [
+        `climb_${y}`,
+        free([80, y, 420], [80, 0, 200]),
+      ]),
+    ),
+    climb: {
+      ...free([80, 250, 420], [80, 0, 200]),
+      move: { eye: [80, 650, 420], at: [80, 400, 200] },
+    },
     // The open field between the bases (z 150..200, boulders, the ramps and a rover), on the middle line.
     field: free([80, 1.7, 175], [80, 3, 140]),
     // Level look from red's spawns: scripts/perf/ stands runners 3 m ahead of it.

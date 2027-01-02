@@ -92,6 +92,8 @@ export const VEHICLE = { HP: 10, WRECK: 300, FADE: 60, GRAZE: 4, SKID: 0.92 } as
  * Space over the moon (the user, 2026-11-14): SEAM metres up is the edge of space, where a ship
  * fights only ships. A shot that crosses it either way bursts there, so the ground and the sky never
  * hit each other. TOP is the highest a ship climbs, under the 1024 m a ball's height has on the
- * wire. Over the seam the moon is drawn as a globe seen from ALT metres at TOP (altitude()).
+ * wire. Over the seam the moon is drawn as a globe seen from ALT metres at TOP (altitude());
+ * the ground fades into it over the first FADE metres, through which the globe is seen from the true
+ * height, so the two move as one (the user, 2027-01-02: the globe went faster than the base).
  */
-export const ORBIT = { SEAM: 300, TOP: 960, ALT: 250_000 } as const;
+export const ORBIT = { SEAM: 300, TOP: 960, ALT: 250_000, FADE: 150 } as const;

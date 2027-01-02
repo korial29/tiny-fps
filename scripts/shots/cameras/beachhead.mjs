@@ -121,6 +121,9 @@ export default {
     roundaid2: free([150, 36.4, 87.4], [149.2, 35.5, 93], 85),
     bay2: free([124, 33.9, 41.4], [124, 33.1, 49], 85),
     mud: free([124, 33.9, 45.5], [123.4, 31.8, 48.5], 75),
+    // The walls' panels close by (the user, 2027-01-02: "no plain texture on the trenches' panels"): cloth and sheets, 1.5 m off.
+    clothnear: free([124.2, 33.7, 43], [121.6, 33.2, 44.6], 80),
+    sheetnear: free([124.2, 33.7, 47.6], [126.4, 33.2, 49.2], 80),
     parados: free([121.5, 35.05, 45.7], [110, 31, 47], 80),
     // The bunkers' passages: from the back door toward the front trench, and back from there.
     passsouth: free([111, 31.7, 36], [121, 31.5, 36], 85),

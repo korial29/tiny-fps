@@ -109,21 +109,20 @@ export const REVET = {
   post: { half: 0.055, over: [0.06, 0.24], each: 1.5 },
   /** Corrugated sheets: their width, the ribs' pitch and half depth. */
   sheet: { wide: 1.05, rib: 0.15, deep: 0.024 },
-  /** Geotextile behind mesh, held by pickets `each` m apart, bellying out `belly` m between them. */
-  cloth: { each: 1.15, belly: 0.085 },
+  /** Geotextile behind mesh, held by pickets `each` m apart, bellying out `belly` m between them, in folds of `sag`. */
+  cloth: { each: 1.15, belly: 0.085, sag: 0.02 },
   /** The bank behind a wall as it casts: `wide` m of it, `under` m lower than it is. */
   lid: { wide: 1.6, under: 0.1 },
   /** How far out and over the lip a revetment turned away from the sun casts from. */
   proud: [0.03, 0.04],
-  /** The rough walls' light, for the gaps, folds and posts they go without; how rusty the sheets are there. */
-  rough: { wood: 0.62, rest: 0.8, rust: 0.35 },
+  /** The rough walls' light, for the gaps, folds and posts they go without; their cloth's and sheets' too. */
+  rough: { wood: 0.62, rest: 0.8 },
 };
-/** Galvanised steel, its rust, a picket's paint, the geotextile and the mesh over it. */
+/** The revetments' own layers of the landing's textures, which nothing else here draws (panel-texture.ts): the cloth, the cloth at a wall's foot, the sheets; the cloth's tile is `tile` m wide. */
+export const WEAR = { cloth: TEX.WALL, foot: TEX.HIDE, sheet: TEX.HULL, tile: 1.25 };
+/** A picket's paint and the mesh over the cloth. */
 export const SHEET = {
-  zinc: [0.33, 0.35, 0.35],
-  rust: [0.27, 0.13, 0.06],
   picket: [0.1, 0.13, 0.08],
-  cloth: [0.41, 0.335, 0.22],
   mesh: [0.26, 0.27, 0.26],
 };
 /** The timbers' light on TEX.WOOD: the boards', the posts', the fire steps', and how much one differs from the next. */

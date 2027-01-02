@@ -50,6 +50,7 @@ import { post } from './post';
 import { sandstone } from './rock/texture';
 import { seawall } from './seawall';
 import { trenches } from './trench/index';
+import { wear } from './trench/panel-texture';
 import { churn } from './trench/soil-texture';
 import { casting, overLip } from './unseen';
 import { together, wires } from './wire/index';
@@ -196,7 +197,7 @@ export function* beachhead(
     land: land.concat(works, rocks, frigate()),
     dressing,
     sky: [],
-    layers: churn(formwork(sandstone(drawnLayers()))),
+    layers: wear(churn(formwork(sandstone(drawnLayers())))),
     glass: [],
     rock: GRANITE,
     grass,

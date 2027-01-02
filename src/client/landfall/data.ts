@@ -12,6 +12,8 @@ export const SAND = -1.09;
  * its share 0 to 1 times this, within SAND's band (±0.005), read back by the shader (turf.ts).
  */
 export const TURF_BAND = 0.004;
+/** How far under SAND the landing's mud (beachhead/trench/) puts the sand's layer at its fullest, its share 0 to 1 times this: the other half of SAND's band. */
+export const MUD_BAND = 0.004;
 /** The sea's layer: under -2.5 it casts no shadow, and the shader draws all of it. c.x is the water's depth there, metres. */
 export const SEA = -5;
 /**

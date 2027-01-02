@@ -14,7 +14,7 @@ import { walk } from '../line';
 import { flat } from '../paint';
 import { GABION } from '../data';
 import { MUD, REVET, SHEET, SOIL, SPOIL, TIMBER } from './data';
-import { dug, mudTop, tone } from './mud';
+import { dug, mudTop, muddy } from './mud';
 import { earth } from './spoil';
 import { SAND } from '../../landfall/data';
 import { bar, face, muddied, plank, timber, wire } from './kit';
@@ -181,8 +181,10 @@ const splash = (o: Steps, p: Panel, first: boolean, last: boolean) => {
   });
   // Soaked up the wall, the floor's own tone at its foot.
   const paint: Paint = q => {
-    const c = rows.some(([top]) => top === q) ? MUD.wet.map(v => v * 1.25) : tone(q[0], q[2]);
-    return [c[0], c[1], SAND, c[2]];
+    const [r, g, l, b] = muddy(q[0], q[2]);
+    return rows.some(([top]) => top === q)
+      ? [MUD.wet[0] * 1.25, MUD.wet[1] * 1.25, l, MUD.wet[2] * 1.25]
+      : [r, g, l, b];
   };
   for (let k = 0; k < n; k++) {
     const q = [rows[k][1], rows[k + 1][1], rows[k + 1][0], rows[k][0]];

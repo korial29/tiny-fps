@@ -1,5 +1,6 @@
 // The trenches' tuned numbers (trench/, the user, 2026-12-22: "a network of connecting trenches behind
 // the bunkers"; modern, not WWII: no sandbag). Metres; colours are linear RGB.
+import { TEX } from '../../../shared/types';
 
 /**
  * The turned earth over the banks' boxes (spoil.ts), on a lattice `cell` m wide: a box's share of the ground
@@ -39,14 +40,29 @@ export const MUD = {
   out: 0.45,
   ragged: 0.5,
   /** Soaked, in the hollows; stiffer, on the heaps and down the middle. */
-  wet: [0.085, 0.055, 0.031],
-  stiff: [0.29, 0.205, 0.128],
+  wet: [0.088, 0.064, 0.044],
+  stiff: [0.2, 0.147, 0.1],
   /** The puddles: one tried every `each` m, `r` m across its half, `high` m over the mud's bottom; at `deep` of its half the water is at its darkest. */
   pool: { each: 1.55, r: [0.45, 1.15], high: 0.014, deep: 0.66, rgb: [0.03, 0.026, 0.022] },
   /** The boots' prints, either side of the duckboards: a stride, how far off the middle, half a sole's length and width. */
-  print: { stride: 0.72, off: [0.75, 1.15], sole: [0.15, 0.052], rgb: [0.07, 0.046, 0.027] },
+  print: { stride: 0.72, off: [0.75, 1.15], sole: [0.15, 0.052], rgb: [0.07, 0.05, 0.034] },
   /** Thrown up the foot of the walls: how high and how far out, a point every `each` m. */
   splash: { high: [0.1, 0.34], out: [0.2, 0.5], each: 0.5 },
+};
+/**
+ * What the mud wears (the user, 2027-01-02: "improve the ground textures of the trenches, the mud"): a layer of the
+ * landing's textures nothing else here draws (soil-texture.ts), laid twice every `tile` m, turned, one or the other by a third
+ * laying every `broad` m, which also lifts and sinks it; `gain` brings its mean to 1; its relief `high` m. `soaked`: the
+ * tones (linear red) between which the mud goes from soaked to stiff; `pool`: from a puddle to its shore.
+ */
+export const MUD_TEX = {
+  layer: TEX.LAVA,
+  tile: 1.5,
+  broad: 6.1,
+  gain: 3.4,
+  high: 0.055,
+  soaked: [0.075, 0.175],
+  pool: [0.035, 0.06],
 };
 /**
  * How the trenches are drawn by distance (render/detail/steps.ts, 2026-12-23), by tiles of `tile` m: the fine pieces

@@ -5,7 +5,7 @@ import { gy, surface } from '../../../shared/beachhead/ground';
 import { COMMS, FRONT } from '../../../shared/beachhead/trenches';
 import { hash } from '../../../shared/maths/hash';
 import { fbm, noise } from '../../../shared/maths/noise';
-import { SAND } from '../../landfall/data';
+import { MUD_BAND, SAND } from '../../landfall/data';
 import { cross, sub, unit, type Vec3 } from '../../mesh';
 import { ease } from '../../shape/ease';
 import { blend } from '../../shape/vec';
@@ -19,6 +19,9 @@ export const dug = (x: number, z: number) => surface(x, z) - gy(x, z);
 /** How much of the mud there is at (x, z): all of it on the floors, none at the top of a ramp. */
 const share = (x: number, z: number) =>
   ease((dug(x, z) - MUD.out + MUD.ragged * (noise(x / 0.9, z / 0.9, 353) - 0.5)) / 0.4 + 0.5);
+
+/** The sand's layer where there is `of` mud, 0 to 1 (glsl.ts). */
+export const mudLayer = (of: number) => SAND - MUD_BAND * of;
 
 /** The mud at a node of the lattice: metres over the relief (under it where it has run out), and how wet, 0 to 1. */
 const node = (() => {
@@ -67,6 +70,12 @@ export const tone = (x: number, z: number): number[] => {
   return blend(SPOIL.edge, c, share(x, z));
 };
 
+/** The paint of the mud at (x, z): its tone, on its own layer as far as there is mud. */
+export const muddy = (x: number, z: number): [number, number, number, number] => {
+  const [r, g, b] = tone(x, z);
+  return [r, g, mudLayer(share(x, z)), b];
+};
+
 /** The floors' mud: the lattice's triangle `t`, smooth from one to the next. */
 export const bed = (o: Steps) => {
   const made = new Map<string, number[]>();
@@ -80,8 +89,7 @@ export const bed = (o: Steps) => {
         2 * e,
         mudTop(x, z - e) - mudTop(x, z + e),
       ]);
-      const [r, g, b] = tone(x, z);
-      v = [x, mudTop(x, z), z, ...n, r, g, SAND, b];
+      v = [x, mudTop(x, z), z, ...n, ...muddy(x, z)];
       made.set(k, v);
     }
     return v;
@@ -131,7 +139,7 @@ export const puddles = (o: Steps) => {
       const put = (to: number[], t: [Vec3, number[]][]) => {
         const [a, b, c] = t.map(([p]) => p);
         const n = unit(cross(sub(b, a), sub(c, a)));
-        t.forEach(([p, [red, green, blue]]) => to.push(...p, ...n, red, green, SAND, blue));
+        t.forEach(([p, [red, green, blue]]) => to.push(...p, ...n, red, green, mudLayer(1), blue));
       };
       // Its rim is the mud's own tone: the water deepens from it, with no edge.
       const rim = (k: number): [Vec3, number[]] => {
@@ -185,7 +193,14 @@ export const prints = (o: Steps) => {
               const t = [ps[0], ps[m + 1], ps[m]];
               const n = unit(cross(sub(t[1], t[0]), sub(t[2], t[0])));
               t.forEach(p =>
-                near.push(...p, ...(n[1] < 0 ? n.map(c => -c) : n), rgb[0], rgb[1], SAND, rgb[2]),
+                near.push(
+                  ...p,
+                  ...(n[1] < 0 ? n.map(c => -c) : n),
+                  rgb[0],
+                  rgb[1],
+                  mudLayer(1),
+                  rgb[2],
+                ),
               );
             }
           };

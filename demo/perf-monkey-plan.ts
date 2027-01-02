@@ -91,15 +91,16 @@ export const STEP_SECS: [number, number] = [1, 3];
 /**
  * The plan of a run of `secs` seconds from `seed`: the same seed, the same steps. A ship goal (when
  * `ships`) is flown with SHIP_ACTS, and its last step leaves the ship; the page boards it first.
+ * With `orbit` every goal is a ship's: once aboard, heading() says when it climbs and dives.
  */
-export const plan = (seed: number, secs: number, ships: boolean): Step[] => {
+export const plan = (seed: number, secs: number, ships: boolean, orbit = false): Step[] => {
   const rnd = rngOf(seed);
   const steps: Step[] = [];
   let t = 0;
   while (t < secs) {
     const u = rnd();
     const goal: Goal =
-      ships && u < 0.35
+      ships && (orbit || u < 0.35)
         ? 'ship'
         : (['fight', 'fight', 'high', 'roam'] as const)[Math.floor(rnd() * 4)];
     const [lo, hi] = goal === 'ship' ? SHIP_SECS : GOAL_SECS;
@@ -115,6 +116,20 @@ export const plan = (seed: number, secs: number, ships: boolean): Step[] => {
     }
   }
   return steps;
+};
+
+/** --orbit (the user, 2027-01-02): metres up where the climb ends and where the dive does, and the seconds played up there. */
+export const ORBIT_TRIP = { top: 880, low: 200, secs: 12 };
+export type Trip = { way: 'up' | 'stay' | 'down'; since: number };
+/** The trip between the ground and the orbit, a ship at height `y` at `t` seconds: up, a while there on the plan's own acts, down through the edge of space, up again. */
+export const heading = (trip: Trip, y: number, t: number): Trip => {
+  if (trip.way === 'up') {
+    return y > ORBIT_TRIP.top ? { way: 'stay', since: t } : trip;
+  }
+  if (trip.way === 'stay') {
+    return t - trip.since > ORBIT_TRIP.secs ? { way: 'down', since: t } : trip;
+  }
+  return y < ORBIT_TRIP.low ? { way: 'up', since: t } : trip;
 };
 
 /** The step under way at `t` seconds, from index `from` on (the steps are in time order). */

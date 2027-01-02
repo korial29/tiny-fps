@@ -1088,6 +1088,7 @@ cameras: the drops a player meets, not the ones a camera was set up to find.
 ```bash
 npm run perf -- --monkey --maps tranquility --seed 1                    # 3 min, then 2 replays
 npm run perf -- --monkey --maps landfall --game assault --seed 1         # the landing: --game picks the mode (ctf without it), --defend plays behind the bunkers
+npm run perf -- --monkey --maps tranquility --seed 1 --orbit            # --orbit: a ship up to orbit and back all along; figures by height (ground, fade, orbit, and looking down at the moon), pictures on the first way down
 npm run perf -- --monkey --maps highline --seed 7 --role xeno           # --role: the monkey's own class (marine, ninja, hunter, xeno)
 npm run perf -- --monkey --maps fort --game assassination --holder krigare  # the night infiltration as conquest plays it, lives and clock given back; --holder: terran (default), hyoko, krigare
 npm run perf -- --monkey --maps caves --minutes 6 --role hunter --seed 1  # the conquest's first level: a sixth of the minutes to each part, begun at its checkpoint with the weapons found by then; 10 s in the clearing and the ship's leave at the end; a window (--from, --to) wants the same --minutes

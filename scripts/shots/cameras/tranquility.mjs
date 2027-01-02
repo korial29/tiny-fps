@@ -59,6 +59,8 @@ export default {
     crater_mid: free([80, 1.2, 301], [80, -6, 324]),
     crater_mid_top: free([62, 14, 302], [80, -7, 324], 65),
     crater_small: free([60, 9, 196], [84, 0, 172], 65),
+    // The relief's edge fading into the globe's plain, from 120 m up (the ground's craters run on over it).
+    crater_edge: free([-150, 120, 140], [-420, 0, 140], 80),
     crater_ship: free([40, 45, 300], [-4, -4, 364]),
     // The open field between the bases (z 150..200, boulders, the ramps and a rover), on the middle line.
     field: free([80, 1.7, 175], [80, 3, 140]),

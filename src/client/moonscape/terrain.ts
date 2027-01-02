@@ -95,6 +95,10 @@ export const craters = (o: number[], def: WorldDef) => {
   }
 };
 
+/** What the large craters add to the ground at a point (rims.ts dressing()): to its tone, and how smooth it is, 0 to 1. */
+export type Dressing = (x: number, z: number) => [number, number];
+export type Soil = (x: number, z: number) => number[];
+
 /** Grid lines 20 m apart over the lattice, from lo to hi, then outward from both ends over the crater wall: four of 20 m, then 40 m. */
 const lines = (lo: number, hi: number) => {
   const out = [0, 20, 40, 60, 80, 120, 160, 200, 240];
@@ -106,16 +110,13 @@ const lines = (lo: number, hi: number) => {
 };
 
 /**
- * The relief, in the floor's stone: inside the bound the lattice's own triangles, each square
- * split as ground() splits it, so what is seen is what is stood on. Past the bound, where nobody
- * goes, the same heights on squares of 20 m and more, a fan each, its sides cut where a finer
- * square is next to it: no gap. Lighter up the wall, darker down the bowls.
+ * The relief's drawn vertex at a point: its height, the normal the light takes and the tone, lighter
+ * up the wall and darker down the bowls. Shared by the ground (terrain()) and the bands on the large
+ * craters' rims (rims.ts), whose edges must match it to the eye.
  */
-export const terrain = (o: number[], def: WorldDef) => {
+export const soil = (def: WorldDef, tone: Dressing) => {
   const r = raise(def.relief!);
-  const { rift: g, bowls } = craterOf(def);
-  const [cx, cz, a, b] = r.bound;
-  const [xs, zs] = [lines(r.x0, cx + a), lines(r.z0, cz + b)];
+  const { bowls } = craterOf(def);
   const y = (x: number, z: number) => {
     const [i, j] = [(x - r.x0) / r.cell, (z - r.z0) / r.cell];
     return i % 1 || j % 1 || i < 0 || j < 0 || i >= r.nx || j >= r.nz
@@ -143,13 +144,30 @@ export const terrain = (o: number[], def: WorldDef) => {
       // nothing there looks like something to trip on.
       const slopes = [y(x - 4, z) - y(x + 4, z), y(x, z - 4) - y(x, z + 4)];
       const level = h === 0 && slopes[0] === 0 && slopes[1] === 0;
-      const lean = (k: number) => (level ? 0 : 1.4 * (hash(x, z, 131 + k) - 0.5));
+      // The craters' walls, floors and blankets (rims.ts), the floors smoother than the field.
+      const [worn, smooth] = tone(x, z);
+      const lean = (k: number) =>
+        level ? 0 : 1.4 * (1 - 0.7 * smooth) * (hash(x, z, 131 + k) - 0.5);
       const n = unit([slopes[0] + lean(0), 8, slopes[1] + lean(1)]);
-      v = [x, h, z, ...n, x, z, TEX.STONE, clamp(1 + h / 60, 0.78, 1.2) + rays(x, z)];
+      v = [x, h, z, ...n, x, z, TEX.STONE, clamp(1 + h / 60, 0.78, 1.2) + rays(x, z) + worn];
       seen.set(k, v);
     }
     return v;
   };
+  return vert;
+};
+
+/**
+ * The relief, in the floor's stone: inside the bound the lattice's own triangles, each square
+ * split as ground() splits it, so what is seen is what is stood on. Past the bound, where nobody
+ * goes, the same heights on squares of 20 m and more, a fan each, its sides cut where a finer
+ * square is next to it: no gap. Lighter up the wall, darker down the bowls.
+ */
+export const terrain = (o: number[], def: WorldDef, vert: Soil) => {
+  const r = raise(def.relief!);
+  const { rift: g } = craterOf(def);
+  const [cx, cz, a, b] = r.bound;
+  const [xs, zs] = [lines(r.x0, cx + a), lines(r.z0, cz + b)];
   /** The square (i, j) of the grid lines: 0 not drawn (the arena, the plain), 1 a fan, 2 the lattice. */
   const kind = (i: number, j: number) => {
     const [x0, x1, z0, z1] = [xs[i], xs[i + 1], zs[j], zs[j + 1]];
@@ -257,51 +275,6 @@ export const ravine = (o: number[], def: WorldDef) => {
     const r = 1.5 + 2.5 * hash(i, 4, 77);
     rock(o, [x, -29.6, 142.5 + 5 * hash(i, 5, 77)], [r, 0.7 * r, r], i + 200, 0.25, false);
   }
-};
-
-/**
- * A band of detail on the rim of each crater of 12 m and more, laid on the relief and 4 to 25 cm
- * proud of it (the lattice's 4 m squares cannot carry an outline): five rings 1.2 m apart round
- * the crest, found on each bearing as the highest ground, a point every 1.5 m. The crest ring is
- * raised by a hash and light, the inner one dark and streaked (gullies), the outer ones fade into
- * the ground's own tone: from above the rim reads as a broken ring.
- */
-export const rims = (o: number[], def: WorldDef) => {
-  const { at } = def.relief!;
-  const land = { relief: raise(def.relief!) } as World;
-  craterOf(def).bowls.forEach(([bx, bz, br, , ringed], n) => {
-    const count = br < 12 && !ringed ? 0 : Math.round((TAU * br) / 1.5);
-    // The crest on each bearing, then eased over five: a flat rim's highest point jumps about.
-    const found = Array.from({ length: count }, (_, i) => {
-      const [c, s] = [Math.cos((TAU * i) / count), Math.sin((TAU * i) / count)];
-      let [crest, high] = [br, -Infinity];
-      for (let d = 0.8 * br; d < 1.3 * br; d += 0.5) {
-        const h = at(bx + c * d, bz + s * d);
-        [crest, high] = h > high ? [d, h] : [crest, high];
-      }
-      return crest;
-    });
-    const ring = Array.from({ length: count }, (_, i) => {
-      const [c, s] = [Math.cos((TAU * i) / count), Math.sin((TAU * i) / count)];
-      const crest = [-2, -1, 0, 1, 2].reduce((t, d) => t + found[(i + d + count) % count], 0) / 5;
-      const broken = hash(i, n, 87);
-      return [-2.4, -1.2, 0, 1.2, 2.4].map((d, k) => {
-        const [x, z] = [bx + c * (crest + d), bz + s * (crest + d)];
-        const up = [0.04, 0.12, 0.1 + 0.15 * broken, 0.1, 0.04][k];
-        const tone = [0.62 + 0.3 * hash(i >> 1, n, 88), 0.9, 1.22 + 0.2 * broken, 1.1, 1][k];
-        return [x, ground(land, x, z) + up, z, 0, 1, 0, x, z, TEX.STONE, tone];
-      });
-    });
-    ring.forEach((a, i) => {
-      const b = ring[(i + 1) % count];
-      for (let k = 0; k < 4; k++) {
-        // Not over a pit or the rille.
-        if ([a[k], a[k + 1], b[k], b[k + 1]].every(v => Number.isFinite(v[1]))) {
-          o.push(...a[k], ...b[k + 1], ...b[k], ...a[k], ...a[k + 1], ...b[k + 1]);
-        }
-      }
-    });
-  });
 };
 
 /** What stands on the relief, on the map's LAYOUT: the boulder field, the dishes on their hill, an orange lamp each side of a ramp's lip, the wrecked lander in the Bowl, and boulders up the crater wall past the bound. */

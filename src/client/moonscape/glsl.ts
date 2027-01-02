@@ -6,14 +6,28 @@ import { TEX } from '../../shared/types';
 import { PANE } from '../mesh';
 import { MOON_R } from '../render/constants';
 
-/** The craters' relief (ct, cs, cr), the globe seen from orbit (gh, mg) and the stars (sk). */
+/**
+ * The craters' relief (ct, cs, cr), the globe seen from orbit (gh, mg) and the stars (sk).
+ *
+ * ct() is one size class of the ground's craters, a cell of `s` metres, `D` metres from the eye: the
+ * slope (xy) and the tone (z). A cell has one or none, by a slow wave over the cells (`k`: clusters
+ * and clear zones); its radius goes by a cube (many small, few large). `f` is its age: 1 fresh, steep,
+ * sharp and with a pale blanket, 0 worn down. The bowl is a parabola of slope `a` at the rim, whose
+ * shadow under the sun O is the overlap of the rim's disc and the same disc moved 2 tan(sun) / a
+ * sunward: a crescent, and none in a bowl flatter than the sun is high. `w` is the rim's width, never
+ * under a pixel's. What looks at the sun is lightened in the tone as well: the light alone left
+ * the worn ones a dark half with no lit one.
+ */
 export const MOON_HEAD = `#ifdef MOON
-vec3 ct(vec2 q,float s){q/=s;vec2 i=floor(q),b=i-step(q-i,vec2(.5));vec3 o=vec3(0,0,1);
-for(int j=0;j<4;j++){vec2 c=b+vec2(j&1,j>>1);vec3 h=hs(vec3(c,s));if(h.z>.55)continue;
-vec2 v=(q-c-.2-.6*h.xy)/(.1+.6*h.z);float d=length(v);if(d>1.6)continue;
-o.xy+=v/max(d,1e-3)*cp(d);o.z*=ca(d);}
+vec3 ct(vec2 q,float s,float D){q/=s;vec2 i=floor(q),b=i-step(q-i,vec2(.5)),m=2.*O.xz*O.y/max(dot(O.xz,O.xz),1e-3);vec3 o=vec3(0,0,1);
+for(int j=0;j<4;j++){vec2 c=b+vec2(j&1,j>>1);vec3 h=hs(vec3(c,s));float k=.56+.42*sin(c.x*.8+1.9*sin(c.y*.55+s));if(h.z>k)continue;
+h.z/=k;float r=.05+.34*h.z*h.z*h.z;vec2 v=(q-c-.2-.6*h.xy)/r;float d=length(v);if(d>1.75)continue;
+vec2 u=v/max(d,1e-3);float f=fract(h.x*91.7);d*=1.+.28*(fract(h.y*57.3)-.5)*u.x*u.y+.1*(f-.5)*u.x*(4.*u.x*u.x-3.);
+f=smoothstep(.3,1.,f);float w=.06+.12*(1.-f)+.002*D/(r*s),e=clamp((1.6-d)/.6,0.,1.),S=smoothstep(1.-w,1.+w,d),a=(.3+.6*f)/(1.+.012*s);e*=e*e;
+u*=mix(a*d,-.8*a*e,S);o.xy+=u;
+o.z*=(1.-.5*(1.-S)*(1.-smoothstep(1.-w,1.+w,length(v-m/a))))*(1.+min(max(-dot(u,O.xz),0.),.4)+(.18+.22*f)*e*S-.1*f*(1.-S));}
 return o;}
-vec3 cs(vec2 q,float D){vec3 a=vec3(0,0,1);for(int i=0;i<3;i++){float s=6.*exp(1.28*float(i)),w=1.-smoothstep(s*12.,s*35.,D);if(w>0.){vec3 c=ct(q,s);a.xy+=c.xy*w/(1.+float(i));a.z*=mix(1.,c.z,w);}}return a;}
+vec3 cs(vec2 q,float D){vec3 a=vec3(0,0,1);for(int i=0;i<3;i++){float s=6.*exp(1.28*float(i)),w=1.-smoothstep(s*12.,s*35.,D);if(w>0.){vec3 c=ct(q,s,D);a.xy+=c.xy*w;a.z*=mix(1.,c.z,w);}}return a;}
 vec4 cr(vec3 p,float s){vec3 q=p*s,i=floor(q),b=i-step(q-i,vec3(.5));vec4 o=vec4(0,0,0,1);
 for(int j=0;j<8;j++){vec3 c=b+vec3(j&1,(j>>1)&1,j>>2),h=hs(c+s);if(h.x>.5)continue;
 float r=.06+.37*h.y*h.y*h.y;vec3 v=(q-c-.2-.6*h)/r;float d=length(v);if(d>1.6)continue;

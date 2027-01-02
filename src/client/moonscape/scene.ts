@@ -11,7 +11,8 @@ import { base } from './props';
 import { ranges } from './ranges';
 import { rift } from './rift';
 import { crag, pillar } from './rocks';
-import { craters, ravine, rims, sites, terrain } from './terrain';
+import { crests, dressing, rims } from './rims';
+import { craters, ravine, sites, soil, terrain } from './terrain';
 
 /** The moon's scenery vertices, in the renderer's format. */
 export const moonscape = (def: WorldDef): number[] => {
@@ -52,9 +53,11 @@ export function* moonscaping(def: WorldDef): Generator<undefined, number[], unde
   if (def.relief) {
     rift(o, def);
     yield;
-    rims(o, def);
+    const large = crests(def);
+    const vert = soil(def, dressing(large));
+    rims(o, def, large, vert);
     yield;
-    terrain(o, def);
+    terrain(o, def, vert);
     yield;
     sites(o, def);
   }

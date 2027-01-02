@@ -46,6 +46,49 @@ export const runStats = (cols, quiets = []) => {
   };
 };
 
+/** --orbit: the heights apart, metres: the ground, the fade into the globe (ORBIT.SEAM, FADE), space. */
+export const BANDS = [
+  ['under 300 m', -Infinity, 300],
+  ['fade 300-450 m', 300, 450],
+  ['orbit over 450 m', 450, Infinity],
+  ['fade, looking down', 300, 450, true],
+  ['orbit, looking down', 450, Infinity, true],
+];
+/** runStats() of each band's frames, by the heights [game seconds, metres, pitch] of the run, and the highest. */
+export const bandStats = (cols, quiets, heights) => {
+  let k = 0;
+  const seen = cols.game.map(t => {
+    while (k + 1 < heights.length && heights[k + 1][0] <= t) {
+      k++;
+    }
+    return heights[k] ?? [0, 0, 0];
+  });
+  const rows = BANDS.map(([name, lo, hi, down]) => {
+    const dt = [];
+    const pick = [];
+    for (let i = 1; i < cols.at.length; i++) {
+      const [, y, pitch] = seen[i];
+      if (y >= lo && y < hi && (!down || pitch < -0.35)) {
+        pick.push(i);
+        if (!quietAt(quiets, cols.at[i])) {
+          dt.push(cols.at[i] - cols.at[i - 1]);
+        }
+      }
+    }
+    const gpu = present(pick.map(i => cols.gpu[i]));
+    return {
+      name,
+      frames: dt.length,
+      median: dt.length ? median(dt) : null,
+      p99: dt.length ? percentile(dt, 99) : null,
+      long: dt.filter(d => d > LONG_MS).length,
+      gpu: gpu.length ? median(gpu) : null,
+      gpu95: gpu.length ? percentile(gpu, 95) : null,
+    };
+  });
+  return { top: Math.max(0, ...heights.map(h => h[1])), rows };
+};
+
 /** The events from `before` s ahead of `t` to `after` s past it, as a line. */
 export const happened = (log, t, before = 2, after = 0.5) =>
   log
@@ -59,6 +102,7 @@ export const replayCmd = ({
   map,
   game = 'ctf',
   defend,
+  orbit,
   role,
   holder,
   seed,
@@ -70,7 +114,7 @@ export const replayCmd = ({
   shadows,
   detail,
 }) =>
-  `npm run perf -- --monkey --maps ${map}${game === 'ctf' ? '' : ` --game ${game}`}${defend ? ' --defend' : ''}${role ? ` --role ${role}` : ''}${holder ? ` --holder ${holder}` : ''} --seed ${seed}${map === 'caves' && minutes ? ` --minutes ${minutes}` : ''} --from ${Math.max(0, Math.floor(t - 3))} --to ${Math.ceil(t + 2)}${pixel ? '' : ' --no-pixel'}${art === 1 ? '' : ` --art ${art}`}${uncapped ? ' --uncapped' : ''}${shadows === 'standard' ? ' --shadows standard' : ''}${detail ? ` --detail ${detail}` : ''}`;
+  `npm run perf -- --monkey --maps ${map}${game === 'ctf' ? '' : ` --game ${game}`}${defend ? ' --defend' : ''}${orbit ? ' --orbit' : ''}${role ? ` --role ${role}` : ''}${holder ? ` --holder ${holder}` : ''} --seed ${seed}${map === 'caves' && minutes ? ` --minutes ${minutes}` : ''} --from ${Math.max(0, Math.floor(t - 3))} --to ${Math.ceil(t + 2)}${pixel ? '' : ' --no-pixel'}${art === 1 ? '' : ` --art ${art}`}${uncapped ? ' --uncapped' : ''}${shadows === 'standard' ? ' --shadows standard' : ''}${detail ? ` --detail ${detail}` : ''}`;
 
 /** The worst `n` drops, by their worst frame. */
 export const worst = (drops, n = WORST) => [...drops].sort((a, b) => b.ms - a.ms).slice(0, n);
@@ -129,6 +173,15 @@ export const monkeyText = run => {
   if (run.tabs?.length) {
     head.push(
       `Tab, longest frame: ${run.tabs.map(b => `t ${f1(b.t)} ${b.hero ? 'hero' : 'back'} ${f1(b.ms)} ms`).join(', ')}`,
+    );
+  }
+  if (run.bands) {
+    head.push(
+      `highest ${run.bands.top} m`,
+      ...run.bands.rows.map(
+        b =>
+          `${b.name}: frames ${b.frames}  median ${f1(b.median)} ms  p99 ${f1(b.p99)}  long ${b.long}  GPU median ${f1(b.gpu)} p95 ${f1(b.gpu95)}`,
+      ),
     );
   }
   const rows = run.worst.map((d, n) =>

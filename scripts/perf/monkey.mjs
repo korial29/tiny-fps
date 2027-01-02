@@ -9,6 +9,7 @@ import {
   groupTries,
   happened,
   matchTries,
+  bandStats,
   monkeyText,
   replayCmd,
   runStats,
@@ -70,6 +71,7 @@ const play = async ({
   length,
   from,
   to,
+  orbit,
   pixel,
   art,
   uncapped,
@@ -107,7 +109,7 @@ const play = async ({
     mkdirSync(shots, { recursive: true });
     writeFileSync(join(shots, `${tag}-start.png`), Buffer.from(start.data, 'base64'));
     await b.eval(
-      `perf.monkey(${JSON.stringify({ seed, secs, length, from, to, capped: !uncapped })})`,
+      `perf.monkey(${JSON.stringify({ seed, secs, length, from, to, orbit, capped: !uncapped })})`,
       30_000,
     );
     const paths = {};
@@ -115,6 +117,12 @@ const play = async ({
     let last = -Infinity;
     for (;;) {
       const r = await b.eval('perf.monkeyPoll()', 60_000);
+      if (r.high !== undefined && !r.fresh.length) {
+        const sky = await b.send('Page.captureScreenshot', { format: 'png' });
+        await b.eval('perf.monkeyShot(true)', 60_000);
+        writeFileSync(join(shots, `${tag}-at${r.high}m.png`), Buffer.from(sky.data, 'base64'));
+        continue;
+      }
       const shoot = r.fresh.length > 0 && taken < MAX_SHOTS && Date.now() - last >= SHOT_GAP_MS;
       const png = shoot && (await b.send('Page.captureScreenshot', { format: 'png' })).data;
       if (r.fresh.length) {
@@ -144,6 +152,7 @@ const play = async ({
       drops,
       log: end.log,
       stats: runStats(end.cols, end.quiets),
+      bands: orbit ? bandStats(end.cols, end.quiets, end.heights) : undefined,
       steps: end.steps,
       tabs: end.tabs,
     };
@@ -165,6 +174,7 @@ export const monkeyRun = async (o, root, out, tmp) => {
         // The insurgent city is a map of the menus too: it plays the mode asked.
         game: (map === 'revolt' && o.game) || (ARENA_MODES[map] ?? o.game ?? 'ctf'),
         defend: o.defend,
+        orbit: o.orbit,
         role: o.role,
         holder: o.holder,
         seed: o.seed,
@@ -208,6 +218,7 @@ export const monkeyRun = async (o, root, out, tmp) => {
           window: [o.from, o.to],
           plays: plays.length,
           stats: plays[0].stats,
+          bands: plays[0].bands,
           allStats: plays.map(p => p.stats),
           tabs: plays[0].tabs,
           worst: worst(list).map(d => ({ ...d, replay: replayCmd({ ...base, t: d.t }) })),
@@ -235,6 +246,7 @@ export const monkeyRun = async (o, root, out, tmp) => {
         Object.assign(run, {
           plays: 1 + tries.length,
           stats: first.stats,
+          bands: first.bands,
           worst: matchTries(top, tries).map(d => ({
             ...d,
             replay: replayCmd({ ...base, t: d.t }),

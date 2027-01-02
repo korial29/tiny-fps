@@ -19,6 +19,7 @@ import {
   matchTries,
   monkeyText,
   replayCmd,
+  bandStats,
   runStats,
   splitOf,
   worst,
@@ -30,6 +31,7 @@ import {
   Detector,
   FOOT_ACTS,
   SHIP_ACTS,
+  heading,
   plan,
   rngOf,
   stepAt,
@@ -80,6 +82,40 @@ describe('monkey plan', () => {
     expect(flown.length).toBeGreaterThan(0);
     expect(new Set(flown.map(s => s.act))).toEqual(new Set([...SHIP_ACTS, 'leave']));
     expect(new Set(moon.map(s => s.goal))).toEqual(new Set(['fight', 'high', 'roam', 'ship']));
+  });
+
+  it('goes up to orbit and back with --orbit, and tells its heights apart', () => {
+    expect(new Set(plan(3, 300, true, true).map(s => s.goal))).toEqual(new Set(['ship']));
+    const ways = [];
+    let trip = { way: 'up', since: 0 };
+    for (const [t, y] of [
+      [1, 100],
+      [20, 900],
+      [25, 940],
+      [33, 900],
+      [40, 500],
+      [50, 150],
+    ]) {
+      trip = heading(trip, y, t);
+      ways.push(trip.way);
+    }
+    expect(ways).toEqual(['up', 'stay', 'stay', 'down', 'down', 'up']);
+    const cols = { at: [0, 16, 32, 52, 68], game: [0, 1, 2, 3, 4], gpu: [5, 5, 9, 12, 12] };
+    const heights = [
+      [0, 10, 0],
+      [2, 400, 0.5],
+      [3, 900, 0],
+      [4, 900, -0.6],
+    ];
+    const { top, rows } = bandStats(cols, [], heights);
+    expect(top).toBe(900);
+    expect(rows.map(r => [r.frames, r.median, r.gpu])).toEqual([
+      [1, 16, 5],
+      [1, 16, 9],
+      [2, 18, 12],
+      [0, null, null],
+      [1, 16, 12],
+    ]);
   });
 
   it('finds the step under way at a time', () => {

@@ -8,8 +8,8 @@
 // detector; a drop is kept with where the player was, what he did and what had just happened.
 import { probe, newRec, settled } from './perf-probe';
 import type { Rec } from './perf-probe';
-import { Detector, plan, rngOf, stepAt } from './perf-monkey-plan';
-import type { Drop, Step } from './perf-monkey-plan';
+import { Detector, heading, plan, rngOf, stepAt } from './perf-monkey-plan';
+import type { Drop, Step, Trip } from './perf-monkey-plan';
 import { MAX_PITCH, TICK_HZ } from '../src/shared/constants/core';
 import { ROLE } from '../src/shared/kit';
 import { navOf, path } from '../src/shared/nav';
@@ -70,6 +70,10 @@ export const monkey = (host: Host) => {
   let t0 = 0;
   let from = 0;
   let to = 0;
+  /** --orbit: where the trip is, the heights [game seconds, metres, pitch] four times a second, the heights still to picture. */
+  let trip: Trip | undefined;
+  let heights: [number, number, number][] = [];
+  let peeks: number[] = [];
   let timer = 0;
   let done: (() => void) | undefined;
   let rec: Rec | undefined;
@@ -222,6 +226,14 @@ export const monkey = (host: Host) => {
       act = 'board';
     } else if (st.goal !== 'ship' && ride) {
       act = 'leave';
+    }
+    if (trip) {
+      trip = ride ? heading(trip, s.y, now()) : { way: 'up', since: now() };
+      if (ride && trip.way !== 'stay') {
+        act = trip.way === 'up' ? 'climb' : 'dive';
+      } else if (ride && act === 'leave') {
+        act = 'fly';
+      }
     }
     const speed = Math.hypot(s.vx, s.vz);
     stuck = speed < 1 ? stuck + 1 : 0;
@@ -442,6 +454,9 @@ export const monkey = (host: Host) => {
     }
     if (me) {
       const ride = me.state.mode === MODE.RIDE;
+      if (trip && t - (heights.at(-1)?.[0] ?? -1) >= 0.25) {
+        heights.push([+t.toFixed(2), Math.round(me.state.y), +me.state.pitch.toFixed(2)]);
+      }
       if (ride !== wasRide) {
         note(ride ? 'boarded' : 'left the ship');
         wasRide = ride;
@@ -477,13 +492,26 @@ export const monkey = (host: Host) => {
   let watched = false;
   return {
     /** Plays `seed` for `secs` s, recording from `from` to `to` (game seconds); ships when the map has them. */
-    monkey: (o: { seed: number; secs: number; from?: number; to?: number; capped?: boolean }) => {
+    monkey: (o: {
+      seed: number;
+      secs: number;
+      from?: number;
+      to?: number;
+      capped?: boolean;
+      orbit?: boolean;
+    }) => {
       if (!watched) {
         watch();
         watched = true;
       }
       const ships = hacks().rovers.some(r => r.ship);
-      steps = plan(o.seed, o.secs, ships);
+      if (o.orbit && !ships) {
+        throw new Error('--orbit wants a map with ships');
+      }
+      steps = plan(o.seed, o.secs, ships, o.orbit);
+      trip = o.orbit ? { way: 'up', since: 0 } : undefined;
+      heights = [];
+      peeks = o.orbit ? [700, 500, 400, 330] : [];
       [k, seen, rec, fresh, det] = [0, 0, undefined, [], new Detector(!!o.capped)];
       kept.length = log.length = 0;
       from = o.from ?? 0;
@@ -499,15 +527,24 @@ export const monkey = (host: Host) => {
      */
     poll: async () => {
       const end = performance.now() + 500;
-      while (!fresh.length && timer && performance.now() < end) {
+      const peek = () => {
+        const [, y, pitch] = heights.at(-1) ?? [0, 0, 0];
+        return trip?.way === 'down' && pitch < -0.35 && y < peeks[0];
+      };
+      while (!fresh.length && !peek() && timer && performance.now() < end) {
         await new Promise(r => setTimeout(r, 25));
+      }
+      // --orbit: a picture of the moon on the first way down past each height, the proof it was in view.
+      const high = peek() ? heights.at(-1)![1] : undefined;
+      if (high !== undefined) {
+        peeks.shift();
       }
       const out = fresh;
       fresh = [];
-      if (out.length) {
+      if (out.length || high !== undefined) {
         det.hold(performance.now());
       }
-      return { fresh: out.map(d => ({ id: d.id, t: d.t })), done: !timer, t: now() };
+      return { fresh: out.map(d => ({ id: d.id, t: d.t })), done: !timer, t: now(), high };
     },
     /** The harness is done with the drops of the last poll, a screenshot taken or not: judge again. */
     shot: (taken: boolean) => det.release(performance.now(), taken),
@@ -520,6 +557,7 @@ export const monkey = (host: Host) => {
         drops: kept,
         log,
         quiets: det.quiets,
+        heights,
         steps: steps.map(s => ({ t: +s.t.toFixed(2), act: s.act, goal: s.goal })),
         cols: { at: r.at, cpu: r.cpu, gpu: r.gpu, game: r.game ?? [], step: r.step ?? [] },
       };

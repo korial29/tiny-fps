@@ -39,6 +39,8 @@ export const USAGE = `usage: npm run perf -- [options]       (a real match, head
   --tries <n>           the monkey's replays (default 2 after a run, 3 for a window)
   --defend              the monkey defends the landing's first round (--game assault): behind the bunkers, in
                         the trenches; without it he comes by barge
+  --orbit               the monkey boards a ship and goes up to orbit and back all along (Tranquility): the
+                        figures apart under the edge of space, in the fade and in orbit, a picture at each
   --role <class>        the class the monkey's own player plays (marine, ninja, hunter, xeno; default: the map's
                         first): the xeno's and the Hunter's visions are drawn for them alone
   --holder <faction>    who holds the fort (terran, hyoko, krigare; default terran): its dress and its garrison's class;
@@ -85,6 +87,7 @@ const FLAGS = new Set([
   'hot',
   'monkey',
   'defend',
+  'orbit',
   'no-pixel',
   'uncapped',
   'counters',
@@ -194,6 +197,7 @@ const monkeyOf = (o, num) => {
   return {
     monkey: true,
     defend: !!o.defend,
+    orbit: !!o.orbit,
     role: o.role === undefined ? undefined : list(o.role, ROLE_NAMES, 'role')[0],
     holder: o.holder === undefined ? undefined : list(o.holder, HOLDER_NAMES, 'holder')[0],
     seed: o.seed === undefined ? Math.floor(Math.random() * 1e6) : num('seed', 0, 0),

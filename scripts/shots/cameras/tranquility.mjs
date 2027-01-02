@@ -51,6 +51,73 @@ export default {
     // Red's spawns, looking at the dome and the tubes.
     camp_red: red,
     camp_blue: blue,
+    // The craters (2027-01-02): the Bowl (-100, 140, 46 m) from its rim and from its floor, a 14 m one
+    // (80, 324) from a runner's height outside its rim and from above, the field's small ones from
+    // 9 m up, and a big one (-4, 364, 36 m) from a ship's height.
+    crater_bowl: free([-52, 3.5, 160], [-100, -10, 138]),
+    crater_floor: free([-92, -11.5, 128], [-128, -2, 100]),
+    crater_mid: free([80, 1.2, 301], [80, -6, 324]),
+    crater_mid_top: free([62, 14, 302], [80, -7, 324], 65),
+    crater_small: free([60, 9, 196], [84, 0, 172], 65),
+    // The relief's edge fading into the globe's plain, from 120 m up (the ground's craters run on over it).
+    crater_edge: free([-150, 120, 140], [-420, 0, 140], 80),
+    crater_ship: free([40, 45, 300], [-4, -4, 364]),
+    // The arena's ground craters from a player's eye (2027-01-02): one of the 72 modelled before then
+    // (116.5, 64.4, 2.4 m) from 2.5 m off its rim; one of the larger ones since (101.5, 22.9, 4.1 m) from 2.5
+    // and from 7 m; a shader's (110.1, 20, 2.2 m) from 3 m; all of them from above.
+    eye_old: free([116.5, 1.7, 59.5], [116.5, 0, 63.6]),
+    eye_pock: free([101.5, 1.7, 16.3], [101.5, 0, 21]),
+    eye_pock_far: free([101.5, 1.7, 11.8], [101.5, 0, 21]),
+    eye_shade: free([110.1, 1.7, 14.6], [110.1, 0, 18.8]),
+    eye_above: free([101, 26, 24], [101, 0, 24.5]),
+    // A slow walk over bare ground, for the texture's swim and shimmer (--frames).
+    walk: {
+      ...free([112, 1.7, 76], [112, 0, 68]),
+      move: { eye: [112, 1.7, 72], at: [112, 0, 64] },
+    },
+    // The climb into orbit (2027-01-02): looking down aslant on red's base from each height, then the same
+    // look from 250 to 650 m at a constant speed (--frames).
+    ...Object.fromEntries(
+      [290, 320, 360, 420, 500, 600, 750, 900].map(y => [
+        `climb_${y}`,
+        free([80, y, 420], [80, 0, 200]),
+      ]),
+    ),
+    // From 900 m, clear of the station, straight down: the base's speck in the middle.
+    climb_speck: free([300, 900, 142], [300, 0, 140], 40),
+    climb: {
+      ...free([80, 250, 420], [80, 0, 200]),
+      move: { eye: [80, 650, 420], at: [80, 400, 200] },
+    },
+    // And back down.
+    descent: {
+      ...free([80, 650, 420], [80, 400, 200]),
+      move: { eye: [80, 250, 420], at: [80, 0, 200] },
+    },
+    // Red's landing pads (x 40 and 13.5, z 220) straight and aslant from 30, 100, 180 and 280 m up, blue's
+    // from 180 m, in the crossfade to orbit, and from a player's eye beside one (2027-01-02: "the textures
+    // of the landing pads flicker"). pads_rise, pads_slide and pads_walk are played (--frames).
+    ...Object.fromEntries(
+      [30, 100, 180, 280].map(y => [
+        `pads_${y}`,
+        free([27, y, 220 + 0.35 * y], [27, 0, 220], Math.max(14, 75 - y / 4.6)),
+      ]),
+    ),
+    pads_blue: free([27, 180, -3], [27, 0, 60], 36),
+    pads_fade: free([27, 330, 335], [27, 0, 220], 14),
+    pads_eye: free([27, 1.95, 236], [37, 0.25, 222], 75),
+    pads_rise: {
+      ...free([27, 30, 231], [27, 0, 220], 40),
+      move: { eye: [27, 300, 325], at: [27, 0, 220] },
+    },
+    pads_slide: {
+      ...free([27, 180, 283], [27, 0, 220], 20),
+      move: { eye: [27, 183, 283], at: [27, 3, 220] },
+    },
+    pads_walk: {
+      ...free([27, 1.95, 236], [37, 0.25, 222], 75),
+      move: { eye: [30, 1.95, 236], at: [40, 0.25, 222] },
+    },
     // The open field between the bases (z 150..200, boulders, the ramps and a rover), on the middle line.
     field: free([80, 1.7, 175], [80, 3, 140]),
     // Level look from red's spawns: scripts/perf/ stands runners 3 m ahead of it.

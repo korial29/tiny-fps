@@ -537,7 +537,10 @@ const LAZY = {
   // without asking, the user's rule of 2026-12-10, 2026-12-23). Before 39,168 B.
   // 41,728 B: what the chunk shares with Kazehime's nave; 41,216 B measured locally, room left for CI's 300 B; the user agreed to raise every budget the three bosses need, 2026-12-25; written 2026-12-26.
   // 43,008 B: the sun through the bases' portholes (moonbase/sunbeams.ts); +1,159 B over ecd827035's 41,465 B, 42,624 B measured locally, room left for CI's 300 B; raised under 3 KB without asking, the user's rule of 2026-12-10, 2026-12-30.
-  tranquility: 43_008,
+  // 48,896 B: the craters in the moon's look, the ground without repeating squares, the base's mark on the
+  // globe and the pads cut flat (moonscape/craters.ts, rims.ts, drape.ts, regolith.ts, mark.ts, pad.ts);
+  // 48,412 B measured locally, room left for CI's 300 B; agreed by the user, 2027-01-02. Before 43,008 B.
+  tranquility: 48_896,
   // 39,424 B: Tranquility's open tactics maps (client/moonscape/open/), loaded on them alone (38,925 B
   // measured locally; the user, 2026-12-22).
   // 40,704 B: its regolith's own shader at eye height (moonscape/open/shader.ts), 1.4 KB: 40,306 B
@@ -547,7 +550,10 @@ const LAZY = {
   // 40,295 B, 41,934 B measured locally, room left for CI's 300 B; raised under 3 KB without
   // asking, the user's rule of 2026-12-10, 2026-12-23). Before 40,704 B.
   // 42,752 B: what the chunk shares with Kazehime's nave; 42,264 B measured locally, room left for CI's 300 B; the user agreed to raise every budget the three bosses need, 2026-12-25; written 2026-12-26.
-  outpost: 42_752,
+  // 45,056 B: what the chunk shares with Tranquility's new craters and ground; 44,618 B measured locally
+  // over 42,264 B at the last raise, room left for CI's 300 B; raised under 3 KB without asking, the
+  // user's rule of 2026-12-10, 2027-01-02. Before 42,752 B.
+  outpost: 45_056,
   // 41,984 B: Landfall's open tactics maps (client/landfall/open/), loaded on them alone (41,621 B
   // measured locally, room left for CI's 300 B; the user, 2026-12-22).
   // 42,240 B: room for CI, which reads about 300 B above (+23 B; 41,879 B measured locally, 2026-12-23).

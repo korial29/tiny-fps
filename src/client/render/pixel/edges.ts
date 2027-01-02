@@ -42,7 +42,7 @@ import {
   TEAM_SAT,
 } from './data';
 import { NOTHING } from '../constants';
-import { KIND, OCT } from './gbuffer';
+import { KIND, MARK, OCT } from './gbuffer';
 
 /**
  * S: the picture, G: the G-buffer, Pc: the foes' colours. First the foes' team line: a pixel next
@@ -136,14 +136,21 @@ if(ao>0.)c*=mix(vec3(1),vec3(${AO_DARK.map(f3).join(',')}),ao*(gb(q)<.5?1.:${f3(
 /**
  * `n`: the picture's fineness (size.ts), 2 in Ultra on a 2x screen, where the creases' steps, the
  * foes' line and the occlusion's bounds are twice as many pixels. `bare`: no line on the map's own
- * things (SceneryShader.bareRock); the fighters, the arms and the foliage keep theirs.
+ * things (SceneryShader.bareRock); the fighters, the arms and the foliage keep theirs. `ground`:
+ * none on the loose ground's pixels (SceneryShader.bareGround, gbuffer.ts MARK); a line is its near
+ * pixel's, so what stands before that ground keeps its outline.
  */
-export const edgesFrag = (L: Lines = PIXEL_LINES, n = 1, bare = false) => `#version 300 es
+export const edgesFrag = (
+  L: Lines = PIXEL_LINES,
+  n = 1,
+  bare = false,
+  ground = false,
+) => `#version 300 es
 precision highp float;uniform sampler2D S,G;uniform vec3 Pc[${FOES}],Ax[2],Av[3];uniform float Pw[${FOES}];out vec4 o;
 const vec2 AK[${AO_SAMPLES}]=vec2[${AO_SAMPLES}](${TAPS});
 vec3 ry(vec2 p,vec2 z){vec2 u=p/z*2.-1.;return Av[0]+u.x*Av[1]+u.y*Av[2];}
 ${OCT}vec4 gr(ivec2 q){return texelFetch(G,clamp(q,ivec2(0),textureSize(G,0)-1),0);}
-vec4 g(ivec2 q){vec4 v=gr(q);v.zw=abs(v.zw);return v.w<${NOTHING}?vec4(0,0,1e4,0):v;}
+vec4 g(ivec2 q){vec4 v=gr(q);v.zw=abs(v.zw);${ground ? `if(v.x>${MARK / 2}.)v.x-=${MARK}.;` : ''}return v.w<${NOTHING}?vec4(0,0,1e4,0):v;}
 float gb(ivec2 q){vec4 v=gr(q);return (v.z<0.?1.:0.)+(v.w<0.?2.:0.);}
 ivec2 nb(int i){return ivec2(i==0?1:i==1?-1:0,i==2?1:i==3?-1:0);}
 ${n > 1 ? NEXT_FINE(n) : NEXT}
@@ -164,21 +171,26 @@ float z=2./d-1./r.z,p=floor(r.w)==k&&z>0.?1./z:floor(r.w)==${KIND.REST}.?b.z:d,e
 edge=max(edge,ex);
 vec4 b2=g(q+(k==${KIND.MAP}.?${L.creaseSpan * n}:${n})*s);float fb=fract(b2.w);vec3 m=od(b2.xy);
 if(!lf&&kb==k&&abs(ex)<gap&&floor(b2.w)==k&&abs(b2.z-b.z)<gap&&dot(m-n,Ax[0]*float(s.x)+Ax[1]*float(s.y))>0.&&fa>${CREASE_FACING}&&fb>${CREASE_RIM})cr+=(1.-dot(n,m))*(abs(fa-fb)<${CREASE_TIE}?step(0.,dot(n-m,vec3(${CREASE_BIAS.join(',')}))):step(fb,fa));}
-${ao(n)}float w=${bare ? `k==${KIND.MAP}.?0.:` : ''}edge>gap?1.:cr>(k==${KIND.MAP}.?${L.creaseMin}:${L.creaseBody})?${L.creaseInk}:0.;
+${ao(n)}float w=${bare ? `k==${KIND.MAP}.?0.:` : ''}${ground ? `k==${KIND.MAP}.&&gr(q).x>${MARK / 2}.?0.:` : ''}edge>gap?1.:cr>(k==${KIND.MAP}.?${L.creaseMin}:${L.creaseBody})?${L.creaseInk}:0.;
 o=vec4(c,w*f*mix(1.,${(INK_THIN / INK_WIDE).toFixed(3)},smoothstep(${INK_CLOSE}.,${INK_DISTANT}.,d)));}`;
 
 /** The pixel mode's lines' program. */
 export const EDGES_FRAG = edgesFrag();
 
 /** The lines' program, linked on first use and again after a lost context. */
-export const createEdges = (gl: WebGL2RenderingContext, epoch: () => number, bare = false) => {
+export const createEdges = (
+  gl: WebGL2RenderingContext,
+  epoch: () => number,
+  bare = false,
+  ground = false,
+) => {
   const kept = (frag: string) =>
     keptProgram(gl, POST_VERT, frag, ['S', 'G', 'Pc', 'Pw', 'Ax', 'Av'], epoch, u => {
       gl.uniform1i(u.G, 1);
     });
-  const uses = [kept(edgesFrag(PIXEL_LINES, 1, bare))];
+  const uses = [kept(edgesFrag(PIXEL_LINES, 1, bare, ground))];
   /** The program for a picture of that fineness (edgesFrag()'s n), Ultra's made on its first use. */
-  const at = (n: number) => (uses[n - 1] ??= kept(edgesFrag(PIXEL_LINES, n, bare)));
+  const at = (n: number) => (uses[n - 1] ??= kept(edgesFrag(PIXEL_LINES, n, bare, ground)));
   /**
    * The picture `from` with its lines, from the G-buffer `gb`, into `to` (the same size); `teams`:
    * the foes' colours, `wides`: the metres beyond which their line is two pixels wide, `axes`: the camera's right and up, `view`: its view rays (marks.ts),

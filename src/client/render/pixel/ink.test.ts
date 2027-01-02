@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { INK_SIGMA, INK_WIDE } from './data';
 import { EDGES_FRAG, edgesFrag, PIXEL_LINES } from './edges';
-import { KIND } from './gbuffer';
+import { KIND, twin } from './gbuffer';
+import { PIXEL_GROUND, PIXEL_OUT } from '../shader/pieces';
 import { UPSCALE_FRAG } from './upscale';
 
 /** The shader's sum (upscale.ts) for a straight row of marks, one a art pixel, at `across` art pixels from the row. */
@@ -45,5 +46,26 @@ describe('a map whose rock takes no ink (SceneryShader.bareRock)', () => {
       expect(bare.replace(none, '')).toBe(edgesFrag(PIXEL_LINES, n));
     }
     expect(EDGES_FRAG).not.toContain(none);
+  });
+});
+
+describe('a map whose loose ground takes no ink (SceneryShader.bareGround)', () => {
+  const unmark = 'if(v.x>2.)v.x-=4.;';
+  const none = `k==${KIND.MAP}.&&gr(q).x>2.?0.:`;
+
+  it('draws no line on a marked pixel and leaves every other line and map as it is', () => {
+    for (const n of [1, 2]) {
+      const ground = edgesFrag(PIXEL_LINES, n, false, true);
+      expect(ground).toContain(unmark);
+      expect(ground).toContain(`float w=${none}edge>gap?1.:`);
+      expect(ground.replace(none, '').replace(unmark, '')).toBe(edgesFrag(PIXEL_LINES, n));
+    }
+  });
+
+  it('marks the pixels only in the shaders that ask for it', () => {
+    const plain = `out vec4 o;void main(){${PIXEL_OUT}}`;
+    const marked = twin(plain.replace(PIXEL_OUT, PIXEL_GROUND + PIXEL_OUT));
+    expect(twin(plain)).not.toContain('o1.x+=');
+    expect(marked).toContain('o1.x+=4.;');
   });
 });

@@ -9,6 +9,7 @@ import { poolAt, waterAt } from '../shared/water/pools';
 import { placePieces } from './render/pieces';
 import { createInstanced } from './render/instanced/instanced';
 import { clamp } from '../shared/maths/clamp';
+import { ORBIT } from '../shared/constants/core';
 import { altitude } from '../shared/ship/pilot';
 import type { World } from '../shared/world';
 import { STRIDE, basis } from './mesh';
@@ -19,15 +20,7 @@ import { mouths, rooms, vista } from '../shared/station';
 import type { Vec3 } from './mesh';
 import { seen } from './render/cells';
 import type { Marks } from './render/pixel/marks';
-import {
-  CROWD_CALM,
-  FOV_DEG,
-  GLOBE_FROM,
-  GLOBE_IN,
-  MOON_R,
-  ORBIT_FADE,
-  STILL,
-} from './render/constants';
+import { CROWD_CALM, FOV_DEG, GLOBE_FROM, GLOBE_IN, MOON_R, STILL } from './render/constants';
 import { cover, inView, lit, pack, project, viewProj } from './render/camera';
 import { BARE } from './render/scene';
 import { createOverheadPass } from './render/cut/pass';
@@ -363,7 +356,7 @@ export const createRenderer = (
       // From a little height the globe is the ground past the relief's edge, where that edge fades.
       const low = S.posing || !world.relief ? 0 : clamp((eye[1] - GLOBE_FROM) / GLOBE_IN);
       const globe = low > 0 || high > 0 ? Math.max(altitude(eye[1]), 1) / MOON_R : 0;
-      const fade = clamp(high / ORBIT_FADE);
+      const fade = clamp(high / ORBIT.FADE);
       const edge = high > 0 ? 1 : low;
       uni('uniform4f', 'Ob', globe, fade, edge, 0);
       // The view ray of each pixel from the camera's axes, for the sky and the globe.

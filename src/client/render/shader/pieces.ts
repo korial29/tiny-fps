@@ -104,6 +104,10 @@ c=mix(cv,Hv==2?vec3(.15,2.,1.8)*(.7+.5*abs(dot(n,V))):Hv==1?hpal(hh):vec3(2.4,1.
  */
 export const PIXEL_LIGHT = '//PIXEL_LIGHT\n';
 export const PIXEL_OUT = '//PIXEL_OUT\n';
+/** In a scenery's GLSL whose loose ground takes no ink (SceneryShader.bareGround): the G-buffer's twin marks it. */
+export const PIXEL_GROUND = '//PIXEL_GROUND\n';
+/** What the layer of such ground adds to its texture's: under a half, so the same texture is read. */
+export const LOOSE = 0.25;
 export const PIXEL_SKY = '//PIXEL_SKY\n';
 /**
  * Where FRAG knows how far a pixel spans, before what fades with it reads it: PIXEL_RAY, a sky

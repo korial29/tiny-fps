@@ -16,6 +16,7 @@ import type { Relief } from '../../shared/relief';
 import { TEX } from '../../shared/types';
 import type { WorldDef } from '../../shared/world';
 import { face } from '../moonbase/brick';
+import { LOOSE } from '../render/shader/pieces';
 import { cross, sub, unit } from '../mesh';
 import type { Vec3 } from '../mesh';
 import { hash } from '../../shared/maths/hash';
@@ -89,6 +90,13 @@ export const rift = (o: number[], def: WorldDef) => {
     const c = [1, 2, 4, 8].findIndex(b => !(m & b));
     return (c === 0 || c === 3 ? u : 1 - u) + (c < 2 ? v : 1 - v) < 1;
   };
+  /** Whether a grid point is a cliff's lip: a cell round it is open, or past the grid. The ground there keeps its ink in the pixel mode, the rest is marked loose (scene.ts). */
+  const lip = (x: number, zc: number) => {
+    const [i, j] = [Math.round(x / S), Math.round(zc / S)];
+    return [i - 1, i].some(a =>
+      [j - 1, j].some(b => a < 0 || b < 0 || a >= NX || b >= NZ || !whole(a, b)),
+    );
+  };
   for (const side of [1, -1]) {
     /** A point of the grid, x and z from the centre line, where it lies. */
     const at = (x: number, zc: number): Vec3 => {
@@ -102,7 +110,8 @@ export const rift = (o: number[], def: WorldDef) => {
         2,
         lattice(r, p[0], p[2] - 1) - lattice(r, p[0], p[2] + 1),
       ]);
-      return [...p, ...n, p[0], p[2], TEX.STONE, clamp(1 + p[1] / 60, 0.78, 1.2)];
+      const layer = TEX.STONE + (lip(x, zc) ? 0 : LOOSE);
+      return [...p, ...n, p[0], p[2], layer, clamp(1 + p[1] / 60, 0.78, 1.2)];
     };
     // Up, whichever side: blue's rows run the other way round.
     const tri = (a: number[], b: number[], c: number[]) =>

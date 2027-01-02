@@ -79,9 +79,8 @@ export const CROWD_CALM = 0.15;
 /** R of the frame's own vertices (see VERT): no turn, a scale of 1, at the origin. */
 export const STILL = [0, 0, 0, 1, 0, 0, 0, 1];
 
-/** The moon's radius, metres, and the climb over the edge of space in which the crater fades into its globe. */
+/** The moon's radius, metres. */
 export const MOON_R = 1_737_400;
-export const ORBIT_FADE = 250;
 /** The height from which the globe shows past the relief's edge, and the climb over which it comes in. */
 export const GLOBE_FROM = 20;
 export const GLOBE_IN = 60;

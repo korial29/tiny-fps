@@ -7,11 +7,12 @@
 /**
  * The defenders' aim, on foot, at any skill (the user, 2026-12-31: the landing is too hard, "reduce
  * the accuracy of the bots that defend"; the figures are the main session's). DEFEND_HITS: the share they
- * keep of the shots that would hit (Persona.fail): 0.31 for 0.52 at the default skill. DEFEND_SHAKE:
- * times their aim's wander. At a mounted gun, GUN_SHAKE.
+ * keep of the shots that would hit (Persona.fail): 0.39 for 0.52 at the default skill. DEFEND_SHAKE:
+ * times their aim's wander. At a mounted gun, GUN_SHAKE. 0.6 and 1.5 until 2027-01-02 (the user: "raise
+ * the accuracy of the defence's lasers a little", the wider trenches favouring the attack).
  */
-export const DEFEND_HITS = 0.6;
-export const DEFEND_SHAKE = 1.5;
+export const DEFEND_HITS = 0.75;
+export const DEFEND_SHAKE = 1.25;
 
 /** Metres from a marked shell's spot (Snapshot.assault.shells) a bot keeps off during its warning. */
 export const SHELL_SHY = 7;
@@ -89,6 +90,11 @@ export const NEST_SIDE = 1.2;
  */
 export const INSIDE_R = 9.5;
 export const FRONT = -0.1;
+/**
+ * The share past which it is out by the door, in the passage: a holder whose spot lay there went out by
+ * the door to come in again, for good (25 s a round at the south bunker, 2027-01-02).
+ */
+export const BACK = 0.76;
 export const DOOR_INNER = 0.55;
 
 /** Metres past a bunker's door, along the line from its gun, a bot going out walks to (exitOf()). */
@@ -129,10 +135,13 @@ export const GUN_LEAD = 0.4;
  * to cover is far safer than a run in the open. GUN_CARRY: the share of the range found it keeps from
  * one man to the next; with no one in sight it starts again. GUN_COLD 45 and GUN_HOME 4 until the
  * barriers grew to 1.4 m (2026-12-22): a man who keeps truly hidden still crosses one time in two.
+ * About a tenth tighter and sooner since 2027-01-02 (the user: "raise the accuracy of the defence's
+ * lasers a little"; the figures are the main session's): GUN_SHAKE 0.045 and GUN_HOME 3.5 before. At
+ * 2.8 s a man who goes from cover to cover crosses 27 times in 71, for 47 in 72 here.
  */
-export const GUN_SHAKE = 0.045;
+export const GUN_SHAKE = 0.041;
 export const GUN_COLD = 37;
-export const GUN_HOME = 3.5;
+export const GUN_HOME = 3.2;
 export const GUN_CARRY = 1;
 export const GUN_WANDER = 0.94;
 
@@ -186,3 +195,6 @@ export const WIRE_OFF = 0.7;
 
 /** Ticks a bot in a fight strafes against a wall before it keeps to its way instead, and for how long. */
 export const PINNED = 45;
+
+/** Ticks a xeno on its way holds still on a wall before it lets go of it. */
+export const LET_GO = 20;

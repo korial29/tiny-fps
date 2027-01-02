@@ -44,11 +44,11 @@ export const GEAR = {
     ],
   },
   bombs: { at: [134.05, 18.6], half: [0.95, 0.28], high: 0.74, tex: WOOD },
-  mortarCrates: { at: [132.6, 24.45], half: [0.5, 0.35], high: 0.98, tex: WOOD },
+  mortarCrates: { at: [132.2, 23.95], half: [0.5, 0.35], high: 0.98, tex: WOOD },
   tubes: { at: [137.72, 24.28], half: [0.4, 0.4], high: 0.82, tex: WOOD },
-  // The ammunition dump (147, 33): the stack under its tarpaulin, shells on a pallet, crates.
+  // The ammunition dump (147, 31.4): the stack under its tarpaulin, shells on a pallet, crates.
   stack: {
-    at: [147, 29.65],
+    at: [147, 28.05],
     half: [1.45, 0.62],
     high: 1.6,
     tex: WOOD,
@@ -58,9 +58,9 @@ export const GEAR = {
       [0.3, 1.28, -0.5, 1.1, 1.6, 0.02],
     ],
   },
-  shells: { at: [149.42, 35.42], half: [0.62, 0.55], high: 0.98, tex: TEX.METAL },
-  crates: { at: [144.15, 30.7], half: [0.52, 0.5], high: 1.22, tex: WOOD },
-  longCrates: { at: [147.7, 36.65], half: [0.95, 0.32], high: 0.78, tex: WOOD },
+  shells: { at: [149.42, 33.82], half: [0.62, 0.55], high: 0.98, tex: TEX.METAL },
+  crates: { at: [144.15, 29.1], half: [0.52, 0.5], high: 1.22, tex: WOOD },
+  longCrates: { at: [148.1, 35.05], half: [0.95, 0.32], high: 0.78, tex: WOOD },
   // The radio post (133, 83): the sets on their table, the generator, the mast, the dish, jerrycans.
   radios: {
     at: [134.25, 80.4],
@@ -97,7 +97,7 @@ export const GEAR = {
   // The aid post (149, 91): two stretchers on trestles, chests, cases.
   stretcher: { at: [149.2, 94.3], half: [1.05, 0.34], high: 0.78, tex: TEX.FABRIC },
   stretcher2: { at: [151.6, 92.65], half: [0.34, 1.05], high: 0.78, tex: TEX.FABRIC },
-  chests: { at: [146.62, 93.15], half: [0.5, 0.38], high: 0.98, tex: TEX.METAL },
+  chests: { at: [146.62, 93.45], half: [0.5, 0.38], high: 0.98, tex: TEX.METAL },
   cylinders: { at: [146.55, 88.75], half: [0.42, 0.36], high: 1.2, tex: TEX.METAL },
 } satisfies Record<string, Piece>;
 export type GearName = keyof typeof GEAR;

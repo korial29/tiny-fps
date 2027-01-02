@@ -158,7 +158,7 @@ export type Decor = {
   /** Metres a run of the ground spans at most for the culling (cells.ts), CELL by default. */
   run?: number;
   /**
-   * Where the sun's shadow map is read, on a map under rock (the caves): `casts` keeps the runs whose shadow falls there,
+   * Where the sun's shadow map is read, on a map under rock (the caves) or with ground that casts on nothing (the landing): `casts` keeps the runs whose shadow falls there,
    * `seen` tells whether the view `m` from `eye` may show any of it; when not, the ground is left out of the map. For a
    * map with no shadowed lamp.
    */

@@ -39,9 +39,16 @@ export interface Ground {
    * Draws the ground's opaque runs in the frustum of `m`, the matrix the pass draws with; then the
    * map's small detail, if it hands one (render/detail/): its fine pieces within the switch distance
    * of `at` (times `scale`, Session.reach) and their stand-ins past it, but in a `shadow` pass, and
-   * its simple program's pieces; then its dressing's step for the distance (detail/steps.ts).
+   * its simple program's pieces; then its dressing's step for the distance (detail/steps.ts). `whole`: with
+   * what casts no shadow too (Decor.sunlit).
    */
-  map: (m: Float32Array, at: ArrayLike<number>, shadow?: Cast, scale?: number) => void;
+  map: (
+    m: Float32Array,
+    at: ArrayLike<number>,
+    shadow?: Cast,
+    scale?: number,
+    whole?: boolean,
+  ) => void;
 }
 
 export const createGround = (
@@ -116,10 +123,11 @@ export const createGround = (
       P.use(P.land);
     }
   };
-  const map = (m: Float32Array, at: ArrayLike<number>, shadow: Cast = false, scale = 1) => {
-    const n = shadow
-      ? seen(casting, m, draws)
-      : seen(runs, m, draws, GAP, undefined, 0, false, Infinity, look?.(m, at));
+  const map: Ground['map'] = (m, at, shadow = false, scale = 1, whole = false) => {
+    const n =
+      shadow && !whole
+        ? seen(casting, m, draws)
+        : seen(runs, m, draws, GAP, undefined, 0, false, Infinity, look?.(m, at));
     for (let i = 0; i < n; i++) {
       gl.drawArrays(gl.TRIANGLES, draws[i * 2], draws[i * 2 + 1]);
     }

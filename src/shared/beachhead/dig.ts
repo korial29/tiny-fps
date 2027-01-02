@@ -3,41 +3,49 @@
 // makes a ditch any body walks out of: every node of the squares a floor touches is dug, and the boxes
 // of parapet.ts stand on the slope past the floor's edge as its walls. Only + - * / and Math.sqrt.
 import { BUNKERS, CELL, FLOOR } from './frame';
-import { COMMS, DIG, FRONT, PASSAGE, RAMPS, ROUNDS, TILT } from './trenches';
+import { COMMS, DIG, FRONT, PASSAGE, RAMPS, ROUNDS, SAP, TILT } from './trenches';
 
-type Rect = [x0: number, z0: number, x1: number, z1: number];
+export type Rect = [x0: number, z0: number, x1: number, z1: number];
 
-const span = ([ax, az]: number[], [bx, bz]: number[], end = DIG.half): Rect => {
-  // Along x or along z: `end` m past each point, DIG.half either side.
-  const [ex, ez] = ax === bx ? [DIG.half, end] : [end, DIG.half];
-  return [
-    Math.min(ax, bx) - ex,
-    Math.min(az, bz) - ez,
-    Math.max(ax, bx) + ex,
-    Math.max(az, bz) + ez,
-  ];
+/** The half width of the trench along x = `x`, or of any that runs along x. */
+const wide = (x?: number): number => (x === SAP.x ? SAP.half : DIG.half);
+/** Where a ramp takes over from a level floor, which ends there. */
+const TOPS = new Set(RAMPS.map(([from]) => `${from}`));
+
+/** The floor round the leg from a to b: past each end by the half width of what it meets there, `open` ends left at the point. */
+const span = (a: number[], b: number[], open = (end: number[]) => TOPS.has(`${end}`)): Rect => {
+  const [p, q] = a[0] + a[1] < b[0] + b[1] ? [a, b] : [b, a];
+  if (p[0] === q[0]) {
+    const w = wide(p[0]);
+    const [u, v] = [p, q].map(e => (open(e) ? 0 : DIG.half));
+    return [p[0] - w, p[1] - u, p[0] + w, q[1] + v];
+  }
+  const [u, v] = [p, q].map(e => (open(e) ? 0 : wide(e[0])));
+  return [p[0] - u, p[1] - DIG.half, q[0] + v, p[1] + DIG.half];
 };
 const legs = (line: number[][]): Rect[] => line.slice(1).map((p, k) => span(line[k], p));
 
 /** The level floors, DIG.deep under the ground. */
 export const RUNS: Rect[] = [FRONT, ...COMMS].flatMap(legs);
 /** The ramps' floors. */
-export const RISES: Rect[] = RAMPS.map(([a, b]) => span(a, b, 0));
+export const RISES: Rect[] = RAMPS.map(([a, b]) => span(a, b, () => true));
 /** The passages' floors, a wide one by the door and a narrow one on to the front trench, a bunker each. */
 export const HALLS: Rect[] = BUNKERS.flatMap(([bx, bz], k): Rect[] => [
   [bx + PASSAGE.from, bz - 2, bx + PASSAGE.wide, bz + 2],
   [bx + PASSAGE.wide, bz - PASSAGE.half, bx + PASSAGE.to[k], bz + PASSAGE.half],
 ]);
-const RECTS = [...RUNS, ...RISES, ...HALLS];
+/** Every floor but the rounds'. */
+export const FLOORS: Rect[] = [...RUNS, ...RISES, ...HALLS];
 
-const off = ([x0, z0, x1, z1]: Rect, x: number, z: number): number => {
+/** Metres from (x, z) to the rectangle, 0 in it. */
+export const off = ([x0, z0, x1, z1]: Rect, x: number, z: number): number => {
   const [dx, dz] = [Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1)];
   return Math.sqrt(dx * dx + dz * dz);
 };
 /** Metres from (x, z) to the nearest floor of the network, 0 on it. */
 export const offTrench = (x: number, z: number): number => {
   let d = Infinity;
-  for (const r of RECTS) {
+  for (const r of FLOORS) {
     d = Math.min(d, off(r, x, z));
   }
   for (const { at, r } of ROUNDS) {

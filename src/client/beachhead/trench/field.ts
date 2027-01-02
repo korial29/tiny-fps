@@ -86,7 +86,7 @@ export const spoilAt = (x: number, z: number): [y: number, share: number] => {
   }
   const low = gy(x, z);
   if (!on) {
-    return [low - 0.1, 0];
+    return [low - SPOIL.under, 0];
   }
   const d = offFloor(x, z);
   const rough = fbm(x / 2.3 + 40, z / 2.3 + 40, 311, 2) - 0.5;
@@ -95,13 +95,15 @@ export const spoilAt = (x: number, z: number): [y: number, share: number] => {
   const wide = fbm(x / SPOIL.size + 9, z / SPOIL.size + 9, 313, 2) - 0.45;
   const fine = fbm(x / SPOIL.grit + 9, z / SPOIL.grit + 9, 317, 2) - 0.5;
   const lumps =
-    (SPOIL.lump * wide + SPOIL.clod * fine) * ease(d / 0.8) - SPOIL.lip * (1 - ease(d / 0.5));
-  return [low - 0.1 + (sum / on + lumps - low + 0.1) * share, share];
+    ((SPOIL.lump * wide + SPOIL.clod * fine) * ease(d / 0.8) - SPOIL.lip * (1 - ease(d / 0.5))) *
+    // Less of them on a low bank, where it comes down to a ramp's mouth.
+    Math.min(Math.max((sum / on - low) / 1.5, 0), 1);
+  return [low - SPOIL.under + (sum / on + lumps - low + SPOIL.under) * share, share];
 };
 
 /** The lattice the earth is drawn on: its first node and how many each way. */
 const [X0, Z0] = [103, 1];
-const [NX, NZ] = [57 / SPOIL.cell, 118 / SPOIL.cell];
+const [NX, NZ] = [60 / SPOIL.cell, 118 / SPOIL.cell];
 
 /** A corner of the lattice's triangles: its place. */
 export type P = [x: number, z: number];

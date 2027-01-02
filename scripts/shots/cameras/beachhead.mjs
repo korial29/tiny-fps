@@ -96,6 +96,55 @@ export default {
     // The five from above: the south two and the north three.
     roundsouth: free([137, 58, 27], [141, 35, 27.5], 50),
     roundnorth: free([136, 62, 93], [140.5, 35, 93], 55),
+    // The trenches' mouths (the user, 2027-01-01: "some entrances have gaps where they meet the ground"): each
+    // of the ten ramps (trenches.ts RAMPS, in order) from 3 m outside its top, at a standing eye, looking down it.
+    ramp0: free([123.8, 34.4, 3], [125, 32.5, 11], 80),
+    ramp1: free([128.2, 35.3, 117], [127, 33, 109], 80),
+    ramp2: free([107, 30.7, 22.2], [115, 30.2, 21], 80),
+    ramp3: free([113.2, 32.6, 72], [112, 29.7, 64], 80),
+    ramp4: free([155, 36.4, 13.8], [147, 34.8, 15], 80),
+    ramp5: free([159, 35.8, 29.8], [152, 35.8, 31], 80),
+    ramp6: free([146.2, 38.9, 43], [145, 35.9, 36], 80),
+    ramp7: free([147.8, 38.8, 78], [149, 35.8, 87], 80),
+    ramp8: free([159, 35.9, 87.8], [152, 35.7, 89], 80),
+    ramp9: free([155, 36.3, 107.8], [147, 34.5, 109], 80),
+    // The wider, deeper trenches (the user, 2027-01-01): the ramps whose tops moved past the eyes above, from 3 m
+    // outside them; the front trench's bay from the middle of its new floor, a fire step close, the mud at
+    // one's feet, and a marine's eye on the upper tread, over the bank.
+    ramp5b: free([161, 34.9, 30.6], [152, 35.2, 32], 80),
+    ramp6b: free([147.6, 38.9, 43.6], [146, 35.9, 35], 80),
+    ramp7b: free([148.8, 38.9, 77], [150, 35.8, 86], 80),
+    ramp8b: free([163, 34.1, 86.8], [154, 35.3, 88], 80),
+    // The gun's, the radio's and the aid post's rounds from the middles of their entrances, moved with the trenches.
+    roundgun2: free([134, 35.55, 96.2], [135.9, 35.2, 101.6], 85),
+    roundradio2: free([130.4, 36.1, 86.3], [133.8, 35.3, 81], 80),
+    roundaid2: free([150, 36.4, 87.4], [149.2, 35.5, 93], 85),
+    bay2: free([124, 33.9, 41.4], [124, 33.1, 49], 85),
+    mud: free([124, 33.9, 45.5], [123.4, 31.8, 48.5], 75),
+    // The walls' panels close by (the user, 2027-01-02: "no plain texture on the trenches' panels"): cloth and sheets, 1.5 m off.
+    clothnear: free([124.2, 33.7, 43], [121.6, 33.2, 44.6], 80),
+    sheetnear: free([124.2, 33.7, 47.6], [126.4, 33.2, 49.2], 80),
+    // The gabions outside the trenches, in the same cloth: round the north nest's gun and the command post.
+    nestcells: free([107.6, 32.6, 73.4], [103.6, 30.4, 70], 70),
+    ringcells: free([135, 39.4, 54], [143, 37.6, 60], 70),
+    parados: free([121.5, 35.05, 45.7], [110, 31, 47], 80),
+    // The bunkers' passages: from the back door toward the front trench, and back from there.
+    passsouth: free([111, 31.7, 36], [121, 31.5, 36], 85),
+    passnorth: free([111, 31.7, 84], [119, 31, 84], 85),
+    doorsouth: free([119.5, 33, 36], [110, 31, 36], 80),
+    // The barbed wire as an attacker meets it on the clifftop: the south bunker's flank, the middle lane.
+    wireflank: free([112, 32.9, 50], [110, 31, 45], 80),
+    wirelane: free([106.5, 31.8, 58], [111, 30.6, 64], 80),
+    // The middle climb's first ledges from a climber's eye, and the fallen boulders at the south headland.
+    ledges: free([84, 7.5, 62], [93, 10, 57], 80),
+    // The south casemate close by (the user, 2027-01-01: "improve the rendering of the bunkers"): its slit from before it,
+    // the same from the south horn's side, its flank and back from the clifftop, its back door from the
+    // passage, and inside it from the door, the gun's side wall and the slit.
+    bunkfront: free([96.4, 31.3, 36], [102, 31.2, 36], 85),
+    bunkslant: free([97.6, 32.4, 39.4], [101.4, 31, 34.5], 80),
+    bunkflank: free([108, 35, 27], [103.5, 31.5, 34], 75),
+    bunkdoor: free([113.4, 31.7, 37], [109.6, 31.2, 35.6], 80),
+    bunkin: free([107.4, 31.7, 38.6], [101, 30.9, 33.6], 85),
     // The frigate far out at sea (the user, 2026-12-31): from the sand at a runner's eye, from the south
     // and the north bunkers' guns, from a barge's deck in the middle lane, and close by a long lens from
     // the sand and from the south bunker.

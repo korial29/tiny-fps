@@ -343,6 +343,9 @@ Render him with `npm run shots -- --target leader` (`scripts/shots/cameras/leade
 
 ## The bunkers and the laser machine guns
 
+- Drawn in `client/beachhead/casemate/` (the user, 2027-01-01): board-cast concrete with its ties, rain
+  and rust (two texture layers of this map alone, `texture.ts`), a stepped embrasure, steel round the
+  slit and the door, blown sand over the roof.
 - A concrete bunker half-buried in the slope, a wide slit facing the sea, a back door up the hill.
 - The gun: mounted (key to use, the same to leave), fires a stream of laser bolts in a 100° arc,
   overheats after about 4 s of fire and cools in about 3 s. Its user is exposed in the slit.
@@ -429,6 +432,9 @@ caught: both teams, every class. The figures are _defaults_.
   4.3 m with its second jump): a run must be higher or wider than that to stop them.
 - The bots' mesh has no floor in a run (0.45 m round it too), so their ways go round: leave a way
   round. One caught walks out by the nearer side.
+- It is drawn as wide and high as what it holds (the user, 2027-01-01: "see it better and avoid crossing
+  it"): concertina coils, hazard tape along its edges, danger plates, in near, far and rough steps
+  (`client/beachhead/wire/`; `wire.test.ts` holds the drawing to the run).
 
 ## The trenches (the user, 2026-12-22)
 
@@ -438,19 +444,30 @@ relief, `parapet.ts` walls them.
 
 - **Front trench** along x 117 to 127, z 6 to 114, in bays of 4 to 12 m, joined to each bunker's back door by
   its passage and to within 5 m of each nest by a sap. **Support line** in two halves: the mortar pit
-  (135, 22) and the ammunition dump (147, 33) in the south, the radio post (133, 83), the field gun
+  (135, 22) and the ammunition dump (147, 31.4) in the south, the radio post (133, 83), the field gun
   (136, 102) and the aid post (149, 91) in the north. No trench within 10 m of the summit's zone: the way
   from one half to the other is the front trench.
-- **Shape.** Floors 1.5 m under the ground and 2 m wide, walls 1.9 m over the floor at least (a bank 0.4 m
-  over the ground), fire steps 0.6 m up, ten ramps; a way out within 16 m of anywhere. Every class
-  climbs any wall.
+- **Shape** (the user, 2027-01-01: "wider and deeper, with mud at the bottom"). Floors 2 m under the ground and
+  3 m wide, ramps and passages too; the middle nest's sap is 2.6 m wide (`SAP`), all the two strips of wire beside
+  it leave. Walls 2.4 m over the floor at least (a bank 0.4 m over the ground), fire steps of two treads (0.6 and
+  1.1 m), three or four where they face up the slope, whose bank is higher: a standing marine sees over the bank
+  from the last. Ten ramps, 6 m long (4 m at the summit's foot); a way out within 16 m of anywhere.
+- **Lines run on even metres.** The relief's nodes are 2 m apart: a 3 m floor on an odd line digs a node more.
+- **Mouths.** Up a ramp the bank comes down with the floor to nothing (`bankOf()` in `parapet.ts`), its
+  revetment with it, and the turned earth ends 0.26 m under the ground all round. `mouths.test.ts` holds it: no
+  outer edge over the ground, nothing drawn in a ramp's way, no gap between a ramp's wall and the bank's edge (`backing()` in `revet.ts`).
+- **Banks over wire.** A bank's top just under the top of a sloping strip it buries is raised over it: the wire caught
+  bots there, where their mesh has a floor.
 - **Walls are boxes.** The relief's nodes are 2 m apart: alone it makes a ditch anybody walks out of. The
   nodes of every square a floor touches are dug and boxes stand on the slope beyond. `surface()` is the ground
   before the trenches: the cliffs, the nests and the wire stand on it.
 - **Drawn** by `src/client/beachhead/trench/` (tuned numbers in its `data.ts`), modern, no stacked sandbags:
   turned earth over the banks and the floors on a 0.5 m lattice cut at the floors' edge (`spoil.ts`), clods,
-  revetments that change every few metres (`revet.ts`: boards, corrugated sheets, cloth under mesh, gabion
-  cells), duckboards and timber fire steps (`boards.ts`).
+  mud on the floors (`mud.ts`: trodden ruts and lumps, puddles that deepen from the mud's tone, boots' prints, a
+  skirt splashed up the walls' feet). Its texture is its own (`soil-texture.ts`, `glsl.ts`, numbers in `MUD_TEX`): its share rides
+  under the sand's layer (`MUD_BAND`), so it runs out into the sand; water fills the texture's height where the tone is soaked,
+  and the storm mirrors its sky and rings its drops there; revetments that change every few metres (`revet.ts`, textures in `panel-texture.ts`, on layers nothing else here draws, `WEAR`: boards, corrugated sheets, cloth under mesh, gabion
+  cells), duckboards half sunk in the mud and timber fire steps (`boards.ts`).
 - **The rounds' equipment** is scenery: nobody uses or picks up any of it. Its large pieces are `GEAR` in
   `src/shared/beachhead/gear.ts`, solid where they are drawn (`solid.test.ts`), and leave a way 2 m wide
   between any two mouths of a round (`trenches.test.ts`). `trench/gear/` draws them and the small pieces on
@@ -525,7 +542,7 @@ the roles once a tick (`landSquad()`):
   split between the standing bunkers' zones, then all hold the summit once it unlocks.
 - **Gunners** (`gunner.ts` Lay). A gunner stays on its man until another is 20 m nearer, leads him by the
   bolt's flight (up to 1 s), and finds its range by its bolts: wide on a man just come out, on him
-  after 4 s in sight (`GUN_HOME`). It keeps the range from one man to the next, and loses it with
+  after 3.2 s in sight (`GUN_HOME`). It keeps the range from one man to the next, and loses it with
   nobody in sight. So a dash between two covers is much safer than a run in the open. It looks for a
   crouched man at his own height, not over his cover.
 - **Bunkers.** The nav mesh runs under the casemates' walls. Bots therefore go in and out by the
@@ -577,6 +594,24 @@ the roles once a tick (`landSquad()`):
   **Easier to attack** (the user, 2026-12-31: "the landing is too hard"): `GUN_HP` 1 for 2, a gunner's aim
   half as unsteady again (`GUN_SHAKE` 0.045 for 0.03), and the defenders on foot keep 60 % of the shots
   that would hit (`DEFEND_HITS`), their aim wandering half as much again (`DEFEND_SHAKE`).
+
+  **No bot left standing** (2027-01-02): on the landing's bench some attackers stood for good at the north
+  casemate, xenos that had run up the wall by its door and held still under the lintel (36 bot-seconds a
+  round): held so for `LET_GO` ticks one lets go (`landing()`). A defender sent to a nest's gun leaves it
+  once its bunker has fallen, and the passage behind a door counts as outside (`BACK`): a holder went round
+  in it.
+
+  **The wider, deeper trenches** (2027-01-02), 96 simulated rounds each: the summit is taken 56 times before them,
+  67 with them and the cliffs' new rocks; the first bunker falls at 191 s and 157 s (medians). On the old map
+  attackers stood jammed up there; freed by hand, they took it in 10 rounds of 16 for 2. A rally point moved into
+  the summit's sight, the rear's seats nearer, and the defender on foot kept up on the ground or by the door
+  changed nothing beyond the noise. The 48 % of 2026-12-23 is from before the easing above.
+
+  **The defenders' lasers a little surer** (the user, 2027-01-02): at the guns `GUN_SHAKE` 0.041 for 0.045 and
+  `GUN_HOME` 3.2 s for 3.5; on foot `DEFEND_HITS` 0.75 for 0.6 and `DEFEND_SHAKE` 1.25 for 1.5. In 96 simulated
+  rounds each, the summit is taken 53 times for 68 and the first bunker falls at 150 s for 138 (medians). A man alone
+  who goes from cover to cover still crosses the beach 47 times in 72 (45 in 69 before). The guns alone surer, by a
+  fifth (0.037, 2.8 s): 50 of 96, but he crossed 27 times in 71, and `assault.room.test.ts` failed.
 
 ## Pull requests, in order
 

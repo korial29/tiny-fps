@@ -2,7 +2,7 @@
 // walked with the real physics from the rear to the guns' doors, the nests and the summit's foot.
 import { describe, expect, it } from 'vitest';
 import { Sim, toward } from '../../../test/pilot';
-import { PLAYER_H } from '../constants/core';
+import { PLAYER_H, PLAYER_R } from '../constants/core';
 import { KITS } from '../kit';
 import { canStand } from '../physics/collision';
 import { KEY } from '../types';
@@ -11,10 +11,11 @@ import { build, hidden } from '../world';
 import { offTrench } from './dig';
 import { MID, POST } from './frame';
 import { GEAR, GEAR_BOXES, gearBoxes } from './gear';
+import { wireAt, wireHigh, wireSquares } from '../assault/wire';
 import { gy, surface } from './ground';
 import { BEACHHEAD } from './level';
-import { COMMS, FRONT, RAMPS, ROUNDS, STEPS } from './trenches';
-import { PARAPETS } from './parapet';
+import { COMMS, DIG, FRONT, RAMPS, ROUNDS, SAP, STEPS } from './trenches';
+import { BANKS, STAIRS, stepRects } from './parapet';
 
 const world = build(BEACHHEAD);
 const A = BEACHHEAD.assault!;
@@ -113,8 +114,71 @@ describe("the landing's trenches", () => {
         }
       }
     }
-    console.log('BOXES', PARAPETS.length, BEACHHEAD.brushes.length);
     expect(bad).toEqual([]);
+  });
+
+  // The user, 2027-01-01: "make the trenches wider and deeper" (2 m wide, 1.5 m deep and 1.9 m of wall before).
+  it('is 3 m wide and 2 m deep between walls of 2.4 m, 2.6 m wide where the wire leaves no more', () => {
+    const bad: string[] = [];
+    const top = (x: number, z: number) =>
+      Math.max(
+        ...BANKS.filter(
+          ({ min, max }) => x >= min[0] && x <= max[0] && z >= min[2] && z <= max[2],
+        ).map(b => b.max[1]),
+      );
+    for (const [x, z, alongX, end] of LINE) {
+      const half = !alongX && Math.abs(x - SAP.x) < 0.01 ? SAP.half : DIG.half;
+      // A round's floor is near level: the relief runs on from it a node (2 m) past its edge.
+      const round = ROUNDS.some(({ at, r }) => Math.hypot(at[0] - x, at[1] - z) <= r + half + 2);
+      if (!round && surface(x, z) - gy(x, z) < DIG.deep - 0.01) {
+        bad.push(`shallow ${x} ${z} ${(surface(x, z) - gy(x, z)).toFixed(2)}`);
+      }
+      for (const s of [-1, 1]) {
+        const at = (d: number): [number, number] => (alongX ? [x, z + s * d] : [x + s * d, z]);
+        if (offTrench(...at(half - 0.01)) > 0) {
+          bad.push(`narrow ${x} ${z}`);
+        }
+        // Past the corners and the mouths, where no fire step is cut in it.
+        const wall = at(half + 0.3);
+        const stair = stepRects.some(
+          ([x0, z0, x1, z1]) => wall[0] > x0 && wall[0] < x1 && wall[1] > z0 && wall[1] < z1,
+        );
+        if (
+          end > 2 &&
+          !round &&
+          !stair &&
+          offTrench(...wall) > 0.25 &&
+          top(...wall) - gy(...at(half - 0.05)) < DIG.cover - 0.01
+        ) {
+          bad.push(`low ${x} ${z} ${s} ${(top(...wall) - gy(...at(half - 0.05))).toFixed(2)}`);
+        }
+      }
+    }
+    expect([DIG.half, DIG.deep, DIG.cover, SAP.half]).toEqual([1.5, 2, 2.4, 1.3]);
+    expect(bad).toEqual([]);
+  });
+
+  it('has fire steps from which a standing marine sees over the bank, no tread too high to step or jump on', () => {
+    for (const { top, foot, q, way } of STAIRS) {
+      // A hop, as the one step there was.
+      expect(top - foot).toBeLessThan(0.8);
+      expect(
+        canStand({ x: (way > 0 ? q[2] : q[0]) - way * 0.45, y: top, z: (q[1] + q[3]) / 2 }, world),
+      ).toBe(true);
+      // The upper treads: the eye over every box of the bank before them.
+      if (Math.abs(q[2] - q[0] - DIG.ledge[1]) < 1e-6) {
+        const [x, z] = [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2];
+        const bank = BANKS.filter(
+          ({ min, max }) =>
+            min[2] < z && max[2] > z && min[0] < x + 2.2 * way + 1 && max[0] > x + 2.2 * way - 1,
+        );
+        for (const b of bank.filter(b =>
+          way > 0 ? b.min[0] > x && b.min[0] < x + 1 : b.max[0] < x && b.max[0] > x - 1,
+        )) {
+          expect(top + 1.6 - b.max[1], `${x} ${z}`).toBeGreaterThan(0.1);
+        }
+      }
+    }
   });
 
   it('joins the rear, both back doors, both nests, the rounds and the foot of the summit, walked in the trench', () => {
@@ -285,6 +349,37 @@ describe("the landing's trenches", () => {
         }
       }
     }
+    expect(bad).toEqual([]);
+  });
+
+  // A bot stood stuck on such a top, caught by a wire its mesh did not see (2027-01-01).
+  it("leaves no bank where the wire it buries catches a bot on its top and the bots' mesh has a floor", () => {
+    const seen = wireSquares(world, PLAYER_R + 0.1);
+    const bad = BANKS.flatMap(({ min, max }) =>
+      [0.05, 0.5, 0.95].flatMap(s =>
+        [0.05, 0.5, 0.95].map((t): [number, number, number] => [
+          min[0] + (max[0] - min[0]) * s,
+          max[1],
+          min[2] + (max[2] - min[2]) * t,
+        ]),
+      ),
+    ).filter(
+      ([x, y, z]) =>
+        wireAt(world, { x, y, z }) &&
+        !seen.some(
+          ({ q, r, g }) => x > q[0] && x < q[2] && z > q[1] && z < q[3] && wireHigh(r, y, g),
+        ),
+    );
+    expect(bad).toEqual([]);
+  });
+
+  it('hides no pickup in a bank', () => {
+    const bad = [...(BEACHHEAD.packs ?? []), ...(BEACHHEAD.ammo ?? [])].filter(([x, , z]) =>
+      BANKS.some(
+        ({ min, max }) =>
+          x > min[0] - 0.3 && x < max[0] + 0.3 && z > min[2] - 0.3 && z < max[2] + 0.3,
+      ),
+    );
     expect(bad).toEqual([]);
   });
 

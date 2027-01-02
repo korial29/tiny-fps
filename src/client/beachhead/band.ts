@@ -16,6 +16,8 @@ export const band = (
   closed = false,
   /** Metres a metre the band leans back from its foot, toward -X (its rings' X: the path's tangent turned left). */
   lean = 0,
+  /** Points round its section. */
+  round = SECTION.n,
 ) => {
   const n = path.length;
   const rings = path.map(([x, z], i) => {
@@ -28,7 +30,7 @@ export const band = (
     const [y0, y1] = span(i);
     const c: Vec3 = [x, (y0 + y1) / 2, z];
     const X: Vec3 = [-tz, 0, tx];
-    return section(c, X, [0, 1, 0], half, (y1 - y0) / 2, SECTION.n, SECTION.e).map((p): Vec3 => [
+    return section(c, X, [0, 1, 0], half, (y1 - y0) / 2, round, SECTION.e).map((p): Vec3 => [
       p[0] + X[0] * lean * (p[1] - y1),
       p[1],
       p[2] + X[2] * lean * (p[1] - y1),

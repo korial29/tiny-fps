@@ -1,7 +1,6 @@
 // The turned earth thrown up along the trenches (the user, 2026-12-22; the main session: earth colours,
 // irregular rounded spoil, no green, no steps): one surface over the banks' boxes, on the sand's own layer so
 // that the shader grains it, clods and stones lying on it.
-import { gy } from '../../../shared/beachhead/ground';
 import { hash } from '../../../shared/maths/hash';
 import { fbm, noise } from '../../../shared/maths/noise';
 import { SAND } from '../../landfall/data';
@@ -12,6 +11,7 @@ import { rock } from '../../jungle/rocks';
 import { blend } from '../../shape/vec';
 import { CLODS, SPOIL } from './data';
 import { cut, offFloor, spoilAt, type P } from './field';
+import { bed } from './mud';
 import type { Steps } from '../../render/detail/steps';
 
 /** A corner of the banks: its place, its normal, how much of a bank it is and how far from the wall. */
@@ -24,19 +24,12 @@ interface Node {
 const nameOf = (p: P) => `${p[0].toFixed(4)} ${p[1].toFixed(4)}`;
 
 /** The earth's colour at (x, z), `share` of a bank and `d` m from the wall: damp by the wall and in the hollows, dry on the crests and the edge. */
-const earth = (x: number, z: number, share: number, d: number): number[] => {
+export const earth = (x: number, z: number, share: number, d: number): number[] => {
   const n = fbm(x / 1.4 + 70, z / 1.4 + 70, 331, 3);
   const wide = noise(x / 5 + 20, z / 5 + 20, 337);
   const dry = ease(0.35 + 1.5 * (n - 0.5) + 0.9 * (wide - 0.5) + 0.5 * ease((d - 0.5) / 1.6));
   const c = blend(SPOIL.fresh, SPOIL.dug, ease(2 * dry));
-  return blend(c, SPOIL.dry, Math.max(ease(2 * dry - 1), 0.75 * (1 - ease(share * 1.4))));
-};
-
-/** The trodden earth of the floors at (x, z): darker by the walls, dried mud down the middle. */
-const trodden = (x: number, z: number): number[] => {
-  const n = fbm(x / 1.1 + 50, z / 1.1 + 50, 343, 3);
-  const mid = ease(-offFloor(x, z) / 0.9);
-  return blend(SPOIL.mud, SPOIL.trod, Math.min(Math.max(0.45 * mid + 1.3 * (n - 0.3), 0), 1));
+  return blend(blend(c, SPOIL.dry, ease(2 * dry - 1)), SPOIL.edge, 1 - ease((share - 0.1) * 1.7));
 };
 
 /**
@@ -55,16 +48,6 @@ export const spoil = (o: Steps, edge: (a: P, b: P) => void) => {
     }
     return k;
   };
-  /** The floors: over the sand, on the walls' slopes in a fire step too. */
-  const floor = (t: P[]) => {
-    const p = t.map(([x, z]): Vec3 => [x, gy(x, z) + SPOIL.tread, z]);
-    const n = unit(cross(sub(p[2], p[0]), sub(p[1], p[0])));
-    const { bare } = o.at(t[0][0], t[0][1]);
-    for (const i of [0, 2, 1]) {
-      const [r, g, b] = trodden(...t[i]);
-      bare.push(...p[i], ...n, r, g, SAND, b);
-    }
-  };
   cut(
     t => {
       const ks = t.map(vert);
@@ -79,7 +62,7 @@ export const spoil = (o: Steps, edge: (a: P, b: P) => void) => {
       }
       T.push(ks[0], ks[2], ks[1]);
     },
-    floor,
+    bed(o),
     edge,
   );
   let { bare } = o.at(0, 0);

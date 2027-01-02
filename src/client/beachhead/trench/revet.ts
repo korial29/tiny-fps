@@ -2,16 +2,20 @@
 // no sandbag): boards between posts, corrugated steel sheets, geotextile behind wire mesh and pickets, and
 // gabion cells, a kind to a stretch and one to each round zone; bare earth behind them.
 import { gy } from '../../../shared/beachhead/ground';
+import { stepRects } from '../../../shared/beachhead/parapet';
 import { ROUNDS } from '../../../shared/beachhead/trenches';
 import { hash } from '../../../shared/maths/hash';
-import { STRIDE, dot, type Vec3 } from '../../mesh';
+import { STRIDE, dot, unit, type Vec3 } from '../../mesh';
 import { grid, type Vert } from '../../shape/grid';
-import { along, blend } from '../../shape/vec';
+import { along } from '../../shape/vec';
 import { gabion } from '../barrier';
+import type { Paint } from '../../shape/sweep';
 import { walk } from '../line';
 import { flat } from '../paint';
 import { GABION } from '../data';
-import { REVET, SHEET, SOIL, SPOIL, TIMBER } from './data';
+import { MUD, REVET, SHEET, SOIL, SPOIL, TIMBER, WEAR } from './data';
+import { dug, mudLayer, mudTop, muddy } from './mud';
+import { earth } from './spoil';
 import { bar, face, muddied, plank, timber, wire } from './kit';
 import type { Run } from './outline';
 import { offFloor, spoilAt } from './field';
@@ -59,6 +63,29 @@ const on = (p: Panel, u: number, v: number, out: number): Vec3 => {
 };
 const highAt = (p: Panel, u: number) => p.high[0] + ((p.high[1] - p.high[0]) * u) / p.l;
 
+/**
+ * The wall of earth behind a panel, its top along the bank's own edge and a little over it: straight from end to
+ * end, the bank bulged over it and the sand showed between the two.
+ */
+const backing = (p: Panel, put: (q: Vec3[]) => void) => {
+  const { step, over } = REVET.backing;
+  const n = Math.max(1, Math.ceil(p.l / step));
+  const top = (k: number): Vec3 => {
+    const u = (p.l * k) / n;
+    const q = on(p, u, highAt(p, u), 0);
+    // The highest of the edge halfway to the points beside, for a kink of it between two.
+    const bank = [-0.5, -0.25, 0, 0.25, 0.5].map(d => {
+      const [x, , z] = on(p, Math.min(Math.max(u + d * step, 0), p.l), 0, 0);
+      return spoilAt(x, z)[0];
+    });
+    return [q[0], Math.max(q[1], ...bank.map(y => y + over)), q[2]];
+  };
+  for (let k = 0; k < n; k++) {
+    const [u, v] = [(p.l * k) / n, (p.l * (k + 1)) / n];
+    put([on(p, u, -0.15, 0), on(p, v, -0.15, 0), top(k + 1), top(k)]);
+  }
+};
+
 /** The lists of the tile a panel stands in. */
 const tileOf = (o: Steps, p: Panel) => o.at((p.a[0] + p.b[0]) / 2, (p.a[1] + p.b[1]) / 2);
 
@@ -81,8 +108,37 @@ const lid = (o: Steps, p: Panel, a: Vec3, b: Vec3) => {
   face(tileOf(o, p).cast, q, [0, 1, 0], flat(SPOIL.dug));
 };
 
+/** `paint` on the mud's own layer (glsl.ts), which has its clods, stones and root ends on a wall too. */
+const soiled =
+  (paint: Paint): Paint =>
+  (q, n) => {
+    const [r, g, , b] = paint(q, n);
+    return [r, g, mudLayer(1), b];
+  };
+/** How far up the panel the point `q` of it is, 0 to 1, and how many metres along. */
+const place = (p: Panel, q: Vec3) => {
+  const u = (q[0] - p.a[0]) * p.t[0] + (q[2] - p.a[1]) * p.t[2];
+  const foot = p.foot[0] + ((p.foot[1] - p.foot[0]) * u) / p.l;
+  return [u, Math.min(Math.max((q[1] - foot) / highAt(p, u), 0), 1)];
+};
+/** From afar: the sheets side by side, as sheets() lays them, of light `light`. */
+const sheeted =
+  (p: Panel, light: number): Paint =>
+  q => {
+    const [u, v] = place(p, q);
+    return [u / REVET.sheet.wide + (p.s % 2), 2 * (0.02 + 0.96 * v), WEAR.sheet, light];
+  };
+/** From afar: the cloth, darker toward the foot. */
+const clothed =
+  (p: Panel, light: number): Paint =>
+  q => {
+    const [u, v] = place(p, q);
+    const at = 2 * hash(p.s, 0, 385);
+    return [(2 * u) / WEAR.tile + at, 4 * v, WEAR.cloth, light * (0.45 + 0.6 * v)];
+  };
+
 /** The earth itself, behind everything, up to the bank's lip; from far off painted as its revetment of `kind`, which it is then. */
-const soil = (o: Steps, p: Panel, kind: Kind, sun: Vec3) => {
+const soil = (o: Steps, p: Panel, kind: Kind, sun: Vec3, climbs = false, hidden = false) => {
   const q = [
     on(p, 0, -0.15, 0),
     on(p, p.l, -0.15, 0),
@@ -90,24 +146,22 @@ const soil = (o: Steps, p: Panel, kind: Kind, sun: Vec3) => {
     on(p, 0, p.high[0], 0),
   ];
   const { near, far, rough } = tileOf(o, p);
-  const earth = muddied(SOIL, p.foot[0], 1.8, 0.6);
-  face(near, q, p.n, earth);
-  face(far, q, p.n, earth);
-  const { wood, rest, rust } = REVET.rough;
-  const rgb = {
-    sheets: blend(SHEET.zinc, SHEET.rust, rust),
-    cloth: SHEET.cloth,
-    cells: GABION.cloth,
-  };
+  const bare = soiled(muddied(SOIL, p.foot[0], 1.8, 0.6));
+  if (!hidden) {
+    face(far, q, p.n, bare);
+    if (climbs) {
+      backing(p, w => face(near, w, p.n, bare));
+    } else {
+      face(near, q, p.n, bare);
+    }
+  }
+  const { wood, rest } = REVET.rough;
   const paint =
     kind === 'boards'
       ? timber(on(p, 0, 0.5, 0), on(p, p.l, 0.5, 0), wood, p.s)
-      : muddied(
-          rgb[kind].map(c => c * rest),
-          p.foot[0],
-          1.2,
-          0.75,
-        );
+      : kind === 'sheets'
+        ? sheeted(p, rest)
+        : clothed(p, rest);
   // Turned away from the sun, it casts from its front and, but for boards, over the lip as it stands; toward it, from the earth, or it would shade itself.
   const away = dot(p.n, sun) < 0.05;
   const out = away ? REVET.proud[0] : 0;
@@ -120,6 +174,58 @@ const soil = (o: Steps, p: Panel, kind: Kind, sun: Vec3) => {
   ];
   face(rough, w, p.n, paint);
   lid(o, p, w[3], w[2]);
+};
+
+/**
+ * The mud splashed up the wall's foot and washed down from it: a slope from the wall to the floor, uneven, run out
+ * at the ends of the run (`first`, `last`) and up a ramp, where the wall is low.
+ */
+const splash = (o: Steps, p: Panel, first: boolean, last: boolean) => {
+  const [mx, , mz] = on(p, p.l / 2, 0, 0.3);
+  if (stepRects.some(([x0, z0, x1, z1]) => mx > x0 && mx < x1 && mz > z0 && mz < z1)) {
+    return;
+  }
+  const { high, out, each } = MUD.splash;
+  const n = Math.max(1, Math.ceil(p.l / each));
+  const { near, far } = tileOf(o, p);
+  const rows = Array.from({ length: n + 1 }, (_, k): Vec3[] => {
+    // The same where two panels meet.
+    const [x, , z] = on(p, (p.l * k) / n, 0, 0);
+    const h = (c: number) => hash(Math.round(x * 64), Math.round(z * 64), 460 + c);
+    const u = (p.l * k) / n;
+    const end = (first && k === 0) || (last && k === n);
+    const all = Math.min(Math.max(highAt(p, u) - 0.3, 0) / 1.2, 1) * (end ? 0.25 : 1);
+    const up = (high[0] + (high[1] - high[0]) * h(0) * h(1)) * all;
+    const foot = on(p, u, 0, (out[0] + (out[1] - out[0]) * h(2)) * all + 0.1);
+    return [on(p, u, up, 0.02), [foot[0], mudTop(foot[0], foot[2]) - 0.02, foot[2]]];
+  });
+  // Soaked up the wall, the floor's own tone at its foot.
+  const paint: Paint = q => {
+    const [r, g, l, b] = muddy(q[0], q[2]);
+    return rows.some(([top]) => top === q)
+      ? [MUD.wet[0] * 1.25, MUD.wet[1] * 1.25, l, MUD.wet[2] * 1.25]
+      : [r, g, l, b];
+  };
+  for (let k = 0; k < n; k++) {
+    const q = [rows[k][1], rows[k + 1][1], rows[k + 1][0], rows[k][0]];
+    const m = unit([p.n[0], 1.2, p.n[2]]);
+    for (const to of [near, far]) {
+      face(to, q, m, paint);
+    }
+  }
+};
+
+/** A bank's low end by the floor, no revetment on it: the earth cut straight, down to nothing. */
+const crumbled = (o: Steps, p: Panel, sun: Vec3) => {
+  const { bare } = tileOf(o, p);
+  const n = unit([p.n[0], 0.5, p.n[2]]);
+  backing(p, q =>
+    face(bare, q, n, c => {
+      const [r, g, b] = earth(c[0], c[2], 1, 0.3);
+      return [r, g, mudLayer(1), b];
+    }),
+  );
+  soil(o, p, 'boards', sun, true, true);
 };
 
 /** A post `u` m along, standing `out` m off the wall, up over the bank. */
@@ -146,7 +252,7 @@ const picket = (o: Steps, p: Panel, u: number, out: number, s: number) => {
   const h = hash(p.s, s, 367);
   const top = highAt(p, u) + 0.05 + 0.2 * h;
   const [a, b] = [on(p, u, -0.1, out), on(p, u + 0.02 * (h - 0.5), top, out)];
-  bar(o, a, b, p.t, 0.03, 0.008, flat(SHEET.picket), 0, p.n);
+  bar(o, a, b, p.t, 0.03, 0.008, soiled(flat(SHEET.picket)), 0, p.n);
   bar(
     o,
     on(p, u, -0.1, out + 0.02),
@@ -154,7 +260,7 @@ const picket = (o: Steps, p: Panel, u: number, out: number, s: number) => {
     p.t,
     0.008,
     0.02,
-    flat(SHEET.picket),
+    soiled(flat(SHEET.picket)),
     0,
     p.n,
   );
@@ -179,7 +285,8 @@ const boards = (o: Steps, p: Panel) => {
       [0, 1, 0],
       (pitch - gap) / 2,
       thick / 2,
-      TIMBER.board * (1 + TIMBER.wander * k(4)),
+      // Muddied and soaked toward the foot.
+      TIMBER.board * (1 + TIMBER.wander * k(4)) * (0.5 + 0.5 * Math.min(v / 0.95, 1)),
       p.s * 31 + j,
       0.01,
       p.n,
@@ -202,7 +309,10 @@ const sheets = (o: Steps, p: Panel) => {
     const ribs = Math.max(1, Math.round((w + 0.06) / rib));
     const m = 4 * ribs;
     const lift = 0.07 * (h(0) - 0.4);
-    const rusty = 0.2 + 0.8 * h(1) * h(1);
+    // One of the texture's two sheets, one way round or the other, never the same as the last.
+    const which = (p.s + i + +(h(1) < 0.3)) % 2;
+    const back = h(2) < 0.5;
+    const light = 0.74 + 0.28 * h(3);
     const U = (j: number) => Math.min(i * w - 0.03 + ((w + 0.06) * j) / m, p.l);
     const at = (j: number, r: number): Vert => {
       const u = Math.max(U(j), 0);
@@ -212,21 +322,19 @@ const sheets = (o: Steps, p: Panel) => {
       const slope = (deep * Math.sin(a) * 2 * Math.PI) / rib;
       const k = Math.hypot(1, slope);
       const nn: Vec3 = [(p.n[0] + p.t[0] * slope) / k, 0, (p.n[2] + p.t[2] * slope) / k];
-      // Rust from the foot and the top edge, in runs down the ribs.
-      const run = hash(p.s * 13 + i, j, 379);
-      const rust = Math.min(rusty * ([1, 0.2, 0.75][r] + 0.5 * (run - 0.4)), 1);
-      const c = blend(SHEET.zinc, SHEET.rust, Math.max(rust, 0));
-      const dark = (0.62 + 0.38 * (r / 2)) * (0.86 + 0.14 * Math.cos(a));
-      return [q, nn, c.map(x => x * dark)];
+      const dark = (0.72 + 0.28 * (r / 2)) * (0.86 + 0.14 * Math.cos(a)) * light;
+      const across = 0.02 + 0.96 * (back ? 1 - j / m : j / m);
+      return [q, nn, [which + across, 2 * (0.02 + 0.48 * r), dark]];
     };
     const { near, far } = tileOf(o, p);
-    grid(near, m, 2, at);
+    grid(near, m, 2, at, WEAR.sheet);
     // From afar its crests and troughs alone, a flat flank from one to the next lit by its own slope.
     for (let f = 0; f < 2 * ribs; f++) {
-      grid(far, 1, 2, (j, r) => {
+      const flank = (j: number, r: number): Vert => {
         const [q, , c] = at(2 * (f + j), r);
         return [q, at(2 * f + 1, r)[1], c];
-      });
+      };
+      grid(far, 1, 2, flank, WEAR.sheet);
     }
     if (i || n === 1) {
       picket(o, p, n === 1 ? p.l / 2 : i * w, 0.075, i);
@@ -242,14 +350,14 @@ const sheets = (o: Steps, p: Panel) => {
     [0, 1, 0],
     0.03,
     0.012,
-    flat(SHEET.picket),
+    soiled(flat(SHEET.picket)),
     0,
     p.n,
   );
 };
 
 const cloth = (o: Steps, p: Panel) => {
-  const { each, belly } = REVET.cloth;
+  const { each, belly, sag } = REVET.cloth;
   const n = Math.max(1, Math.round(p.l / each));
   const w = p.l / n;
   const [I, J] = [5, 4];
@@ -258,11 +366,12 @@ const cloth = (o: Steps, p: Panel) => {
   for (let i = 0; i < n; i++) {
     const h = (k: number) => hash(p.s * 17 + i, k, 383);
     const out = (a: number, b: number) =>
-      0.005 +
+      0.008 +
       belly *
         (0.7 + 0.6 * h(0)) *
         Math.sin(Math.PI * a) ** 0.7 *
-        Math.sin(Math.PI * Math.min(1.25 * b + 0.05, 1)) ** 0.6;
+        Math.sin(Math.PI * Math.min(1.25 * b + 0.05, 1)) ** 0.6 +
+      sag * Math.sin(Math.PI * a) * (1 + Math.sin(7 * b + 5 * a * (h(2) - 0.5) + 6 * h(3)));
     const at = (a: number, b: number) => {
       const u = (i + a) * w;
       return on(p, u, -0.1 + (top(u) + 0.1) * b, out(a, b));
@@ -273,12 +382,19 @@ const cloth = (o: Steps, p: Panel) => {
       const dv = (out(x, Math.min(y + 0.05, 1)) - out(x, Math.max(y - 0.05, 0))) / 0.2;
       const l = Math.hypot(1, du, dv);
       const nn: Vec3 = [(p.n[0] - p.t[0] * du) / l, -dv / l, (p.n[2] - p.t[2] * du) / l];
-      const k =
-        (0.55 + 0.45 * Math.min(1.6 * y, 1)) * (0.88 + 0.2 * h(1)) * (0.96 + 0.08 * ((a + b) % 2));
-      return [at(x, y), nn, SHEET.cloth.map(c => c * k)];
+      // Two tiles of the texture up the wall, the lower its muddy one; from its own place along it, one way round or the other.
+      const k = (0.72 + 0.28 * Math.min(1.6 * y, 1)) * (0.74 + 0.26 * h(1));
+      const along = (h(4) < 0.5 ? -1 : 1) * ((x * w) / WEAR.tile) + 2 * h(5) + 1;
+      return [at(x, y), nn, [2 * along, 4 * y, k]];
     };
-    grid(near, I, J, vert);
-    grid(far, I, J / 2, (a, b) => vert(a, 2 * b));
+    const half = J / 2;
+    for (const [from, layer] of [
+      [0, WEAR.foot],
+      [half, WEAR.cloth],
+    ]) {
+      grid(near, I, half, (a, b) => vert(a, from + b), layer);
+      grid(far, I, half / 2, (a, b) => vert(a, from + 2 * b), layer);
+    }
     picket(o, p, Math.max(i * w, 0.04), 0.03, i);
     // The mesh's wires across it: three, tied to the pickets.
     const tie = (a: [number, number], b: [number, number], side: Vec3) => {
@@ -315,21 +431,33 @@ export const revet = (o: Steps, all: Run[], sun: Vec3) => {
     const { total, point } = walk(run);
     const kind = kindOf(run, total);
     const curved = run.length > 3;
-    // Along a curve in short lengths, or their chords would stand in the floor.
-    const n = Math.max(1, Math.round(total / (curved ? 1.05 : REVET.board.long)));
     const at = (d: number): [number, number] => point(d).slice(0, 2) as [number, number];
+    // Along a curve in short lengths, or their chords would stand in the floor.
+    // Up a ramp too, where the wall comes down with the bank.
+    const [[ax, az], [bx, bz]] = [at(0), at(total)];
+    const deep = Math.min(dug(ax, az), dug(bx, bz));
+    const climbs = deep < 1 && total > 2;
+    const long = climbs ? REVET.ramp : curved ? 1.05 : REVET.board.long;
+    const n = Math.max(1, Math.round(total / long));
     const ps = Array.from({ length: n }, (_, k) =>
       panel(at((total * k) / n), at((total * (k + 1)) / n), 100 * q + k),
-    ).filter(p => Math.max(...p.high) > REVET.least);
-    const low = ps.some(p => Math.max(...p.high) < REVET.low);
+    ).filter(p => Math.max(...p.high) > 0.01);
+    const low = climbs || ps.some(p => Math.max(...p.high) < REVET.low);
     if (kind === 'cells' && !low && total > 1.4) {
       ps.forEach(p => soil(o, p, kind, sun));
+      ps.forEach((p, k) => splash(o, p, !k, k === ps.length - 1));
       cells(o, ps);
       return;
     }
-    ps.forEach(p => {
+    ps.forEach((p, i) => {
+      // Low at an end, the earth alone, down to nothing at a ramp's mouth: no edge and no plank stands open there.
+      if (Math.min(...p.high) < REVET.plain) {
+        crumbled(o, p, sun);
+        return;
+      }
+      splash(o, p, !i, i === ps.length - 1);
       const k = low || total < 1 || kind === 'cells' ? 'boards' : kind;
-      soil(o, p, k, sun);
+      soil(o, p, k, sun, deep < REVET.whole);
       ({ boards, sheets, cloth })[k](o, p);
     });
   });
@@ -370,7 +498,7 @@ const cells = (o: Steps, ps: Panel[]) => {
     const tie = (a: Vec3, b: Vec3, side: Vec3) =>
       [near, far].forEach(o => wire(o, a, b, side, 0.007, p.n, flat(SHEET.mesh)));
     const y = (v: number) => foot - p.foot[0] + v;
-    for (const v of [0.2, 0.45, 0.7, 1.2, 1.45, 1.7]) {
+    for (const v of [0.25, 0.55, 0.85, 1.45, 1.75, 2.05]) {
       tie(on(p, 0.05, y(v), 0.068), on(p, p.l - 0.05, y(v), 0.068), [0, 1, 0]);
     }
     const n = Math.max(2, Math.round(p.l / 0.27));

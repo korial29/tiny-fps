@@ -90,7 +90,7 @@ const PACKS = [
   ledge(0, 2, 0.9, REST),
   ledge(2, 2, 0.9, FRAME.wide - REST),
   on(130, 48),
-  on(127, 72),
+  on(129, 71),
 ];
 const AMMO = [
   on(18, 86),
@@ -98,7 +98,8 @@ const AMMO = [
   on(45, 94),
   on(72, 60),
   on(127, 60),
-  on(138, 26),
+  // On the trenches' floors, out of their banks, which hid these two (2027-01-01).
+  on(141.2, 18),
   on(135, 95),
 ];
 const CELLS = [on(33, 72), on(158, MID)];

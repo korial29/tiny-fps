@@ -6,6 +6,7 @@ import { noise } from '../../shared/maths/noise';
 import { STRIDE } from '../mesh';
 import { stone } from '../shape/stone';
 import { ease } from '../shape/ease';
+import { areaAt } from '../shape/triangles';
 import type { Ground } from './constants';
 
 /**
@@ -43,9 +44,7 @@ export const rock = (o: number[], gy: Ground, [x, z, R, H, s, lift = 0]: number[
 export const facet = (o: number[], from: number) => {
   for (let t = from; t < o.length; t += 3 * STRIDE) {
     const [a, b, c] = [t, t + STRIDE, t + 2 * STRIDE];
-    const [ux, uy, uz] = [o[b] - o[a], o[b + 1] - o[a + 1], o[b + 2] - o[a + 2]];
-    const [vx, vy, vz] = [o[c] - o[a], o[c + 1] - o[a + 1], o[c + 2] - o[a + 2]];
-    const [fx, fy, fz] = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+    const [fx, fy, fz] = areaAt(o, t);
     const l = Math.hypot(fx, fy, fz) || 1;
     for (const i of [a, b, c]) {
       const [nx, ny, nz] = [

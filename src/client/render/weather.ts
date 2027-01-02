@@ -32,7 +32,7 @@ export const createWeather = (
         gl.bindVertexArray(B.main);
         P.use(P.shade);
         P.uni('uniformMatrix4fv', 'm', false, m);
-        G.map(m, over, true);
+        G.map(m, over, true, 1, true);
       }),
     rain: (budget: RainBudget | undefined) => pass?.rain(budget),
     light: (now: number, still: boolean, yaw: number) => pass?.light(now, still, yaw),

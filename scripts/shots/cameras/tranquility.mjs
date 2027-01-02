@@ -51,6 +51,15 @@ export default {
     // Red's spawns, looking at the dome and the tubes.
     camp_red: red,
     camp_blue: blue,
+    // The craters (2027-01-02): the Bowl (-100, 140, 46 m) from its rim and from its floor, a 14 m one
+    // (80, 324) from a runner's height outside its rim and from above, the field's small ones from
+    // 9 m up, and a big one (-4, 364, 36 m) from a ship's height.
+    crater_bowl: free([-52, 3.5, 160], [-100, -10, 138]),
+    crater_floor: free([-92, -11.5, 128], [-128, -2, 100]),
+    crater_mid: free([80, 1.2, 301], [80, -6, 324]),
+    crater_mid_top: free([62, 14, 302], [80, -7, 324], 65),
+    crater_small: free([60, 9, 196], [84, 0, 172], 65),
+    crater_ship: free([40, 45, 300], [-4, -4, 364]),
     // The open field between the bases (z 150..200, boulders, the ramps and a rover), on the middle line.
     field: free([80, 1.7, 175], [80, 3, 140]),
     // Level look from red's spawns: scripts/perf/ stands runners 3 m ahead of it.

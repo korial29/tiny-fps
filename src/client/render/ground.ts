@@ -1,5 +1,5 @@
 import type { Cast } from './cascade/data';
-import { GAP, cells, only, seen } from './cells';
+import { GAP, cells, seen } from './cells';
 import { STRIDE } from '../mesh';
 import type { Programs } from './programs';
 import type { Decor } from './scene';
@@ -40,7 +40,7 @@ export interface Ground {
    * map's small detail, if it hands one (render/detail/): its fine pieces within the switch distance
    * of `at` (times `scale`, Session.reach) and their stand-ins past it, but in a `shadow` pass, and
    * its simple program's pieces; then its dressing's step for the distance (detail/steps.ts). `whole`: with
-   * what casts no shadow too (Decor.lit).
+   * what casts no shadow too (Decor.sunlit).
    */
   map: (
     m: Float32Array,
@@ -81,9 +81,7 @@ export const createGround = (
   /** Those cut into runs, each pass drawing those in its view (cells.ts), and the draws of the last one. */
   const runs = cells(ground, fine, d.run);
   /** Those that cast a shadow somebody sees (Decor.sunlit): all, by default. */
-  const casting =
-    d.sunlit?.casts(runs) ??
-    (d.lit ? only(runs, at => runs.first[at / 6] + runs.count[at / 6] > d.lit!) : runs);
+  const casting = d.sunlit?.casts(runs) ?? runs;
   const draws = new Int32Array(runs.n * 2);
   const look = d.sight?.(ground, [runs]);
   const detail = laid && d.city!.detail(gl, ground, fine, laid, P);

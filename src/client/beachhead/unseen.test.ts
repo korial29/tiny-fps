@@ -3,8 +3,10 @@ import { ROWS } from '../../shared/beachhead/climb';
 import { gy } from '../../shared/beachhead/ground';
 import { mapOf } from '../../shared/maps';
 import { shore } from '../landfall/shore';
-import { STRIDE } from '../mesh';
-import { LIP, overLip, sunFirst } from './unseen';
+import { dot, STRIDE } from '../mesh';
+import { cells } from '../render/cells';
+import { areaAt, triangles } from '../shape/triangles';
+import { casting, GENTLE, LIP, overLip } from './unseen';
 
 const def = mapOf('landfall', 'assault');
 
@@ -46,14 +48,32 @@ describe('what the cliffs hide (overLip)', () => {
   });
 });
 
-describe('sunFirst', () => {
-  it('keeps every triangle of the sand, and puts most of them where they cast nothing', () => {
-    const v = shore(def);
-    const [out, lit] = sunFirst(v, def.sun.dir);
-    expect(out.length).toBe(v.length);
-    const sum = (o: number[]) => o.reduce((a, b) => a + b, 0);
-    expect(sum(out)).toBeCloseTo(sum(v), 0);
-    expect(lit % 3).toBe(0);
-    expect(lit).toBeGreaterThan((0.7 * v.length) / STRIDE);
+describe('casting', () => {
+  const sand = shore(def);
+  it('leaves out the beach, which faces the sun everywhere, and keeps the clifftop', () => {
+    // A ray to the sun from a sheet of ground that meets it again goes in by a face turned away from the sun.
+    let beach = 0;
+    triangles(sand, 0, at => {
+      if (at.every(i => sand[i] <= GENTLE)) {
+        const n = areaAt(sand, at[0]);
+        expect(dot(n, def.sun.dir) * Math.sign(n[1])).toBeGreaterThan(0);
+        beach++;
+      }
+    });
+    const runs = cells(sand, sand.length / STRIDE, 24);
+    const kept = casting(sand.length / STRIDE)(runs);
+    const count = (c: typeof runs) => c.count.reduce((a, b) => a + b, 0);
+    expect(count(runs) - count(kept)).toBeGreaterThan(2 * beach);
+    expect(kept.n).toBeGreaterThan(0);
+  });
+  it('keeps what stands on the beach', () => {
+    const c = {
+      n: 1,
+      first: Int32Array.of(900),
+      count: Int32Array.of(3),
+      box: new Float32Array(6),
+    };
+    expect(casting(900)(c).n).toBe(1);
+    expect(casting(903)(c).n).toBe(0);
   });
 });

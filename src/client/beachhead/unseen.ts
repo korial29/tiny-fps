@@ -2,14 +2,14 @@
 // whoever is under it, and the sand's shadow on itself. No DOM.
 import { ENDS } from '../../shared/beachhead/climb';
 import { LIP_Y } from '../../shared/beachhead/cliff';
-import { BUNKERS, FRAME } from '../../shared/beachhead/frame';
-import type { SightOf } from '../render/cells';
-import { STRIDE, type Vec3 } from '../mesh';
-import { areaAt, triangles } from '../shape/triangles';
+import { MID } from '../../shared/beachhead/frame';
+import { only, type Cells, type SightOf } from '../render/cells';
+import { STRIDE } from '../mesh';
 
 /** A line along the beach inside the rock or the clifftop's ground wherever one is between its ends, x and y (unseen.test.ts). */
 export const LIP = [104.5, LIP_Y - 0.25] as const;
-const within = (z: number) => z > -ENDS && z < FRAME.wide + ENDS;
+/** Metres of it either side of the beach's middle. */
+const HALF = MID + ENDS;
 
 /**
  * Decor.sight, each run by its own points: from under the lip one shows only over it, when it stands higher from
@@ -17,20 +17,21 @@ const within = (z: number) => z > -ENDS && z < FRAME.wide + ENDS;
  */
 export const overLip: SightOf = (v, [{ n, first, count }]) => {
   const [x, y] = LIP;
-  // A run's steepest point seen from the lip.
-  const steep = Float64Array.from({ length: n }, (_, r) => {
-    let most = -Infinity;
-    for (let i = first[r]; i < first[r] + count[r] && most < Infinity; i++) {
-      const o = i * STRIDE;
-      const on = v[o] > x && within(v[o + 2]);
-      most = Math.max(most, on ? (v[o + 1] - y) / (v[o] - x) : Infinity);
+  const off = (z: number) => Math.abs(z - MID) > HALF;
+  // How steeply the points of each run stand over the lip from it, at most: endlessly for one it cannot hide.
+  const steep = new Float64Array(n).fill(-Infinity);
+  steep.forEach((_, r) => {
+    for (let i = 0; i < count[r]; i++) {
+      const o = (first[r] + i) * STRIDE;
+      const up = v[o] <= x || off(v[o + 2]) ? Infinity : (v[o + 1] - y) / (v[o] - x);
+      steep[r] = Math.max(steep[r], up);
     }
-    return most;
   });
   const shown = new Uint8Array(n);
   return (_, eye) => {
-    const under = eye[0] < x && eye[1] < y && within(eye[2]);
-    const line = under ? (y - eye[1]) / (x - eye[0]) : -Infinity;
+    // As steeply as the eye's own line to the lip goes on.
+    const line =
+      eye[0] >= x || eye[1] >= y || off(eye[2]) ? -Infinity : (y - eye[1]) / (x - eye[0]);
     for (let r = 0; r < n; r++) {
       shown[r] = +(steep[r] >= line);
     }
@@ -38,22 +39,13 @@ export const overLip: SightOf = (v, [{ n, first, count }]) => {
   };
 };
 
+/** The beach's ground before this x is gentler than the sun is high: it casts no shadow (unseen.test.ts). */
+export const GENTLE = 92;
 /**
- * The sand `v` with the triangles that cast no shadow first, and how many vertices they have: a ray to the sun from
- * any place on a sheet of ground that meets it again goes in by a face turned away from the sun, so the others add
- * nothing to its map.
+ * Decor.sunlit's `casts` for the landing, whose first `sand` vertices are its ground: all but the beach. By the
+ * bunkers the ground casts, for their concrete is seen from under it, through its back.
  */
-export const sunFirst = (v: number[], sun: Vec3): [number[], number] => {
-  const [lit, rest]: number[][] = [[], []];
-  triangles(v, 0, ([t]) => {
-    const n = areaAt(v, t);
-    const up = Math.sign(n[1]) * (n[0] * sun[0] + n[1] * sun[1] + n[2] * sun[2]);
-    // By the bunkers all of it casts: their concrete is seen from under the sheet, through its back.
-    const by = Math.abs(v[t] - BUNKERS[0][0] - 4) < 16;
-    const to = up > 0.05 * Math.hypot(...n) && !by ? lit : rest;
-    for (let i = t; i < t + 3 * STRIDE; i++) {
-      to.push(v[i]);
-    }
-  });
-  return [lit.concat(rest), lit.length / STRIDE];
-};
+export const casting =
+  (sand: number) =>
+  (runs: Cells): Cells =>
+    only(runs, at => runs.first[at / 6] >= sand || runs.box[at + 3] > GENTLE);

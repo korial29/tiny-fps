@@ -108,9 +108,11 @@ export const laySteps = (
   );
   const draws = new Int32Array(n * 2);
   // Asked of each step by its own points, or of the tiles once.
-  const looks = apart
-    ? [near, far, rough, bare].map(s => sight?.(v, [s]))
-    : [sight?.(v, [near, far, rough, cast, bare])];
+  const looks = (apart ? [[near], [far], [rough], [bare]] : [[near, far, rough, cast, bare]]).map(
+    runs => sight?.(v, runs),
+  );
+  /** What each of them says in a frame. */
+  const on: (Uint8Array | undefined)[] = [];
   return {
     v,
     drawer: (gl, from) => {
@@ -129,12 +131,13 @@ export const laySteps = (
         }
         // No tile of another step's drawn through (gap 0).
         const [a, b] = [reach * scale, end * scale];
-        const all = apart ? undefined : looks[0]?.(m, eye);
-        const on = (k: number) => (apart ? looks[k]?.(m, eye) : all);
-        draw(seen(near, m, draws, 0, eye, a, false, Infinity, on(0)));
-        draw(seen(far, m, draws, 0, eye, a, true, b, on(1)));
-        draw(seen(rough, m, draws, 0, eye, b, true, Infinity, on(2)));
-        draw(seen(bare, m, draws, GAP, undefined, 0, false, Infinity, on(3)));
+        for (let k = 0; k < 4; k++) {
+          on[k] = looks[k] ? looks[k]!(m, eye) : on[0];
+        }
+        draw(seen(near, m, draws, 0, eye, a, false, Infinity, on[0]));
+        draw(seen(far, m, draws, 0, eye, a, true, b, on[1]));
+        draw(seen(rough, m, draws, 0, eye, b, true, Infinity, on[2]));
+        draw(seen(bare, m, draws, GAP, undefined, 0, false, Infinity, on[3]));
       };
     },
   };

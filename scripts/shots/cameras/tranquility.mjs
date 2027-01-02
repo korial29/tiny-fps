@@ -70,6 +70,11 @@ export default {
     eye_pock_far: free([101.5, 1.7, 11.8], [101.5, 0, 21]),
     eye_shade: free([110.1, 1.7, 14.6], [110.1, 0, 18.8]),
     eye_above: free([101, 26, 24], [101, 0, 24.5]),
+    // A slow walk over bare ground, for the texture's swim and shimmer (--frames).
+    walk: {
+      ...free([112, 1.7, 76], [112, 0, 68]),
+      move: { eye: [112, 1.7, 72], at: [112, 0, 64] },
+    },
     // The climb into orbit (2027-01-02): looking down aslant on red's base from each height, then the same
     // look from 250 to 650 m at a constant speed (--frames).
     ...Object.fromEntries(

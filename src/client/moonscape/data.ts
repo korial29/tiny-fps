@@ -103,3 +103,20 @@ export const COURSES = [
   [-4, 0.7],
   [-30, 0.12],
 ];
+
+// --- regolith.ts ---
+
+/**
+ * The ground's texture (the user, 2027-01-02: squares that repeat; uniform, but without a pattern). `tiles`:
+ * the two ways its tile is laid, turned by degrees off every multiple of 45, a side of metres with no
+ * simple ratio. `fade`: metres from the eye over which its tone and relief go to the mean, before its
+ * period shows. `swell`: the contrast of the slow tones, fine and wide, all that is left past it.
+ */
+export const REGOLITH = {
+  tiles: [
+    { turn: 27, side: 2.3 },
+    { turn: 64, side: 1.6 },
+  ],
+  fade: [8, 35],
+  swell: [0.3, 0.34],
+} as const;

@@ -114,6 +114,22 @@ import { PITCH, PLEATS, RELIEF, SEAM } from './tuning';
 /** Metres from the eye where the mirrors begin to fade to the sky, and where they end. */
 export const MIRROR_NEAR = [30, 55];
 
+/** What a pixel of the stone's texture (ks) takes, in two samples of its tile a slow noise apart; a scenery may hand its own (FragFold `regolith`). */
+const REGOLITH = `vec2 uv=C.xy/${TILE}.,gx=dFdx(uv),gy=dFdy(uv);
+${PIXEL_TILE}float q=vn(C.xy*.11)*8.,iq=floor(q),mg=1.-smoothstep(.6,1.,${SIZE}.*max(length(gx),length(gy)));
+vec2 ua=uv+sin(vec2(3,7)*iq),ub=uv+sin(vec2(3,7)*(iq+1.));vec4 ta=vec4(0),tb=vec4(0);
+if(mg<1.){ta=textureGrad(S,vec3(ua,L),gx,gy);tb=textureGrad(S,vec3(ub,L),gx,gy);}
+if(mg>0.){ta=mix(ta,bc(S,ua,L,${SIZE}.),mg);tb=mix(tb,bc(S,ub,L,${SIZE}.),mg);}
+t=mix(ta,tb,smoothstep(.2,.8,q-iq-.1*dot(ta.rgb-tb.rgb,vec3(1))));
+if(mg>0.){float px=${TILE}.*max(length(gx),length(gy));vec2 r=C.xy;mat2 m=mat2(.8,-.6,.6,.8);
+float d0=(vn(r*37.)-.5)*smoothstep(3.,6.,.027/px);r=m*r;float d1=(vn(r*83.+3.)-.5)*smoothstep(3.,6.,.012/px);r=m*r;float d2=(vn(r*181.+7.)-.5)*smoothstep(3.,6.,.0055/px);
+t.a+=mg*(.027*d0+.012*d1+.0055*d2)*${(0.25 / RELIEF).toFixed(3)};t.rgb*=1.+mg*(.16*d0+.12*d1+.1*d2);}
+float fd=smoothstep(25.,140.,length(P-E)),n1=(vn(C.xy*.09)+.5*vn(C.xy*.23+7.)+.25*vn(C.xy*.61+3.))/1.75-.5,n2=vn(C.xy*.013+11.)-.5;
+t.rgb=mix(t.rgb,textureLod(S,vec3(0,0,L),9.).rgb,.2+.8*fd)*(1.+.42*n1+.5*n2);
+t.a=mix(t.a,.5,fd);
+t.rgb*=mix(.6,1.,smoothstep(.72,.97,normalize(N).y));
+`;
+
 // The mirrors in FRAG (MIRROR): Bx holds the map's boxes near the eye, one a row, three texels each (min, max,
 // albedo), and rt() finds the nearest box on a ray: its distance (1e4: none), its row and the face's normal.
 // mw is what the reflection weighs on a pixel: the glass 30 to 100 %, the steel 20 to 70 %, more at a grazing
@@ -181,20 +197,7 @@ if(prw>0.){vec4 prm=bp(P.xz/${SPAN}.);prk=(1.-prm.r)*prw;prh=((prm.r-1.)*.05+prm
 #endif
 float ks=LD(step(abs(L-${TEX.STONE}.),.5));vec3 cg=vec3(0);
 if(ks>.5){
-vec2 uv=C.xy/${TILE}.,gx=dFdx(uv),gy=dFdy(uv);
-${PIXEL_TILE}float q=vn(C.xy*.11)*8.,iq=floor(q),mg=1.-smoothstep(.6,1.,${SIZE}.*max(length(gx),length(gy)));
-vec2 ua=uv+sin(vec2(3,7)*iq),ub=uv+sin(vec2(3,7)*(iq+1.));vec4 ta=vec4(0),tb=vec4(0);
-if(mg<1.){ta=textureGrad(S,vec3(ua,L),gx,gy);tb=textureGrad(S,vec3(ub,L),gx,gy);}
-if(mg>0.){ta=mix(ta,bc(S,ua,L,${SIZE}.),mg);tb=mix(tb,bc(S,ub,L,${SIZE}.),mg);}
-t=mix(ta,tb,smoothstep(.2,.8,q-iq-.1*dot(ta.rgb-tb.rgb,vec3(1))));
-if(mg>0.){float px=${TILE}.*max(length(gx),length(gy));vec2 r=C.xy;mat2 m=mat2(.8,-.6,.6,.8);
-float d0=(vn(r*37.)-.5)*smoothstep(3.,6.,.027/px);r=m*r;float d1=(vn(r*83.+3.)-.5)*smoothstep(3.,6.,.012/px);r=m*r;float d2=(vn(r*181.+7.)-.5)*smoothstep(3.,6.,.0055/px);
-t.a+=mg*(.027*d0+.012*d1+.0055*d2)*${(0.25 / RELIEF).toFixed(3)};t.rgb*=1.+mg*(.16*d0+.12*d1+.1*d2);}
-float fd=smoothstep(25.,140.,length(P-E)),n1=(vn(C.xy*.09)+.5*vn(C.xy*.23+7.)+.25*vn(C.xy*.61+3.))/1.75-.5,n2=vn(C.xy*.013+11.)-.5;
-t.rgb=mix(t.rgb,textureLod(S,vec3(0,0,L),9.).rgb,.2+.8*fd)*(1.+.42*n1+.5*n2);
-t.a=mix(t.a,.5,fd);
-t.rgb*=mix(.6,1.,smoothstep(.72,.97,normalize(N).y));
-${hook('stone', d)}}
+${fold('regolith', REGOLITH, d)}${hook('stone', d)}}
 ${hook('rock', d)}vec3 c=mix(vec3(C.xy,C.w),t.rgb,s);
 vec3 n=normalize(normalize(N)+cg),dx=dFdx(P),dy=dFdy(P),a=cross(dy,n),b=cross(n,dx);
 float sc=step(-1.497,L)*step(L,-1.443)*step(-.49,Wa)*step(Wa,-.02),hz=sc*clamp((-Wa-.04)/.43,0.,1.),kb=FL(max(clamp(-(L+1.)/.06,0.,1.)*step(-1.08,L)*step(L,-.5),hz)),pw=max(length(dx),length(dy));

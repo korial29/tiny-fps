@@ -100,9 +100,10 @@ export type FragHook =
 
 /**
  * The places where a scenery wraps the shader's default code rather than adds to it: the fog
- * layer's define (`fy`, FY_LAND by default) and the sky's colour (`clearSky`, CLEAR_SKY).
+ * layer's define (`fy`, FY_LAND by default) the sky's colour (`clearSky`, CLEAR_SKY)
+ * and the stone's texture (`regolith`, REGOLITH).
  */
-export type FragFold = 'fy' | 'clearSky';
+export type FragFold = 'fy' | 'clearSky' | 'regolith';
 
 /** What a scenery's chunk brings to the scene's shaders (Decor.shader). */
 export interface SceneryShader {

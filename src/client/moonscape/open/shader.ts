@@ -4,6 +4,7 @@
 import type { SceneryShader } from '../../render/scenery/types';
 import { MOON_HEAD, MOON_STONE } from '../glsl';
 import { MOON_SHADER } from '../shader';
+import { SWELL } from '../regolith';
 import { GRAIN, PEBBLES, PEBBLE_STEPS } from './data';
 
 const f = (v: number) => v.toFixed(3);
@@ -36,7 +37,7 @@ return r;}
 /** Before the craters: the tile's tone and height calmed where the view grazes the ground near the eye. */
 const CALM = `#ifdef MOON
 vec3 pv=normalize(E-P);float pd=length(E-P),pt=smoothstep(.8,.95,normalize(N).y),pk=${f(GRAIN.calm)}*pt*smoothstep(${f(GRAIN.steep[1])},${f(GRAIN.steep[0])},pv.y)*(1.-smoothstep(${f(GRAIN.far[0])},${f(GRAIN.far[1])},pd));
-if(pk>0.){t.rgb=mix(t.rgb,textureLod(S,vec3(0,0,L),9.).rgb*(1.+.42*n1+.5*n2),pk);t.a=mix(t.a,.5,pk);}
+if(pk>0.){t.rgb=mix(t.rgb,textureLod(S,vec3(0,0,L),9.).rgb*${SWELL},pk);t.a=mix(t.a,.5,pk);}
 #endif
 `;
 

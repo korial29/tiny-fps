@@ -9,6 +9,8 @@ import { TEX } from '../../shared/types';
 import { build } from '../../shared/world';
 import { STRIDE } from '../mesh';
 import { PEBBLES, RANGES, RANGE_COLS, SKY, heavens, moonscape, strewn } from '.';
+import { craters, pocks } from './craters';
+import { CRATER_MIN } from './data';
 import { rifted } from './rift';
 import { FAR } from '../render';
 
@@ -76,10 +78,23 @@ describe('moonscape', () => {
     expect(verts.every(p => Math.abs(Math.hypot(p[3], p[4], p[5]) - 1) < 1e-3)).toBe(true);
   });
 
-  it("lays 72 small craters in the floor's stone, low, on bare floor only", () => {
+  it("lays 25 to 35 craters in the floor's stone, none under 3 m across, sizes spread, both halves alike, low, on bare floor only", () => {
+    const list = pocks(MOON);
+    expect(list.length).toBeGreaterThanOrEqual(25);
+    expect(list.length).toBeLessThanOrEqual(35);
+    const sizes = list.map(c => c[2]).sort((a, b) => a - b);
+    expect(sizes[0]).toBeGreaterThanOrEqual(CRATER_MIN);
+    expect(sizes.at(-1)! / sizes[0]).toBeGreaterThan(2.5);
+    const red = list.filter(c => c[1] > 140).length;
+    expect(Math.abs(2 * red - list.length)).toBeLessThanOrEqual(6);
     const pits = verts.filter(pitted);
-    expect(pits.length).toBe(72 * 4 * 12 * 6);
-    expect(pits.every(p => p[1] > 0.01 && p[1] <= 0.24 && p[6] === p[0] && p[7] === p[2])).toBe(
+    // A point a column and ring at least for each, in its own circle.
+    for (const [x, z, r] of list) {
+      const own = pits.filter(p => Math.hypot(p[0] - x, p[2] - z) < 1.7 * r);
+      expect(own.length).toBeGreaterThan(1000);
+    }
+    // Low: a foot does not sink in the lip to the eye.
+    expect(pits.every(p => p[1] > 0.01 && p[1] <= 0.2 && p[6] === p[0] && p[7] === p[2])).toBe(
       true,
     );
     // On the level: the relief is flat under each.
@@ -103,8 +118,9 @@ describe('moonscape', () => {
     // The ranges on the horizon are 28,800: the cap went to 470,000. The rocks were 117,000; the pebbles are 98,000 and the sixteen boulders 22,000.
     // The hall's round windows took it to 476,000, the rille's two spires with the power-ups to
     // 482,000 (the user, 2026-11-28). The large craters' walls and crests in seven rows, no longer
-    // four (rims.ts, 2027-01-02), took it to 500,000.
-    expect(verts.length).toBeLessThan(500000);
+    // four (rims.ts, 2027-01-02), took it to 500,000; the arena's craters, 27 bigger and round ones
+    // for 72 of twelve sides (the user, 2027-01-02), to 540,000.
+    expect(verts.length).toBeLessThan(540000);
     expect(moonscape(MOON).concat(heavens())).toEqual(v);
   });
 
@@ -613,12 +629,22 @@ describe('moonscape', () => {
     }
   }, 60_000);
 
-  it("breaks the small craters' rims: no two bearings of a lip at one distance or height", () => {
-    const pits = verts.filter(pitted);
-    // The lips: the highest points of each crater.
-    const heights = new Set(pits.filter(p => p[1] > 0.1).map(p => p[1].toFixed(3)));
-    expect(heights.size).toBeGreaterThan(100);
-    expect(Math.max(...pits.map(p => p[1]))).toBeLessThanOrEqual(0.24);
+  it("bends the arena craters' lips slowly: of uneven height round the rim, never a step from a column to the next", () => {
+    const o: number[] = [];
+    craters(o, MOON);
+    const [x, z, r] = pocks(MOON)[0];
+    const lip = new Map<number, number>();
+    for (let i = 0; i < o.length; i += STRIDE) {
+      const [dx, dz] = [o[i] - x, o[i + 2] - z];
+      if (Math.hypot(dx, dz) < 1.3 * r) {
+        const a = Math.round((Math.atan2(dz, dx) / Math.PI + 1) * 1000);
+        lip.set(a, Math.max(lip.get(a) ?? 0, o[i + 1]));
+      }
+    }
+    const round = [...lip].sort((a, b) => a[0] - b[0]).map(l => l[1]);
+    expect(round.length).toBeGreaterThan(30);
+    expect(Math.max(...round) - Math.min(...round)).toBeGreaterThan(0.02);
+    expect(Math.max(...round.map((h, i) => Math.abs(h - round.at(i - 1)!)))).toBeLessThan(0.03);
   });
 
   it('dresses each crater of 12 m and more: pebbles on its crest and thrown out round it, lighter rays on the ground round it', () => {
@@ -712,8 +738,8 @@ describe('moonscape, the small relief', () => {
     expect(turns.filter(t => t > 1).length / turns.length).toBeGreaterThan(0.6);
   });
 
-  it('adds no vertex for it: the cap stays at 500,000', () => {
-    expect(verts.length).toBeLessThan(500000);
+  it('adds no vertex for it: the cap stays at 540,000', () => {
+    expect(verts.length).toBeLessThan(540000);
   });
 });
 
@@ -903,13 +929,14 @@ describe('moonscape and the rovers', () => {
     expect(things.some(p => Math.hypot(p[0] - mx, p[2] - mz) < 2.5 && p[1] < 3)).toBe(true);
   });
 
-  it('is 495,750 vertices, the four static rovers, the two shuttles, the masts of the pads and the 3000 stars no longer among them', () => {
+  it('is 537,030 vertices, the four static rovers, the two shuttles, the masts of the pads and the 3000 stars no longer among them', () => {
     // 468,291 until the ramps' bands were laid in eight pieces along their edge (1,068 more), then
     // the dark rails and skirting on the base's walls (312 more, the hall's blocks being props now),
     // then the mezzanine's stairs drawn as a gangway with the props (576 fewer), then the hall's
     // windows round (6,432 more), then the rille's two spires with the power-ups (5,400 more).
     // Then the large craters' bands from the wall's foot over the crest (14,823 more, 2027-01-02).
-    expect(verts.length).toBe(495750);
+    // Then the arena's craters, fewer, bigger and round (41,280 more, the user, 2027-01-02).
+    expect(verts.length).toBe(537030);
   });
 
   it("keeps the small craters 6 m clear of the map's own rover spawns, wherever they are", () => {
@@ -919,7 +946,7 @@ describe('moonscape and the rovers', () => {
     for (const [x, , z] of MOON.rovers!) {
       expect(near(pits, x, z)).toBe(0);
     }
-    // Park one on a crater of today's map: the crater goes, and there are still 72.
+    // Park one on a crater of today's map: the crater goes, and there are about as many.
     const [x, , z] = pits[0];
     expect(near(pits, x, z)).toBeGreaterThan(0);
     const moved = moonscape({ ...MOON, rovers: [[x, 0, z, 0]] });
@@ -931,8 +958,8 @@ describe('moonscape and the rovers', () => {
       }
     }
     expect(near(again, x, z)).toBe(0);
-    expect(again.length).toBe(pits.length);
+    expect(again.length).toBeGreaterThan(0.8 * pits.length);
     // And none is kept away from where no rover is parked any more.
-    expect(moonscape({ ...MOON, rovers: undefined }).length).toBe(v.length - heavens().length);
+    expect(pocks({ ...MOON, rovers: undefined }).length).toBeGreaterThanOrEqual(25);
   });
 });

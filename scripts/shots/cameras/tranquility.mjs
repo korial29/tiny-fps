@@ -62,6 +62,14 @@ export default {
     // The relief's edge fading into the globe's plain, from 120 m up (the ground's craters run on over it).
     crater_edge: free([-150, 120, 140], [-420, 0, 140], 80),
     crater_ship: free([40, 45, 300], [-4, -4, 364]),
+    // The arena's ground craters from a player's eye (2027-01-02): one of the 72 modelled before then
+    // (116.5, 64.4, 2.4 m) from 2.5 m off its rim; one of the larger ones since (101.5, 22.9, 4.1 m) from 2.5
+    // and from 7 m; a shader's (110.1, 20, 2.2 m) from 3 m; all of them from above.
+    eye_old: free([116.5, 1.7, 59.5], [116.5, 0, 63.6]),
+    eye_pock: free([101.5, 1.7, 16.3], [101.5, 0, 21]),
+    eye_pock_far: free([101.5, 1.7, 11.8], [101.5, 0, 21]),
+    eye_shade: free([110.1, 1.7, 14.6], [110.1, 0, 18.8]),
+    eye_above: free([101, 26, 24], [101, 0, 24.5]),
     // The open field between the bases (z 150..200, boulders, the ramps and a rover), on the middle line.
     field: free([80, 1.7, 175], [80, 3, 140]),
     // Level look from red's spawns: scripts/perf/ stands runners 3 m ahead of it.

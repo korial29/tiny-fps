@@ -25,16 +25,31 @@ export const RANGE_COLS = 480;
 /** The pebbles' three sizes, metres across: the largest is under a step's height, a body walks through any of them. */
 export const PEBBLES = [0.08, 0.2, 0.45];
 
-// --- terrain.ts ---
+// --- craters.ts and glsl.ts: the craters but the relief's own ---
 
-/** Profile of a small crater, radius 1 across: [radius, height, light] from the bowl's middle to where it meets the floor. */
-export const BOWL = [
-  [0, 0.02, 0.6],
-  [0.55, 0.04, 0.72],
-  [0.88, 0.2, 1.05],
-  [1, 0.24, 1.12],
-  [1.4, 0.015, 1],
-];
+/**
+ * The smallest radius of a crater, metres, the shader's and the modelled ones (the user, 2027-01-02:
+ * craters must be big, none of a pixel; they were 0.3 and 0.6 m).
+ */
+export const CRATER_MIN = 1.5;
+/**
+ * The arena's modelled craters: `count` at most (the user, 2027-01-02: bigger, so fewer; they were
+ * 72), up to `max` in radius, the sizes spread by the power `rare` (many small, few large), each given `tries` places in the zones of a noise `zone`
+ * metres wide over `clear`. `columns` a metre of radius, `rings` from the middle out, in radii, closer
+ * about the rim, `reach` the radii it needs level and bare, `rim` half the lip's width.
+ */
+export const ARENA = {
+  count: 30,
+  tries: 2500,
+  max: 4.6,
+  rare: 2,
+  zone: 34,
+  clear: 0.5,
+  columns: 16,
+  rings: [0, 0.3, 0.55, 0.75, 0.87, 0.94, 1, 1.06, 1.14, 1.28, 1.45],
+  reach: 1.5,
+  rim: 0.12,
+};
 
 // --- rims.ts: the large craters (the user, 2027-01-02: craters that look like the moon's) ---
 

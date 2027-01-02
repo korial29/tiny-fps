@@ -1,99 +1,17 @@
 import { clamp } from '../../shared/maths/clamp';
 import { LAYOUT, craterOf } from '../../shared/moon';
-import { TAU } from '../../shared/physics';
-import { ground, raise } from '../../shared/relief';
+import { raise } from '../../shared/relief';
 import { TEX } from '../../shared/types';
-import type { World, WorldDef } from '../../shared/world';
+import type { WorldDef } from '../../shared/world';
 import { box, face, lit } from '../moonbase/brick';
 import { cross, place, unit } from '../mesh';
 import { hash } from '../../shared/maths/hash';
-import { C, EARTH, OUT, W, Z } from './constants';
+import { EARTH, OUT } from './constants';
 import { noise } from '../../shared/maths/noise';
 import { ease } from '../shape/ease';
 import { DISH, SHIP, mast } from './props';
 import { rifted } from './rift';
 import { boulder, pillar, rock, shelf } from './rocks';
-import { BOWL } from './data';
-
-/** Whether the arena's floor at y 0, with nothing standing on it, runs under the whole circle, half a metre in from its edge. */
-const bare = ({ brushes }: WorldDef, x: number, z: number, r: number) =>
-  // No box that stands on the floor within half a metre of the circle.
-  !brushes.some(
-    b =>
-      b.max[1] > 0 &&
-      Math.hypot(Math.max(b.min[0] - x, x - b.max[0], 0), Math.max(b.min[2] - z, z - b.max[2], 0)) <
-        r + 0.5,
-  ) &&
-  [0, 1, 2, 3, 4].every(k => {
-    const [u, v] = k ? [x + r * Math.cos(k * 1.57), z + r * Math.sin(k * 1.57)] : [x, z];
-    return (
-      Math.abs(u - C[0]) <= C[0] - 0.5 &&
-      Math.abs(v - C[2]) <= C[2] - 0.5 &&
-      brushes.some(
-        b => b.max[1] == 0 && u > b.min[0] && u < b.max[0] && v > b.min[2] && v < b.max[2],
-      )
-    );
-  });
-
-/**
- * Small craters on the floor, 72 of 1.2 to 5 m wide, where it is level and nothing stands: a shallow bowl
- * darker than the floor and a raised lip, in its stone texture, the slopes' normals steepened
- * so the sun lights one side of the lip and shades the other, and none within 6 m of where a rover
- * is parked. They are not collided with.
- */
-export const craters = (o: number[], def: WorldDef) => {
-  const N = 12;
-  const g = craterOf(def).rift;
-  const land = { relief: def.relief && raise(def.relief) } as World;
-  /** Whether the relief is level, at 0, under the whole circle: its middle and 16 points round it. */
-  const level = (x: number, z: number, r: number) =>
-    !def.relief ||
-    Array.from({ length: 17 }, (_, k) => (k * TAU) / 16).every(
-      (a, k) => ground(land, x + (k ? r * Math.cos(a) : 0), z + (k ? r * Math.sin(a) : 0)) === 0,
-    );
-  const o0 = craterOf(def).scatter ?? 0;
-  for (let k = 0, n = 0; n < 72 && k < 900; k++) {
-    const h = (a: number) => hash(k + o0, a, 61);
-    const [x, z, r] = [W * h(1), Z * h(2), 0.6 + 2 * h(3) ** 2];
-    if (
-      !bare(def, x, z, 1.5 * r) ||
-      !level(x, z, 1.5 * r) ||
-      // Not by the rille's lips: the mounds' sills are there. Nor on the rift's squares.
-      Math.abs(z - C[2]) < 24 ||
-      [-1, 1].some(a =>
-        [-1, 1].some(b =>
-          rifted(4 * Math.floor((x + a * 1.5 * r) / 4), 4 * Math.floor((z + b * 1.5 * r) / 4), g),
-        ),
-      ) ||
-      (def.rovers ?? []).some(([a, , b]) => Math.hypot(x - a, z - b) < 6)
-    ) {
-      continue;
-    }
-    n++;
-    const at = (i: number, j: number) => {
-      // A rim that is no ring: each bearing a hash nearer or further, its lip higher or lower.
-      const [f0, y0, l] = BOWL[i];
-      const [f, y] = [
-        f0 * (i && i < 4 ? 0.86 + 0.28 * hash(k, j % N, 67) : 1),
-        i === 2 || i === 3 ? y0 * (0.55 + 0.45 * hash(k, j % N, 68)) : y0,
-      ];
-      const a = (j * TAU) / N;
-      const [c, d] = [Math.cos(a), Math.sin(a)];
-      const [p, q] = [BOWL[Math.max(i - 1, 0)], BOWL[Math.min(i + 1, BOWL.length - 1)]];
-      // The slope along the radius, three times as steep for the light.
-      const s = (-3 * (q[1] - p[1])) / ((q[0] - p[0]) * r);
-      const m = Math.hypot(s, 1);
-      const [u, v] = [x + c * f * r, z + d * f * r];
-      return [u, y, v, (s * c) / m, 1 / m, (s * d) / m, u, v, TEX.STONE, l];
-    };
-    for (let i = 0; i < BOWL.length - 1; i++) {
-      for (let j = 0; j < N; j++) {
-        const [a, b, c, d] = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)];
-        o.push(...a, ...c, ...b, ...a, ...d, ...c);
-      }
-    }
-  }
-};
 
 /** What the large craters add to the ground at a point (rims.ts dressing()): to its tone, and how smooth it is, 0 to 1. */
 export type Dressing = (x: number, z: number) => [number, number];

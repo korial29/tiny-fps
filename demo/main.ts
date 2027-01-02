@@ -103,6 +103,10 @@ const sync = () => {
   fields.title.disabled = !multi;
   $('tab-hint').hidden = multi;
   $('join').textContent = multi ? 'Create game' : 'Play';
+  // The chosen map's words are the world's own: the game's title screen tells the same.
+  const def = cardDef(fields.game.value, fields.map.value);
+  $('map-info').querySelector('em')!.textContent = def.tag ?? '';
+  $('map-info').querySelector('span')!.textContent = def.lore ?? '';
   const title = modeName(fields.game.value);
   const survival = fields.game.value == 'survival';
   const ffa = fields.game.value == 'deathmatch';
@@ -329,11 +333,7 @@ const step = (n: number, way: Kind) => {
   for (const card of document.querySelectorAll<HTMLElement>('.map')) {
     const map = card.querySelector('input')!.value;
     card.hidden = !offersMap(fields.game.value, map);
-    // A map card's words are the world's own: the game's title screen tells the same.
-    const def = cardDef(fields.game.value, map);
-    [def.tag, def.name, def.lore].forEach(
-      (text, i) => (card.querySelectorAll('em, strong, p')[i].textContent = text ?? ''),
-    );
+    card.querySelector('strong')!.textContent = cardDef(fields.game.value, map).name ?? '';
     for (const img of card.querySelectorAll<HTMLImageElement>('img[data-landing]')) {
       img.hidden = img.dataset.landing != String(fields.game.value == 'assault');
     }

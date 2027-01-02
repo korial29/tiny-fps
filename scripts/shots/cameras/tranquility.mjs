@@ -73,7 +73,7 @@ export default {
     // The climb into orbit (2027-01-02): looking down aslant on red's base from each height, then the same
     // look from 250 to 650 m at a constant speed (--frames).
     ...Object.fromEntries(
-      [290, 320, 360, 420, 500, 600, 750].map(y => [
+      [290, 320, 360, 420, 500, 600, 750, 900].map(y => [
         `climb_${y}`,
         free([80, y, 420], [80, 0, 200]),
       ]),

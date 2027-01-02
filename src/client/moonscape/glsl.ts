@@ -26,6 +26,9 @@ import { MOON_R } from '../render/constants';
  *
  * mg() sees the globe from under the eye: `a` moves its pattern by where the eye is over the map, so
  * that it slides under a ship as the base does while the two fade into each other.
+ * The finest tone, cells of 434 m, is looked up on tilted axes (an orthonormal matrix) bent by a slow
+ * sine (the user, 2027-01-02): the ground lay along a plane of its lattice, whose cells showed as square
+ * patches from 600 m up.
  */
 export const MOON_HEAD = `#ifdef MOON
 vec3 ct(vec2 q,float s,float D,vec2 m){q/=s;vec2 i=floor(q),b=i-step(q-i,vec2(.5));vec3 o=vec3(0,0,1);
@@ -46,9 +49,9 @@ return o;}
 bool gh(vec3 d,out vec3 p){vec3 o=vec3(0,1.+Ob.x,0);float b=dot(o,d),q=b*b-dot(o,o)+1.;p=normalize(o+d*(-b-sqrt(max(q,0.))));return q>0.&&b<0.;}
 vec3 mg(vec3 d,float px,out bool t){vec3 p;t=gh(d,p);if(!t)return vec3(0);
 vec3 a=p+vec3(E.x,0,E.z)/${MOON_R}.;float T=length(p-vec3(0,1.+Ob.x,0)),fp=px*T,ma=smoothstep(.42,.6,n3(a*3.)+.5*n3(a*9.)-.25);
-float al=mix(1.9,.9,ma)*(.8+.4*n3(a*60.))*(.85+.3*n3(a*4e3));vec3 g=vec3(0),G=g;
+vec3 z=mat3(.8,.36,-.48,-.6,.48,-.64,0.,.8,.6)*a*4e3;float al=mix(1.9,.9,ma)*(.8+.4*n3(a*60.))*(.85+.3*n3(z+.35*sin(z.yzx*1.7)));vec3 g=vec3(0),G=g;
 for(int i=0;i<8;i++){float s=12.*exp(1.22*float(i));if(s*fp>.4)break;if(s*T<.05)continue;vec4 c=cr(a,s);float w=1.-smoothstep(.15,.4,s*fp);g+=c.xyz*w*(.3+.14*float(i));al*=mix(1.,c.w,w);}
-float m=T*${MOON_R}.;vec2 z=(E+d*m).xz;if(m<2740.&&(Ob.y>0.||length((z-Cb.xy)*Cb.zw)>1.)){vec3 c=cs(z,m);G=vec3(c.x,0,c.y);al*=c.z;}
+float m=T*${MOON_R}.;vec2 q=(E+d*m).xz;if(m<2740.&&(Ob.y>0.||length((q-Cb.xy)*Cb.zw)>1.)){vec3 c=cs(q,m);G=vec3(c.x,0,c.y);al*=c.z;}
 vec3 n=normalize(p-(g-p*dot(g,p))-G);
 return textureLod(S,vec3(.5,.5,${TEX.STONE}.),12.).rgb*al*(e(X*max(dot(n,O),0.))+.04)*smoothstep(-.05,.1,dot(p,O));}
 vec3 sk(vec3 d,float px){vec3 c=vec3(0);
